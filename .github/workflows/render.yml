@@ -1,0 +1,117 @@
+# Draft render for pull requests, per docs/ci.md.
+# Full draft render of changed cuts, FFprobe check, artifact.
+# Draft quality only: delivery quality is reserved for release.yml on tags.
+name: Render
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      all:
+        description: Render every cut instead of only changed ones
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: render-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  changes:
+    name: Changed cuts
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      matrix: ${{ steps.cuts.outputs.matrix }}
+      count: ${{ steps.cuts.outputs.count }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Read pinned Bun version
+        id: bun
+        run: echo "version=$(cat .bun-version)" >> "$GITHUB_OUTPUT"
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: ${{ steps.bun.outputs.version }}
+      - name: Build the changed-cut matrix
+        id: cuts
+        run: |
+          ARGS=""
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.all }}" = "true" ]; then
+            ARGS="--all"
+          fi
+          bun run ci -- changed-cuts $ARGS
+
+  render:
+    name: Draft render (${{ matrix.episode }}/${{ matrix.cut }})
+    needs: changes
+    if: needs.changes.outputs.count != '0'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.changes.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read pinned Bun version
+        id: bun
+        run: echo "version=$(cat .bun-version)" >> "$GITHUB_OUTPUT"
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: ${{ steps.bun.outputs.version }}
+      - name: Read pinned HyperFrames CLI version
+        id: cli
+        run: echo "version=$(bun -e 'console.log((await Bun.file("skills.lock").json()).hyperframes.cli)')" >> "$GITHUB_OUTPUT"
+      - name: Cache Bun installs
+        uses: actions/cache@v4
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ steps.bun.outputs.version }}-${{ hashFiles('bun.lock') }}
+          restore-keys: bun-${{ runner.os }}-${{ steps.bun.outputs.version }}-
+      - name: Cache the pinned skills bundle
+        uses: actions/cache@v4
+        with:
+          path: .skills/hyperframes
+          key: skills-${{ runner.os }}-${{ hashFiles('skills.lock') }}
+      - name: Cache the HyperFrames browser
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/hyperframes
+          key: hyperframes-${{ runner.os }}-${{ steps.cli.outputs.version }}
+      - name: Cache brand fonts
+        uses: actions/cache@v4
+        with:
+          path: brand/fonts
+          key: fonts-${{ runner.os }}-${{ hashFiles('brand/fonts/manifest.json') }}
+      - name: Ensure FFmpeg
+        run: |
+          if ! command -v ffmpeg >/dev/null 2>&1; then
+            sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          fi
+      - name: Bootstrap the toolchain
+        run: bun run bootstrap -- --ci
+      - name: Render draft quality
+        run: bun run render -- ${{ matrix.episode }} ${{ matrix.cut }} --quality draft
+      - name: FFprobe check
+        run: |
+          MP4="$(ls -1t renders/*.mp4 2>/dev/null | head -n 1)"
+          if [ -z "$MP4" ]; then
+            echo "no render output found" >&2
+            exit 1
+          fi
+          ffprobe -v error \
+            -show_entries format=duration,size \
+            -show_entries stream=codec_type,codec_name,width,height,r_frame_rate \
+            -of json "$MP4"
+      - name: Upload the draft artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: draft-${{ matrix.episode }}-${{ matrix.cut }}
+          path: renders/*.mp4
+          retention-days: 7
+          if-no-files-found: warn

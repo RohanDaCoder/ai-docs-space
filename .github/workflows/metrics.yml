@@ -1,0 +1,108 @@
+# Run metrics and regression flags, per docs/ci.md.
+# Reads metrics/runs.jsonl from the status branch, appends the metrics of the
+# recorded runs to this run's summary, and flags regressions. The status branch
+# is written by the agent cycle, not by CI: this workflow only reads and never
+# writes to any branch.
+name: Metrics
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "0 6 * * 1"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: metrics-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  metrics:
+    name: Run metrics and regression flags
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read pinned Bun version
+        id: bun
+        run: echo "version=$(cat .bun-version)" >> "$GITHUB_OUTPUT"
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: ${{ steps.bun.outputs.version }}
+      - name: Fetch recorded run metrics
+        run: |
+          git fetch --depth 1 origin status || true
+          git show origin/status:metrics/runs.jsonl > runs.jsonl 2>/dev/null || printf "" > runs.jsonl
+      - name: Append the metrics summary and flag regressions
+        run: |
+          cat > "$RUNNER_TEMP/metrics.ts" <<'METRICS'
+          const file = process.argv[2] ?? "runs.jsonl";
+          const text = (await Bun.file(file).text()).trim();
+          const runs = text
+            ? text
+                .split("\n")
+                .filter((line) => line.trim())
+                .map((line) => {
+                  try {
+                    return JSON.parse(line) as Record<string, unknown>;
+                  } catch {
+                    return null;
+                  }
+                })
+                .filter((run): run is Record<string, unknown> => run !== null)
+            : [];
+
+          const outcomeOf = (run: Record<string, unknown>) =>
+            String(run.outcome ?? run.outcomes ?? "unknown");
+          const failed = (run: Record<string, unknown>) =>
+            /fail|error|blocked|needs-human/i.test(outcomeOf(run));
+          const minutes = (run: Record<string, unknown>) => Number(run.renderMinutes ?? 0) || 0;
+
+          const summary: string[] = ["# Run metrics", "", `Runs recorded on the status branch: ${runs.length}`];
+          const problems: string[] = [];
+
+          if (!runs.length) {
+            summary.push("", "No metrics recorded yet. Nothing to flag.");
+          } else {
+            summary.push(
+              "",
+              "| Run | Issue | Outcome | Duration | Check errors | Render minutes |",
+              "| --- | --- | --- | --- | --- | --- |",
+            );
+            for (const run of runs.slice(-10)) {
+              summary.push(
+                `| ${String(run.runId ?? "—")} | ${String(run.issue ?? "—")} | ${outcomeOf(run)} | ${String(run.duration ?? "—")} | ${String(run.checkErrors ?? "—")} | ${minutes(run)} |`,
+              );
+            }
+            const recent = runs.slice(-5);
+            const recentFailures = recent.filter(failed).length;
+            const recentMinutes = recent.reduce((total, run) => total + minutes(run), 0) / recent.length;
+            summary.push(
+              "",
+              `Last ${recent.length} run(s): ${recent.length - recentFailures} success, ${recentFailures} failure. Average render minutes: ${recentMinutes.toFixed(1)}.`,
+            );
+            if (recent.length >= 5 && recentFailures / recent.length >= 0.5) {
+              problems.push(
+                `circuit breaker: ${recentFailures} of the last ${recent.length} runs failed (below 50% success)`,
+              );
+            }
+            const previous = runs.slice(-10, -5);
+            if (previous.length) {
+              const previousMinutes = previous.reduce((total, run) => total + minutes(run), 0) / previous.length;
+              if (previousMinutes > 0 && recentMinutes > previousMinutes * 1.5) {
+                problems.push(
+                  `render minutes regressed: ${recentMinutes.toFixed(1)} vs ${previousMinutes.toFixed(1)} on the previous window`,
+                );
+              }
+            }
+          }
+
+          const body = `${summary.join("\n")}\n`;
+          await Bun.write(process.env.GITHUB_STEP_SUMMARY ?? "/dev/null", body);
+          console.log(body);
+          for (const problem of problems) console.error(`regression: ${problem}`);
+          if (problems.length) process.exit(1);
+          METRICS
+          bun "$RUNNER_TEMP/metrics.ts" runs.jsonl
