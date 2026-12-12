@@ -31,6 +31,7 @@ Hypothesis, metric, success threshold, expiry.
 | Date | Lesson | Playbook change |
 |---|---|---|
 | 2026-12-12 | [Workspace bootstrap](docs/lessons/2026-12-12-workspace-bootstrap.md) | v0.1 baseline |
+| 2026-12-12 | [CI bootstrap and optional tools](docs/lessons/2026-12-12-ci-bootstrap-optional-tools.md) | none (bug fix) |
 
 ## Rules
 

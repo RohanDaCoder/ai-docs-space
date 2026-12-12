@@ -179,18 +179,25 @@ export interface SpawnOptions {
 }
 
 export function capture(cmd: string, args: string[], opts: SpawnOptions = {}): CaptureResult {
-  const result = Bun.spawnSync([cmd, ...args], {
-    cwd: opts.cwd ?? ROOT,
-    env: opts.env ? { ...process.env, ...opts.env } : process.env,
-    stdin: "ignore",
-    stdout: "pipe",
-    stderr: "pipe",
-  });
-  return {
-    code: result.exitCode ?? 1,
-    stdout: new TextDecoder().decode(result.stdout),
-    stderr: new TextDecoder().decode(result.stderr),
-  };
+  try {
+    const result = Bun.spawnSync([cmd, ...args], {
+      cwd: opts.cwd ?? ROOT,
+      env: opts.env ? { ...process.env, ...opts.env } : process.env,
+      stdin: "ignore",
+      stdout: "pipe",
+      stderr: "pipe",
+    });
+    return {
+      code: result.exitCode ?? 1,
+      stdout: new TextDecoder().decode(result.stdout),
+      stderr: new TextDecoder().decode(result.stderr),
+    };
+  } catch {
+    // Bun.spawnSync throws when the executable is missing; treat that as a
+    // failed command (127) so required tools die in checkCommand and optional
+    // tools only warn instead of crashing the script.
+    return { code: 127, stdout: "", stderr: `error: ${cmd}: executable not found\n` };
+  }
 }
 
 export function runInherit(cmd: string, args: string[], opts: SpawnOptions = {}): number {
