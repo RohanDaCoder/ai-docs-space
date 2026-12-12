@@ -1,0 +1,41 @@
+# Labels for the agent automation, per docs/automation.md.
+# Sync after editing: bun run agent -- labels
+- name: agent:ready
+  color: 0e8a16
+  description: approved for pickup
+- name: agent:in-progress
+  color: fbca04
+  description: claimed, branch/PR active
+- name: agent:review
+  color: 1d76db
+  description: PR ready for a human
+- name: agent:blocked
+  color: d93f0b
+  description: missing information
+- name: needs-human
+  color: b60205
+  description: escalated, do not touch
+- name: episode
+  color: 5319e7
+  description: work type - an episode production run
+- name: task
+  color: c5def5
+  description: work type - repository or tooling task
+- name: experiment
+  color: fef2c0
+  description: work type - exploratory run
+- name: priority:P0
+  color: b60205
+  description: pickup order - highest
+- name: priority:P1
+  color: d93f0b
+  description: pickup order - high
+- name: priority:P2
+  color: cccccc
+  description: pickup order - normal
+- name: cut:longform
+  color: 006b75
+  description: requested render - long-form 16:9
+- name: cut:short
+  color: 0052cc
+  description: requested render - short 9:16
