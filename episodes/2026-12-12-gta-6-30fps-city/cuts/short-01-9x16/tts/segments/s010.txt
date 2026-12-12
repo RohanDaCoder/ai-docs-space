@@ -1,0 +1,1 @@
+Every console uses ray-traced global illumination and reflections.

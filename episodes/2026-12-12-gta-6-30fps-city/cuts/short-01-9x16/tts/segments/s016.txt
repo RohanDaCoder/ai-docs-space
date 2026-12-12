@@ -1,0 +1,1 @@
+It is a simulation, not a skybox.
