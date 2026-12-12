@@ -3,8 +3,8 @@
 - Date: 2026-12-12
 - Episode / cut: 2026-12-12-gta-6-30fps-city / longform-16x9 + short-01-9x16
 - Environment: 2 cores, 4.1 GiB RAM, 7 GB free disk, Bun 1.3.14 local (repo pins 1.4.5), HyperFrames 0.10.36, screenshot capture + software GPU.
-- Outcome: long-form 422 s at 24 fps, 9 scenes, 84 cues, 6.5 MB score; short 85 s at 30 fps, 7 scenes, 22 cues, 1.3 MB score, 6.1 MB draft render. Final QA on both cuts: 0 errors, 0 warnings. Short draft render: 2 m 19.9 s. Long-form draft render: pending at the time of writing.
-- Cost: one authoring cycle, no paid assets, no third-party samples. Local render time is the main cost; CI minutes are consumed when the PR renders.
+- Outcome: long-form 422 s at 24 fps, 9 scenes, 84 cues, 6.5 MB score; short 85 s at 30 fps, 7 scenes, 22 cues, 1.3 MB score, 6.1 MB draft render. Final QA on both cuts: 0 errors, 0 warnings. Short draft render: 2 m 19.9 s, 6.1 MB, 1080×1920, 30 fps. Long-form draft render: 9 m 21.4 s, 21.5 MB, 1920×1080, 24 fps, −14.5 LUFS integrated, −1.3 dBTP.
+- Cost: one authoring cycle, no paid assets, no third-party samples. Local render time about 12 minutes for both cuts; CI minutes are consumed when the PR renders.
 
 ## What worked
 
