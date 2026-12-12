@@ -2,7 +2,7 @@
 
 The canonical, versioned production rules. This file evolves from evidence in `docs/lessons/`, not from preference. Every change adds a changelog row and cites its evidence.
 
-Current version: **0.2**
+Current version: **0.3**
 
 ## 1. Technology
 
@@ -16,7 +16,7 @@ Current version: **0.2**
 1. One episode states one promise in one sentence. If it needs two, it is two episodes.
 2. The first three seconds (short) or fifteen seconds (long-form) carry a hook: a claim, a contrast, a question, or a number.
 3. Narration runs at 2.3–2.5 words per second. Long-form: 150 words ≈ 60 seconds.
-4. Write numbers as they are spoken. The visual may show the exact figure.
+4. Write numbers as they are spoken. The visual may show the exact figure. The TTS cue splitter treats a period as a sentence end, so write decimals as spoken ("three point seven nine"), not "3.79".
 5. Every claim in the narration traces to `research.md`. No orphan facts.
 6. Shorts are cut from the long-form's strongest single idea, not a separate story.
 
@@ -99,6 +99,7 @@ Current version: **0.2**
 |---|---|---|---|
 | 2026-12-12 | 0.1 | Initial playbook from the Plassey production run and workspace design | `docs/lessons/2026-12-12-workspace-bootstrap.md` |
 | 2026-12-12 | 0.2 | Add the TTS cue contract and the thumbnail prompt package | `docs/lessons/2026-12-12-thumbnail-and-tts-contract.md` |
+| 2026-12-12 | 0.3 | Note the decimal trap in TTS cue splitting | `docs/lessons/2026-12-12-tts-decimal-split.md` |
 
 ## Changing this file
 
