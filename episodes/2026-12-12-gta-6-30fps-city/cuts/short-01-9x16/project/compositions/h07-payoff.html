@@ -1,0 +1,110 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: var(--ground);
+    }
+
+    #h07-inner {
+      position: absolute;
+      inset: 0;
+      padding: 340px 200px 700px 140px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transform-origin: center center;
+    }
+
+    #h07-payoff {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    #h07-line {
+      font-family: var(--display);
+      font-weight: 400;
+      font-size: 50px;
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+      color: var(--ink);
+      max-width: 896px;
+    }
+
+    #h07-sub {
+      font-family: var(--body);
+      font-weight: 800;
+      font-size: 34px;
+      line-height: 1.2;
+      color: var(--accent);
+    }
+
+    #h07-end {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    #h07-title {
+      font-family: var(--display);
+      font-weight: 400;
+      font-size: 40px;
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    #h07-year {
+      font-family: var(--mono);
+      font-weight: 600;
+      font-size: 28px;
+      letter-spacing: 0.1em;
+      color: var(--accent);
+    }
+
+    #h07-label {
+      font-family: var(--mono);
+      font-weight: 600;
+      font-size: 28px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+  </style>
+
+  <div id="root" data-composition-id="h07" data-width="1080" data-height="1920">
+    <div id="h07-inner" data-layout-allow-overflow>
+      <div id="h07-payoff">
+        <div id="h07-line">A living city is a budget.</div>
+        <div id="h07-sub">PEOPLE. LIGHT. WEATHER.</div>
+      </div>
+
+      <div id="h07-end">
+        <div id="h07-title">GTA 6: The 30fps City</div>
+        <div id="h07-year">2026</div>
+        <div id="h07-label">AI DOCS SPACE — DOCUMENTARY</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+
+    tl.fromTo("#h07-inner", { scale: 1 }, { scale: 1.02, duration: 11, ease: "none" }, 0);
+
+    tl.fromTo("#h07-line", { opacity: 0, filter: "blur(10px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.6, ease: "power3.out" }, 0.1);
+    tl.fromTo("#h07-sub", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 0.4);
+
+    tl.to("#h07-payoff", { autoAlpha: 0, duration: 0.5, ease: "power2.in" }, 5.8);
+    tl.to("#h07-end", { autoAlpha: 1, duration: 0.5, ease: "power2.out" }, 6.3);
+    tl.fromTo("#h07-title", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, 6.5);
+    tl.fromTo("#h07-year", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 7.0);
+    tl.fromTo("#h07-label", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 7.2);
+
+    window.__timelines["h07"] = tl;
+  </script>
+</template>

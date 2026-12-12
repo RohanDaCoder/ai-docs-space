@@ -1,0 +1,11 @@
+{
+  "name": "{{CUT}}",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "bunx hyperframes@{{CLI}} preview",
+    "check": "bunx hyperframes@{{CLI}} check",
+    "snapshot": "bunx hyperframes@{{CLI}} snapshot",
+    "render": "bunx hyperframes@{{CLI}} render"
+  }
+}

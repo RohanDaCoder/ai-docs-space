@@ -1,0 +1,164 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: var(--ground);
+    }
+
+    #s03-inner {
+      position: absolute;
+      inset: 0;
+      padding: 120px 160px 140px;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: 34px;
+      transform-origin: center center;
+    }
+
+    #s03-kicker {
+      font-family: var(--mono);
+      font-weight: 500;
+      font-size: 28px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    #s03-dates {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+
+    #s03-date-left,
+    #s03-date-right {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    #s03-date-right {
+      text-align: right;
+    }
+
+    .s03-date {
+      font-family: var(--display);
+      font-weight: 400;
+      font-size: 76px;
+      line-height: 0.95;
+      letter-spacing: -0.03em;
+      color: var(--paper);
+    }
+
+    .s03-date-note {
+      font-family: var(--mono);
+      font-weight: 500;
+      font-size: 28px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--paper-muted);
+    }
+
+    #s03-line-wrap {
+      position: relative;
+      margin-top: 44px;
+      height: 26px;
+    }
+
+    #s03-line {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 12px;
+      height: 2px;
+      background: rgba(238, 234, 226, 0.2);
+    }
+
+    #s03-progress {
+      position: absolute;
+      left: 0;
+      top: 12px;
+      height: 2px;
+      width: 100%;
+      background: var(--accent);
+      transform-origin: left center;
+      transform: scaleX(0);
+    }
+
+    #s03-dot {
+      position: absolute;
+      left: 0;
+      top: 4px;
+      width: 18px;
+      height: 18px;
+      background: var(--accent);
+    }
+
+    #s03-gap {
+      text-align: center;
+      font-family: var(--mono);
+      font-weight: 500;
+      font-size: 28px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--paper-muted);
+      margin-top: 22px;
+    }
+
+    #s03-bottom {
+      font-family: var(--display);
+      font-weight: 400;
+      font-size: 50px;
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+      color: var(--paper);
+      border-top: 1px solid rgba(238, 234, 226, 0.2);
+      padding-top: 26px;
+      max-width: 1500px;
+    }
+  </style>
+
+  <div id="root" data-composition-id="s03" data-width="1920" data-height="1080">
+    <div id="s03-inner">
+      <div id="s03-kicker">THE POLISH WINDOW</div>
+
+      <div id="s03-dates">
+        <div id="s03-date-left">
+          <div class="s03-date">26 MAY 2026</div>
+          <div class="s03-date-note">FIRST TARGET</div>
+        </div>
+        <div id="s03-date-right">
+          <div class="s03-date">19 NOV 2026</div>
+          <div class="s03-date-note">RELEASE</div>
+        </div>
+      </div>
+
+      <div id="s03-line-wrap">
+        <div id="s03-line" data-layout-ignore></div>
+        <div id="s03-progress" data-layout-ignore></div>
+        <div id="s03-dot" data-layout-ignore></div>
+      </div>
+      <div id="s03-gap">26 MAY TO 19 NOV — THE POLISH WINDOW</div>
+
+      <div id="s03-bottom">A finished city, not a finished screenshot.</div>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+
+    tl.fromTo("#s03-inner", { scale: 1 }, { scale: 1.02, duration: 44, ease: "none" }, 0);
+
+    tl.fromTo("#s03-kicker", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.6, ease: "power2.out" }, 0.2);
+    tl.fromTo("#s03-date-left", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.8, ease: "power3.out" }, 0.5);
+    tl.fromTo("#s03-date-right", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.8, ease: "power3.out" }, 0.8);
+    tl.fromTo("#s03-progress", { scaleX: 0 }, { scaleX: 1, duration: 3.2, ease: "power2.inOut" }, 0.6);
+    tl.fromTo("#s03-dot", { x: 0 }, { x: 1582, duration: 3.2, ease: "power2.inOut" }, 0.6);
+    tl.fromTo("#s03-gap", { opacity: 0 }, { opacity: 1, duration: 0.6, ease: "power2.out" }, 2.2);
+    tl.fromTo("#s03-bottom", { opacity: 0, y: 22 }, { opacity: 1, y: 0, duration: 0.8, ease: "power3.out" }, 3.4);
+
+    window.__timelines["s03"] = tl;
+  </script>
+</template>

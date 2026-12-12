@@ -1,0 +1,4 @@
+# The agent queue validates required fields for each issue type (AUTONOMY.md,
+# section 3); a blank issue carries none and would always end up blocked.
+# Use a form - episode, task, or experiment (docs/automation.md).
+blank_issues_enabled: false

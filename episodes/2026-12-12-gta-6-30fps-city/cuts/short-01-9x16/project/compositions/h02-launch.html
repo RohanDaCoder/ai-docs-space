@@ -1,0 +1,111 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: var(--ground);
+    }
+
+    #h02-inner {
+      position: absolute;
+      inset: 0;
+      padding: 340px 200px 700px 140px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 26px;
+      transform-origin: center center;
+    }
+
+    #h02-stack {
+      border-left: 4px solid var(--accent);
+      padding-left: 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    #h02-kicker {
+      font-family: var(--mono);
+      font-weight: 600;
+      font-size: 28px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    #h02-32 {
+      font-family: var(--display);
+      font-weight: 400;
+      font-size: 160px;
+      line-height: 0.88;
+      letter-spacing: -0.04em;
+      color: var(--ink);
+    }
+
+    .h02-label {
+      font-family: var(--mono);
+      font-weight: 600;
+      font-size: 28px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    #h02-99-row {
+      display: flex;
+      align-items: baseline;
+      gap: 20px;
+    }
+
+    #h02-99 {
+      font-family: var(--display);
+      font-weight: 400;
+      font-size: 110px;
+      line-height: 0.9;
+      color: var(--ink);
+    }
+
+    #h02-30 {
+      font-family: var(--display);
+      font-weight: 400;
+      font-size: 72px;
+      line-height: 1;
+      color: var(--accent);
+      margin-top: 6px;
+    }
+  </style>
+
+  <div id="root" data-composition-id="h02" data-width="1080" data-height="1920">
+    <div id="h02-inner">
+      <div id="h02-stack">
+        <div id="h02-kicker">BIGGEST LAUNCH EVER</div>
+        <div id="h02-32">32.5M</div>
+        <div class="h02-label">PRE-RELEASE</div>
+        <div id="h02-99-row">
+          <div id="h02-99">99</div>
+          <div class="h02-label">METACRITIC</div>
+        </div>
+        <div id="h02-30">30 FPS</div>
+        <div class="h02-label">EVERY CONSOLE</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+
+    tl.fromTo("#h02-inner", { scale: 1 }, { scale: 1.03, duration: 12, ease: "none" }, 0);
+
+    tl.fromTo("#h02-kicker", { opacity: 0, x: -14 }, { opacity: 1, x: 0, duration: 0.5, ease: "power4.out" }, 0.1);
+    tl.fromTo("#h02-32", { opacity: 0, filter: "blur(10px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.6, ease: "power3.out" }, 0.3);
+    tl.fromTo("#h02-32 + .h02-label", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 0.5);
+    tl.fromTo("#h02-99", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 0.7);
+    tl.fromTo("#h02-99 + .h02-label", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 0.85);
+    tl.fromTo("#h02-30", { opacity: 0, filter: "blur(10px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.6, ease: "power3.out" }, 1.1);
+    tl.fromTo("#h02-30 + .h02-label", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 1.25);
+
+    window.__timelines["h02"] = tl;
+  </script>
+</template>

@@ -1,0 +1,157 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: var(--ground);
+    }
+
+    #h03-inner {
+      position: absolute;
+      inset: 0;
+      padding: 340px 200px 700px 140px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 24px;
+      transform-origin: center center;
+    }
+
+    #h03-num {
+      font-family: var(--display);
+      font-weight: 400;
+      font-size: 150px;
+      line-height: 0.88;
+      letter-spacing: -0.045em;
+      color: var(--ink);
+    }
+
+    #h03-label {
+      font-family: var(--mono);
+      font-weight: 600;
+      font-size: 28px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    #h03-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 30px;
+      margin-top: 10px;
+      width: 92%;
+    }
+
+    .h03-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .h03-label-row {
+      display: flex;
+      justify-content: flex-start;
+      align-items: baseline;
+      gap: 24px;
+      padding-right: 0;
+    }
+
+    .h03-name {
+      font-family: var(--mono);
+      font-weight: 600;
+      font-size: 28px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink);
+    }
+
+    .h03-value {
+      font-family: var(--mono);
+      font-weight: 600;
+      font-size: 28px;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+    }
+
+    .h03-bar {
+      position: relative;
+      width: 100%;
+      height: 28px;
+      background: var(--ground-raised);
+    }
+
+    .h03-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      height: 100%;
+      width: var(--w);
+      background: var(--ink);
+      transform-origin: left center;
+      transform: scaleX(0);
+    }
+
+    .h03-fill-accent {
+      background: var(--accent);
+    }
+
+    #h03-note {
+      font-family: var(--body);
+      font-weight: 800;
+      font-size: 32px;
+      line-height: 1.2;
+      color: var(--ink);
+      margin-top: 14px;
+    }
+  </style>
+
+  <div id="root" data-composition-id="h03" data-width="1080" data-height="1920">
+    <div id="h03-inner">
+      <div id="h03-num">600,000</div>
+      <div id="h03-label">ANIMATIONS</div>
+
+      <div id="h03-bars">
+        <div class="h03-group">
+          <div class="h03-label-row">
+            <div class="h03-name">GTA 5</div>
+            <div class="h03-value">55K</div>
+          </div>
+          <div class="h03-bar"><div class="h03-fill" style="--w: 9.17%"></div></div>
+        </div>
+        <div class="h03-group">
+          <div class="h03-label-row">
+            <div class="h03-name">RED DEAD 2</div>
+            <div class="h03-value">300K</div>
+          </div>
+          <div class="h03-bar"><div class="h03-fill" style="--w: 50%"></div></div>
+        </div>
+        <div class="h03-group">
+          <div class="h03-label-row">
+            <div class="h03-name">GTA 6</div>
+            <div class="h03-value">600K</div>
+          </div>
+          <div class="h03-bar"><div class="h03-fill h03-fill-accent" style="--w: 100%"></div></div>
+        </div>
+      </div>
+
+      <div id="h03-note">Hand-built, not procedural.</div>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+
+    tl.fromTo("#h03-inner", { scale: 1 }, { scale: 1.03, duration: 13, ease: "none" }, 0);
+
+    tl.fromTo("#h03-num", { opacity: 0, filter: "blur(12px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.6, ease: "power3.out" }, 0.1);
+    tl.fromTo("#h03-label", { opacity: 0, x: -12 }, { opacity: 1, x: 0, duration: 0.5, ease: "power4.out" }, 0.3);
+    tl.fromTo(".h03-fill", { scaleX: 0 }, { scaleX: 1, duration: 0.8, ease: "power3.out", stagger: 0.2 }, 0.4);
+    tl.fromTo(".h03-name", { opacity: 0 }, { opacity: 1, duration: 0.4, stagger: 0.15 }, 0.3);
+    tl.fromTo(".h03-value", { opacity: 0 }, { opacity: 1, duration: 0.4, stagger: 0.15 }, 0.5);
+    tl.fromTo("#h03-note", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 1.5);
+
+    window.__timelines["h03"] = tl;
+  </script>
+</template>

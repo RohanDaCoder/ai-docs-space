@@ -1,0 +1,11 @@
+{
+  "name": "longform-16x9",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "bunx hyperframes@0.10.36 preview",
+    "check": "bunx hyperframes@0.10.36 check",
+    "snapshot": "bunx hyperframes@0.10.36 snapshot",
+    "render": "bunx hyperframes@0.10.36 render"
+  }
+}

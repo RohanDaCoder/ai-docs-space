@@ -1,0 +1,1 @@
+Weather is localized and persistent.

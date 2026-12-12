@@ -1,0 +1,1 @@
+Every console version uses ray-traced global illumination and ray-traced reflections.

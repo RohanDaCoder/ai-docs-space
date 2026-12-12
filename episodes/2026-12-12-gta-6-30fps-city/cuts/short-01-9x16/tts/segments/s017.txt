@@ -1,0 +1,1 @@
+At thirty frames per second, every frame gets thirty-three point three milliseconds.
