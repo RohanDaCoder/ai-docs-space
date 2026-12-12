@@ -17,6 +17,10 @@ title is added in the edit with the brand fonts.
 `thumbnail.md` records `ratio` and `size` in front matter. `bun run thumbnail -- check` fails if
 they disagree with `cut.json`.
 
+If the image generator accepts a flag, append `--ar 16:9` for a long-form cut or `--ar 9:16` for
+a short. The prompt itself also states the ratio and master size, so a generator that ignores
+flags still gets the instruction.
+
 ## Prompt anatomy
 
 Every prompt answers these in order:

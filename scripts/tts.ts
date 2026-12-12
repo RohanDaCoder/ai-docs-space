@@ -367,9 +367,11 @@ export async function checkCues(
     for (const tag of inlineExpressions(cue.text)) {
       if (!isExpression(tag)) errors.push(`${label}: inline tag <${tag}> is not allowed`);
     }
+    const inline = inlineExpressions(cue.text);
+    if (inline.length > 2) errors.push(`${label}: ${inline.length} inline tags (max 2)`);
 
     const words = countWords(cue.text);
-    const hasExpression = inlineExpressions(cue.text).length > 0;
+    const hasExpression = inline.length > 0;
     if (words > 40) errors.push(`${label}: ${words} words is too long for one cue (max 40)`);
     if (options.strict && words > 30) errors.push(`${label}: ${words} words (strict max 30)`);
     if (words < 3 && !hasExpression) errors.push(`${label}: ${words} word(s) is too short`);
