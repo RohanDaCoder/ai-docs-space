@@ -48,9 +48,15 @@ interface EpisodeJson {
   id: string;
   title: string;
   createdAt: string;
-  languages: string[];
+  language: string;
+  /** Legacy field; read when `language` is absent. */
+  languages?: string[];
   preset: string;
   cuts: Array<{ id: string; type: string; preset: string }>;
+}
+
+function episodeLanguage(data: { language?: string; languages?: string[] }): string {
+  return data.language ?? data.languages?.[0] ?? "bn";
 }
 
 async function fill(path: string, vars: Record<string, string>): Promise<string> {
@@ -63,6 +69,11 @@ async function fill(path: string, vars: Record<string, string>): Promise<string>
 
 function defaultPreset(type: string): string {
   return type === "short" ? "signal-dark" : "botanical-archive";
+}
+
+function voiceFor(language: string): string {
+  if (language === "bn") return "bn-BD-PradeepNeural";
+  return "";
 }
 
 function cutName(type: string, index: string): string {
@@ -226,7 +237,7 @@ async function updateEpisodeJson(episode: string, mutate: (data: EpisodeJson) =>
     id: episode,
     title: episode,
     createdAt: nowIso(),
-    languages: ["bn", "en"],
+    language: "bn",
     preset: "botanical-archive",
     cuts: [],
   });
@@ -234,12 +245,10 @@ async function updateEpisodeJson(episode: string, mutate: (data: EpisodeJson) =>
   await writeJson(path, data);
 }
 
-function parseLanguages(value: string | boolean | undefined): string[] {
-  if (!value || value === true) return ["bn", "en"];
-  return value
-    .split(",")
-    .map((item) => item.trim())
-    .filter(Boolean);
+function parseLanguage(value: string | boolean | undefined): string {
+  if (!value || value === true) return "bn";
+  const first = value.split(",")[0]?.trim();
+  return first || "bn";
 }
 
 function briefPromise(text: string): string | undefined {
@@ -257,12 +266,12 @@ async function cmdNew(positional: string[], flags: Flags): Promise<void> {
   const dir = joinPath(ROOT, "episodes", id);
   if (await exists(dir)) die(`episode already exists: ${id}`);
 
-  const languages = parseLanguages(flags.languages);
+  const language = parseLanguage(flags.language || flags.languages);
   const preset = String(flags.preset || "botanical-archive");
   const withShort = flags.short !== false;
 
   await ensureDir(joinPath(dir, "scripts"));
-  const vars = { ID: id, TITLE: title, DATE: date };
+  const vars = { ID: id, TITLE: title, DATE: date, LANGUAGE: language, VOICE: voiceFor(language) };
 
   await writeText(joinPath(dir, "BRIEF.md"), await fill(joinPath(TEMPLATES, "episode", "BRIEF.md"), vars));
   await writeText(joinPath(dir, "research.md"), await fill(joinPath(TEMPLATES, "episode", "research.md"), vars));
@@ -292,7 +301,7 @@ async function cmdNew(positional: string[], flags: Flags): Promise<void> {
   }
 
   await updateEpisodeJson(id, (data) => {
-    Object.assign(data, { id, title, createdAt: nowIso(), languages, preset, cuts: [] });
+    Object.assign(data, { id, title, createdAt: nowIso(), language, preset, cuts: [] });
   });
 
   const cuts: CutJson[] = [];
@@ -302,7 +311,7 @@ async function cmdNew(positional: string[], flags: Flags): Promise<void> {
       title,
       promise,
       preset,
-      language: languages[0] ?? "bn",
+      language,
       force: false,
     }),
   );
@@ -312,7 +321,7 @@ async function cmdNew(positional: string[], flags: Flags): Promise<void> {
         title,
         promise,
         preset: "signal-dark",
-        language: languages[0] ?? "bn",
+        language,
         force: false,
       }),
     );
@@ -342,7 +351,7 @@ async function cmdCut(positional: string[], flags: Flags): Promise<void> {
   if (await exists(joinPath(dir, "cut.json"))) die(`cut already exists: ${name}`);
 
   const meta = await readJson<Partial<EpisodeJson>>(joinPath(ROOT, "episodes", episode, "episode.json"), {});
-  const language = String(flags.language || meta.languages?.[0] || "bn");
+  const language = String(flags.language || episodeLanguage(meta) || "bn");
   const preset = String(flags.preset || defaultPreset(type));
   const title = String(meta.title || episode);
   const promise = briefPromise(await readText(joinPath(ROOT, "episodes", episode, "BRIEF.md")));

@@ -2,8 +2,8 @@
 episode: "{{ID}}"
 cut: short-01-9x16
 parent: longform-16x9
-language: bn
-voice: bn-BD-PradeepNeural
+language: "{{LANGUAGE}}"
+voice: "{{VOICE}}"
 target_duration: 75
 target_words: 180
 status: draft

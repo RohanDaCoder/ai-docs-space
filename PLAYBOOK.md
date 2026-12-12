@@ -86,10 +86,12 @@ Current version: **0.2**
 
 ## 9. Language and ethics
 
-1. English only in agent prose, docs, code, and commits. Bengali is content.
-2. No fabricated sources, credits, or quotes. Unknowns stay marked as unknown.
-3. Reject watermarked or license-unclear media, even when it is visually perfect.
-4. Public repository means the research trail is public. Write it that way.
+1. English only in the chat with the operator, the playbook, docs, code, commits, PRs, issues, comments, and prompts. There is no bilingual documentation.
+2. Language varies in exactly one place: the viewer-facing text of a cut — narration, on-screen text, captions, titles, thumbnail alt text. A cut ships in one language and `cut.json` records it.
+3. A Bengali cue sheet is still an English document. Its headings, status fields, and notes stay English; only the spoken and on-screen lines are Bengali.
+4. No fabricated sources, credits, or quotes. Unknowns stay marked as unknown.
+5. Reject watermarked or license-unclear media, even when it is visually perfect.
+6. Public repository means the research trail is public. Write it that way.
 
 ## Changelog
 

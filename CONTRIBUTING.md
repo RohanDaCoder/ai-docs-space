@@ -68,7 +68,7 @@ bun run ci -- verify-files <episode-id>
 
 ## Language
 
-English only in code, docs, commits, PRs, issue comments, and agent prose. Bengali belongs in narration, captions, and episode content. `bun run playbook lint` rejects CJK prose.
+English everywhere except one place: the viewer-facing text of a video. Code, docs, commits, PRs, issue comments, chat with the operator, and agent prose are English, full stop. A cut's narration, on-screen text, captions, and titles may be Bengali or English depending on the audience; that choice never leaks into the repository's prose. `bun run playbook lint` rejects CJK prose.
 
 ## Changing the playbook
 

@@ -20,13 +20,14 @@ A production workspace for documentary videos.
 - **One episode = one story** under `episodes/<YYYY-MM-DD>-<slug>/`.
 - **One cut = one video** under `episodes/<id>/cuts/<type>/`.
 - Long-form is 16:9 (6–12 minutes). Shorts are 9:16 (60–90 seconds) derived from the same research and script.
-- Bengali and English are supported. Agent prose, commits, docs, and code comments are **English only**.
+- A cut ships in one language: Bengali or English. That language applies **only to what a viewer sees and hears** — narration, on-screen text, captions, titles, thumbnail alt text.
+- Everything else is **English only**: conversation with the operator, docs, commits, PRs, issues, code comments, file names, and prompts. There is no bilingual documentation.
 
 ## Non-negotiables
 
 - **Bun only.** Use `bun run`, `bunx`, and `bun` scripts. No `npm`, `npx`, `pnpm`, or `yarn` in docs, scripts, or `package.json`.
 - **HyperFrames only.** HyperFrames is the renderer. Do not install Rust, fframes, Remotion, or alternative video stacks. Do not scaffold a second renderer.
-- **English only in agent output.** Content in Bengali is allowed and expected; prose in Chinese or any other language is a defect. `bun run playbook lint` checks for CJK prose.
+- **English only in agent output.** Only viewer-facing video text may be Bengali. Prose in any other language, including Bengali, is a defect outside that boundary. `bun run playbook lint` checks for CJK prose.
 - **No secrets.** Never print, log, or commit `GH_TOKEN`, model keys, or OAuth tokens. Use `.env` (gitignored) and `gh auth status` to verify.
 - **No direct pushes to `main`.** Work on `issue/<n>-<slug>` or `episode/<id>` and open a PR.
 - **Never merge.** The agent stops at `agent:review`. A human merges.

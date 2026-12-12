@@ -262,6 +262,8 @@ async function cmdHygiene(positional: string[]): Promise<void> {
 interface EpisodeMeta {
   id: string;
   title: string;
+  language?: string;
+  /** Legacy field; read when `language` is absent. */
   languages?: string[];
 }
 
@@ -299,7 +301,7 @@ async function cmdReleaseNotes(positional: string[], flags: Flags): Promise<void
     "",
     `- Cut: ${cut}`,
     `- Frame: ${cutMeta.width ?? "?"}x${cutMeta.height ?? "?"} @ ${cutMeta.fps ?? "?"} fps`,
-    `- Language: ${cutMeta.language ?? meta.languages?.[0] ?? "?"}`,
+    `- Language: ${cutMeta.language ?? meta.language ?? meta.languages?.[0] ?? "?"}`,
     `- Preset: ${cutMeta.preset ?? "?"}`,
     `- Review: ${verdict || "pending"}`,
     "",

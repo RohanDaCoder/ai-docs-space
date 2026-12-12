@@ -4,7 +4,7 @@ title: "House Slate"
 date: "2026-12-12"
 issue: 0
 status: reference
-languages: [en]
+language: en
 cuts:
   longform: 1
   shorts: 1

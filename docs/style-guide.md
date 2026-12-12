@@ -57,8 +57,9 @@ A short is not a trailer. It is one complete idea.
 
 ## Language
 
-- English for docs, commits, and agent prose.
-- Bengali for narration and captions when the audience is Bengali.
+- English for chat, docs, commits, prompts, and agent prose. There is no bilingual documentation.
+- The audience language applies only to narration, on-screen text, captions, titles, and thumbnail alt text.
+- One cut, one viewer language. `cut.json` records it; do not mix languages inside a cut.
 - Keep names and places consistent with `research.md`.
 
 ## Do not

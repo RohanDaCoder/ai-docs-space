@@ -6,7 +6,8 @@ Nine stages from an issue to a released video. A long-form episode owns the rese
 
 - Source: a GitHub `[Episode]` issue.
 - Output: `episodes/<YYYY-MM-DD>-<slug>/BRIEF.md`.
-- Rule: one sentence promise, audience, languages, cuts, sources, priority.
+- Rule: one sentence promise, audience, viewer language, cuts, sources, priority.
+- The brief itself is English. Only the viewer-facing text it describes is translated.
 
 ```bash
 bun run new -- --slug plassey-1757 --title "Plassey 1757"

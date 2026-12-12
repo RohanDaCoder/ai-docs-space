@@ -6,6 +6,11 @@ TTS engine. It writes a cue sheet that is unambiguous enough to paste, one segme
 The same contract covers Bengali and English. The language changes the voice and the
 pronunciation notes, not the structure.
 
+A Bengali cue sheet is still written in English. Headings, `status`, section names, the style
+line, and every note stay English; only the fenced cue text is Bengali. The same rule applies to
+on-screen text and captions. Nothing in the repository is translated for the reader — the
+translation only exists in the video.
+
 ## Voice styles
 
 | Style | Instruction to give the TTS system |

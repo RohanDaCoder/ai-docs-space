@@ -4,7 +4,7 @@ title: "{{TITLE}}"
 date: "{{DATE}}"
 issue: 0
 status: draft
-languages: [bn, en]
+language: "{{LANGUAGE}}"
 cuts:
   longform: 0
   shorts: 0
@@ -33,7 +33,7 @@ Narrative, historical, concept, how-to, or listicle. One paragraph on the tellin
 
 ## Constraints
 
-- Aspect, length, language, voice.
+- Aspect, length, viewer language, voice. The brief and all docs stay English.
 - Visual limits (public domain only, no AI stills, no faces).
 - Platform limits (safe zones, captions).
 
