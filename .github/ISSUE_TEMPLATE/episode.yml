@@ -1,0 +1,91 @@
+# Intake issue for one production run, per docs/pipeline.md stage 0 (Intake)
+# and docs/automation.md. The claiming cycle validates the required fields
+# (AUTONOMY.md, section 3) and runs `bun run new` / `bun run cut` from them
+# (AUTONOMY.md, section 5).
+name: Episode
+description: Production run for one story - the pipeline intake issue (docs/pipeline.md).
+title: "[Episode] "
+labels: ["episode"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        One episode is one story (AGENTS.md). The claiming cycle uses the slug
+        and title below for `bun run new`, creates one cut per entry in
+        "Requested cuts" with `bun run cut`, and drafts `BRIEF.md` from the
+        fields below (docs/pipeline.md, stage 0). A maintainer approves pickup
+        with the `agent:ready` label and adds the `priority:P*` and `cut:*`
+        labels that match the answers below (docs/automation.md).
+  - type: input
+    id: story-title
+    attributes:
+      label: Story title
+      description: Display title, passed to `bun run new --title`.
+      placeholder: Plassey 1757
+    validations:
+      required: true
+  - type: input
+    id: slug
+    attributes:
+      label: Slug
+      description: Kebab-case story id; the episode directory becomes episodes/<YYYY-MM-DD>-<slug>/.
+      placeholder: plassey-1757
+    validations:
+      required: true
+  - type: textarea
+    id: promise
+    attributes:
+      label: Promise
+      description: One sentence - the one thing a viewer should be able to repeat after watching. If it needs two, it is two episodes (PLAYBOOK.md, section 2).
+      placeholder: Plassey 1757 was a company coup decided before the first shot.
+    validations:
+      required: true
+  - type: textarea
+    id: audience
+    attributes:
+      label: Audience
+      description: Who this is for, what they already know, and what they should feel at the end.
+    validations:
+      required: true
+  - type: dropdown
+    id: viewer-language
+    attributes:
+      label: Viewer language
+      description: One language per cut. It applies only to viewer-facing text - narration, on-screen text, captions, titles, thumbnail alt text (AGENTS.md). Everything else stays English.
+      options:
+        - Bengali
+        - English
+    validations:
+      required: true
+  - type: dropdown
+    id: cuts
+    attributes:
+      label: Requested cuts
+      description: Long-form is 6-12 minutes at 16:9; shorts are 60-90 seconds at 9:16 and reuse the long-form research (docs/pipeline.md). A maintainer adds the matching cut:longform and cut:short labels.
+      options:
+        - longform-16x9 only
+        - longform-16x9 + 1 short
+        - longform-16x9 + 2 shorts
+    validations:
+      required: true
+  - type: textarea
+    id: sources
+    attributes:
+      label: Sources
+      description: Starting source list, one per line. Free and legitimate sources only, per docs/sources.md; every narration claim must trace to a source, and unknowns stay marked unknown.
+      placeholder: |
+        https://www.loc.gov/pictures/
+        https://api.wikimedia.org/
+    validations:
+      required: true
+  - type: dropdown
+    id: priority
+    attributes:
+      label: Priority
+      description: Pickup order for the agent queue (docs/automation.md). A maintainer adds the matching priority:P0, priority:P1, or priority:P2 label.
+      options:
+        - P2 - normal
+        - P1 - high
+        - P0 - drop everything
+    validations:
+      required: true
