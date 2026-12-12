@@ -1,0 +1,196 @@
+# Delivery render for release tags, per docs/ci.md and docs/platform-specs.md.
+# Tag format: release/<episode-id>/<cut>-v<NN>.
+# Delivery render, FFprobe + loudness check, GitHub Release with the MP4,
+# thumbnail, description package, and credits. Never the full project.
+# This is the only workflow with contents: write, and it runs on protected tags.
+name: Release
+
+on:
+  push:
+    tags:
+      - "release/**"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Delivery render (${{ github.ref_name }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - name: Parse the release tag
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          EPISODE="$(printf '%s' "$TAG" | cut -d/ -f2)"
+          REST="$(printf '%s' "$TAG" | cut -d/ -f3-)"
+          CUT="$(printf '%s' "$REST" | sed -E 's/-v[0-9]+$//')"
+          VERSION="$(printf '%s' "$REST" | sed -nE 's/.*-(v[0-9]+)$/\1/p')"
+          if [ -z "$EPISODE" ] || [ -z "$CUT" ] || [ -z "$VERSION" ]; then
+            echo "unparseable tag: $TAG (expected release/<episode-id>/<cut>-v<NN>)" >&2
+            exit 1
+          fi
+          {
+            echo "episode=$EPISODE"
+            echo "cut=$CUT"
+            echo "version=$VERSION"
+          } >> "$GITHUB_ENV"
+      - name: Read pinned Bun version
+        id: bun
+        run: echo "version=$(cat .bun-version)" >> "$GITHUB_OUTPUT"
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: ${{ steps.bun.outputs.version }}
+      - name: Read pinned HyperFrames CLI version
+        id: cli
+        run: echo "version=$(bun -e 'console.log((await Bun.file("skills.lock").json()).hyperframes.cli)')" >> "$GITHUB_OUTPUT"
+      - name: Cache Bun installs
+        uses: actions/cache@v4
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ steps.bun.outputs.version }}-${{ hashFiles('bun.lock') }}
+          restore-keys: bun-${{ runner.os }}-${{ steps.bun.outputs.version }}-
+      - name: Cache the pinned skills bundle
+        uses: actions/cache@v4
+        with:
+          path: .skills/hyperframes
+          key: skills-${{ runner.os }}-${{ hashFiles('skills.lock') }}
+      - name: Cache the HyperFrames browser
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/hyperframes
+          key: hyperframes-${{ runner.os }}-${{ steps.cli.outputs.version }}
+      - name: Cache brand fonts
+        uses: actions/cache@v4
+        with:
+          path: brand/fonts
+          key: fonts-${{ runner.os }}-${{ hashFiles('brand/fonts/manifest.json') }}
+      - name: Ensure FFmpeg
+        run: |
+          if ! command -v ffmpeg >/dev/null 2>&1; then
+            sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          fi
+      - name: Bootstrap the toolchain
+        run: bun run bootstrap -- --ci
+      - name: Verify episode files (release gate)
+        run: bun run ci -- verify-files "$EPISODE" --release
+      - name: Write the description package
+        run: bun run ci -- release-notes "$EPISODE" "$CUT" --output release-notes.md
+      - name: Resolve delivery metadata
+        run: |
+          cat > "$RUNNER_TEMP/meta.ts" <<'META'
+          const episode = process.env.EPISODE ?? "";
+          const cut = process.env.CUT ?? "";
+          const root = `episodes/${episode}/cuts/${cut}/`;
+          const cutMeta = await Bun.file(`${root}cut.json`).json() as { language?: string };
+          const episodeMeta = await Bun.file(`episodes/${episode}/episode.json`).json() as {
+            title?: string;
+            language?: string;
+          };
+          const thumbnailText = await Bun.file(`${root}thumbnail.md`).text();
+          const imageLine = thumbnailText.split("\n").find((l) => l.startsWith("image:")) ?? "";
+          const image = imageLine.replace("image:", "").trim().replace(/^["']|["']$/g, "");
+          if (!image) {
+            console.error("thumbnail.md has no image path");
+            process.exit(1);
+          }
+          const thumbnail = `${root}${image}`;
+          if (!(await Bun.file(thumbnail).exists())) {
+            console.error(`thumbnail image not found: ${thumbnail}`);
+            process.exit(1);
+          }
+          const language = cutMeta.language ?? episodeMeta.language ?? "en";
+          const title = `${episodeMeta.title ?? episode} — ${cut}`;
+          console.log(`language=${language}`);
+          console.log(`thumbnail=${thumbnail}`);
+          console.log(`title=${title}`);
+          console.log(`mp4=renders/${episode}_${cut}_${language}_${process.env.VERSION}.mp4`);
+          META
+          bun "$RUNNER_TEMP/meta.ts" >> "$GITHUB_ENV"
+      - name: Render delivery quality
+        run: bun run render -- "$EPISODE" "$CUT" --quality delivery --output "$MP4"
+      - name: Verify with FFprobe
+        run: |
+          ffprobe -v error \
+            -show_entries format=duration,size \
+            -show_entries stream=codec_type,codec_name,width,height,r_frame_rate \
+            -of json "$MP4" > "$RUNNER_TEMP/probe.json"
+          cat "$RUNNER_TEMP/probe.json"
+          cat > "$RUNNER_TEMP/probe.ts" <<'PROBE'
+          interface Stream {
+            codec_type?: string;
+            width?: number;
+            height?: number;
+            r_frame_rate?: string;
+          }
+          const probe = await Bun.file(process.env.GITHUB_ENV_PROBE ?? "probe.json").json() as {
+            format?: { duration?: string };
+            streams?: Stream[];
+          };
+          const cutMeta = await Bun.file(`episodes/${process.env.EPISODE}/cuts/${process.env.CUT}/cut.json`).json() as {
+            width?: number;
+            height?: number;
+          };
+          const streams = probe.streams ?? [];
+          const video = streams.find((s) => s.codec_type === "video");
+          const audio = streams.find((s) => s.codec_type === "audio");
+          const problems: string[] = [];
+          if (!video) problems.push("no video stream");
+          if (!audio) problems.push("delivery needs an audio stream");
+          if (video && cutMeta.width && video.width !== cutMeta.width) {
+            problems.push(`width ${video.width} != cut.json ${cutMeta.width}`);
+          }
+          if (video && cutMeta.height && video.height !== cutMeta.height) {
+            problems.push(`height ${video.height} != cut.json ${cutMeta.height}`);
+          }
+          if (problems.length) {
+            console.error(problems.join("; "));
+            process.exit(1);
+          }
+          console.log(`probe ok: ${video?.width}x${video?.height} ${video?.r_frame_rate} fps, ${Number(probe.format?.duration ?? 0).toFixed(2)}s`);
+          PROBE
+          GITHUB_ENV_PROBE="$RUNNER_TEMP/probe.json" bun "$RUNNER_TEMP/probe.ts"
+      - name: Check loudness
+        run: |
+          ffmpeg -hide_banner -nostats -i "$MP4" -af loudnorm=print_format=json -f null - \
+            2> "$RUNNER_TEMP/loudness.log"
+          cat > "$RUNNER_TEMP/loudness.ts" <<'LOUD'
+          const text = await Bun.file(process.argv[2] ?? "loudness.log").text();
+          const start = text.indexOf("{");
+          const end = text.lastIndexOf("}");
+          if (start === -1 || end <= start) {
+            console.error("no loudness measurement was produced");
+            process.exit(1);
+          }
+          const measured = JSON.parse(text.slice(start, end + 1)) as { input_i?: string };
+          const lufs = Number(measured.input_i);
+          if (!Number.isFinite(lufs)) {
+            console.error("unparseable integrated loudness");
+            process.exit(1);
+          }
+          console.log(`integrated loudness: ${lufs.toFixed(1)} LUFS (target -14, tolerance +/-2)`);
+          if (lufs < -16 || lufs > -12) {
+            console.error("loudness is far off the -14 LUFS target; fix the mix before releasing");
+            process.exit(1);
+          }
+          LOUD
+          bun "$RUNNER_TEMP/loudness.ts" "$RUNNER_TEMP/loudness.log"
+      - name: Publish the GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" \
+              "$MP4" "$THUMBNAIL" release-notes.md "episodes/$EPISODE/credits.md" --clobber
+            gh release edit "$GITHUB_REF_NAME" --notes-file release-notes.md
+          else
+            gh release create "$GITHUB_REF_NAME" \
+              "$MP4" "$THUMBNAIL" release-notes.md "episodes/$EPISODE/credits.md" \
+              --verify-tag --title "$TITLE" --notes-file release-notes.md
+          fi
