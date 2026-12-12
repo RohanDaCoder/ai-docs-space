@@ -1,0 +1,22 @@
+{
+  "hyperframes": {
+    "repo": "https://github.com/heygen-com/hyperframes",
+    "ref": "4bad3c687bc90052fc2b092a8257f14a85585d83",
+    "cli": "0.10.36",
+    "installedTo": ".skills/hyperframes",
+    "requiredSkills": [
+      "hyperframes",
+      "hyperframes-core",
+      "hyperframes-cli",
+      "hyperframes-creative",
+      "hyperframes-animation",
+      "hyperframes-keyframes",
+      "hyperframes-registry",
+      "hyperframes-audio",
+      "media-use"
+    ]
+  },
+  "fonts": {
+    "manifest": "brand/fonts/manifest.json"
+  }
+}
