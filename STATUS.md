@@ -1,6 +1,6 @@
 # Status
 
-Updated 2026-12-12T10:19:02.227Z
+Updated 2026-12-12T12:02:30.687Z
 
 ## Lease
 
@@ -16,7 +16,7 @@ Updated 2026-12-12T10:19:02.227Z
 
 | PR | Title | Draft | Updated |
 |---|---|---|---|
-| #5 | feat(episode): GTA 6 — The 30fps City | no | 2026-12-12T10:18:36Z |
+| #5 | feat(episode): GTA 6 — The 30fps City | no | 2026-12-12T10:31:40Z |
 
 ## Guardrails
 
