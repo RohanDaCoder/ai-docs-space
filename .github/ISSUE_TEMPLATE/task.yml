@@ -1,0 +1,50 @@
+# Task issue for repository or tooling work, per docs/automation.md.
+# The claiming cycle validates the required fields (AUTONOMY.md, section 3),
+# branches issue/<number>-<slug> from origin/main, and follows the
+# acceptance criteria (AUTONOMY.md, sections 4-5).
+name: Task
+description: Repository or tooling task for the agent queue (docs/automation.md).
+title: "[Task] "
+labels: ["task"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        One task per issue; the agent works with WIP=1 (AGENTS.md). The claiming
+        cycle validates the fields below, branches `issue/<number>-<slug>` from
+        `origin/main`, and follows the acceptance criteria (AUTONOMY.md).
+        A maintainer approves pickup with the `agent:ready` label.
+  - type: textarea
+    id: what
+    attributes:
+      label: What
+      description: The change to make. Name the files or area it touches.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why
+      description: The motivation or evidence. If this touches a protected path (PLAYBOOK.md, AGENTS.md, .github/, scripts/), the PR must cite a lesson in docs/lessons/ (AUTONOMY.md, section 5) - link it here.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: The checklist the cycle follows, one item per line, starting with "- [ ]".
+      placeholder: |
+        - [ ] ...
+    validations:
+      required: true
+  - type: dropdown
+    id: priority
+    attributes:
+      label: Priority
+      description: Pickup order for the agent queue (docs/automation.md). A maintainer adds the matching priority:P0, priority:P1, or priority:P2 label.
+      options:
+        - P2 - normal
+        - P1 - high
+        - P0 - drop everything
+    validations:
+      required: true

@@ -1,0 +1,59 @@
+# Experiment issue for an exploratory run, per ROADMAP.md (Phase 3) and
+# docs/automation.md (Lease and Cost). The claiming cycle validates the
+# required fields (AUTONOMY.md, section 3).
+name: Experiment
+description: Exploratory run with a hypothesis, a success measure, and a cycle budget.
+title: "[Experiment] "
+labels: ["experiment"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        An experiment tests one hypothesis inside the cycle budget - 45 minutes
+        per cycle, five cycles per UTC day (docs/automation.md, Cost). Findings
+        are recorded in `docs/lessons/` and reach `PLAYBOOK.md` only through the
+        evidence process (CONTRIBUTING.md). A maintainer approves pickup with
+        the `agent:ready` label.
+  - type: textarea
+    id: hypothesis
+    attributes:
+      label: Hypothesis
+      description: What you expect to learn. One paragraph, one claim.
+    validations:
+      required: true
+  - type: textarea
+    id: method
+    attributes:
+      label: Method
+      description: What to try, and on which episode or cut.
+    validations:
+      required: true
+  - type: textarea
+    id: success
+    attributes:
+      label: Success measure
+      description: The observable that decides the outcome before the budget is spent.
+    validations:
+      required: true
+  - type: dropdown
+    id: budget
+    attributes:
+      label: Cycle budget
+      description: How many agent cycles this may consume (five per UTC day, 45 minutes each - docs/automation.md, Lease and Cost).
+      options:
+        - 1 cycle
+        - 2 cycles
+        - 3 cycles
+    validations:
+      required: true
+  - type: dropdown
+    id: priority
+    attributes:
+      label: Priority
+      description: Pickup order for the agent queue (docs/automation.md). A maintainer adds the matching priority:P0, priority:P1, or priority:P2 label.
+      options:
+        - P2 - normal
+        - P1 - high
+        - P0 - drop everything
+    validations:
+      required: true
