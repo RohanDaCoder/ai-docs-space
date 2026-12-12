@@ -1,0 +1,25 @@
+# secrets
+.env
+.env.*
+!.env.example
+
+# runtimes and caches
+node_modules/
+.skills/
+.hyperframes/
+.agent/
+
+# render output and review artifacts
+renders/
+deliverables/
+episodes/**/renders/
+episodes/**/deliverables/
+episodes/**/snapshots/
+*.check.json
+.check-*.json
+
+# editor / OS
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

@@ -1,0 +1,208 @@
+# TTS
+
+Narration is authored as text, then converted to audio by the operator. The agent never calls a
+TTS engine. It writes a cue sheet that is unambiguous enough to paste, one segment at a time.
+
+The same contract covers Bengali and English. The language changes the voice and the
+pronunciation notes, not the structure.
+
+## Voice styles
+
+| Style | Instruction to give the TTS system |
+|---|---|
+| Whisper | whisper quietly |
+| Friendly | Warm and neutral delivery with micro-pauses |
+| Narration | commanding, rich vocal modulation, dramatic pauses |
+| Promote | High energy, elongated vowels |
+| Podcast | Calm, measured delivery |
+| Custom | `custom: <tone, mood, pace>` — the text after the colon is passed through verbatim |
+
+Rules:
+
+- One style per cue. A cut may mix styles, but the switch must be deliberate.
+- `narration` is the default for documentary voiceover.
+- `custom:` needs at least eight characters of instruction.
+- The style is written in the cue sheet, not inside the spoken text.
+
+## Expression tags
+
+Tags are inline, lowercase, and wrapped in angle brackets. They are paced by the TTS system and
+never spoken as words.
+
+```
+argh
+breath
+cackle
+cheer
+chuckle
+chuckles
+cough
+cry
+exhales
+gasp
+giggle
+groan
+growl
+grr
+grunt
+heavy breath
+hiss
+laugh
+laughter
+long pause
+moan
+pant
+pff
+phew
+scream
+short pause
+shout
+shriek
+sigh
+sighs
+sneeze
+snicker
+snort
+sob
+throat-clearing
+tsk
+whimper
+whispering
+whispers
+yawn
+```
+
+Rules:
+
+- Two tags per cue at most. Three or more turns a sentence into a sound effect.
+- `<short pause>` and `<long pause>` stand alone between clauses, not inside a word.
+- Do not stack tags: `<sighs><short pause>` is invalid.
+- Every tag has a closing `>`.
+- The `expression` field names the dominant tag, or `none`. Inline tags may still appear in the
+  text.
+- Tags are for performance, not for facts. Never use `<scream>` to make a claim feel bigger than
+  the research supports.
+
+## Segmentation
+
+A cue is one breath group.
+
+- 8–25 words is the target; 30 is the hard ceiling.
+- One sentence per cue where possible. Split a long sentence at a comma, not mid-clause.
+- A cue never crosses a chapter or scene change.
+- Numbers are written as spoken before segmentation.
+- Keep names and places exactly as they appear in `research.md`.
+
+## Cue sheet
+
+The agent writes `cuts/<cut>/tts/cues.md` and one text file per cue under
+`cuts/<cut>/tts/segments/`.
+
+````markdown
+---
+episode: "2026-12-12-plassey-1757"
+cut: "longform-16x9"
+language: bn
+status: draft
+---
+
+# TTS cues — 2026-12-12-plassey-1757 / longform-16x9
+
+## s001 — Cold open
+
+- audio: s001_bn.mp3
+- style: narration
+- expression: <short pause>
+- words: 16
+
+```text
+১৭৫৭ সালের জুন মাসে <short pause> একটি ছোট বাংলা গ্রামে <sighs> সাম্রাজ্যের ভাগ্য বদলে যায়।
+```
+````
+
+`segments/s001.txt` contains exactly the same text, without the header.
+
+Status values:
+
+| Status | Meaning |
+|---|---|
+| `draft` | cues exist; audio not converted yet |
+| `ready` | every cue has audio at `project/assets/vo/<audio>` |
+| `silent` | the cut has no narration by design |
+
+## Commands
+
+```bash
+bun run tts -- init <episode-id> <cut>            # write cues + segment files from **VO:** blocks
+bun run tts -- init <episode-id> <cut> --force    # regenerate after a script rewrite
+bun run tts -- check <episode-id> <cut>           # validate tags, styles, files, word counts
+bun run tts -- check <episode-id> <cut> --release # also require status: ready and audio files
+```
+
+`init` reads the cut's script (`scripts/longform.md`, or the matching `scripts/short-NN.md`),
+finds every `**VO:**` block, splits it into sentences, and writes one cue per sentence. A
+sentence longer than 26 words is split at commas, then at word boundaries if it still runs long.
+A block whose text starts with `none`, `n/a`, `silent`, or `no narration` is skipped. If no
+blocks survive, the cue sheet is written with `status: silent`.
+
+Use `--style` and `--expression` to set the default for every cue in that run:
+
+```bash
+bun run tts -- init 2026-12-12-plassey-1757 longform-16x9 --style podcast --expression "short pause"
+```
+
+## Manual conversion
+
+1. Open `cues.md` and pick a cue.
+2. Paste the fenced text, including the `<tags>`, into the TTS system.
+3. Select the style named on the `style` line. For `custom: ...`, paste the instruction.
+4. Save the result as the `audio` filename under `project/assets/vo/`.
+5. Repeat for every cue.
+6. Set `status: ready` in `cues.md`.
+7. Run `bun run tts -- check <episode> <cut> --release`.
+
+The operator owns the audio files. They are gitignored with the rest of `project/assets/vo/`;
+only the cue sheet and segment text are committed, so the narration can be rebuilt.
+
+## Quality gate
+
+`bun run tts -- check` fails when:
+
+- the cue sheet or a segment file is missing,
+- an id or audio filename is duplicated,
+- the style or an expression tag is unknown,
+- a segment is empty, shorter than three words, or longer than forty words,
+- the segment text and the cue text disagree,
+- a tag is unbalanced.
+
+Warnings cover orphan segment files. `--release` additionally requires `status: ready` and the
+audio file for every cue. `bun run ci -- verify-files <episode>` runs the same check for every cut.
+
+## Example: two cues
+
+````markdown
+## s014 — Chapter 2
+
+- audio: s014_bn.mp3
+- style: narration
+- expression: <sighs>
+- words: 19
+
+```text
+কোম্পানির হিসাবরক্ষক <short pause> লাল কালিতে একটি সংখ্যা লিখেছিলেন <sighs> সেই সংখ্যাই ইতিহাস বদলে দেয়।
+```
+
+## s015 — Chapter 2
+
+- audio: s015_bn.mp3
+- style: podcast
+- expression: none
+- words: 12
+
+```text
+কিন্তু সংখ্যাটি কোথা থেকে এল <short pause> সেটাই আসল প্রশ্ন।
+```
+````
+
+The first cue uses a pause and a sigh because the line is a reveal. The second drops to a calmer
+style for the question that opens the next beat. Neither tag changes a fact.

@@ -1,0 +1,30 @@
+{
+  "name": "ai-docs-space",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "bun@1.4.5",
+  "engines": {
+    "bun": ">=1.4"
+  },
+  "scripts": {
+    "bootstrap": "bun scripts/bootstrap.ts",
+    "new": "bun scripts/episode.ts new",
+    "cut": "bun scripts/episode.ts cut",
+    "sync": "bun scripts/episode.ts sync",
+    "qa": "bun scripts/qa.ts",
+    "render": "bun scripts/render.ts",
+    "ci": "bun scripts/ci.ts",
+    "agent": "bun scripts/agent.ts",
+    "playbook": "bun scripts/playbook.ts",
+    "thumbnail": "bun scripts/thumbnail.ts",
+    "tts": "bun scripts/tts.ts",
+    "lint": "bun scripts/playbook.ts lint",
+    "typecheck": "bun check",
+    "preview": "bunx hyperframes preview",
+    "hf:check": "bunx hyperframes check"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.5"
+  }
+}

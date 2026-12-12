@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en" data-resolution="landscape">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      @font-face {
+        font-family: "Source Serif 4";
+        src: url("assets/fonts/SourceSerif4-Variable.ttf") format("truetype");
+        font-weight: 100 900;
+        font-style: normal;
+        font-display: block;
+      }
+      @font-face {
+        font-family: "Inter";
+        src: url("assets/fonts/Inter-Variable.ttf") format("truetype");
+        font-weight: 100 900;
+        font-style: normal;
+        font-display: block;
+      }
+      @font-face {
+        font-family: "JetBrains Mono";
+        src: url("assets/fonts/JetBrainsMono-Variable.ttf") format("truetype");
+        font-weight: 100 800;
+        font-style: normal;
+        font-display: block;
+      }
+
+      :root {
+        --ground: #152c2b;
+        --ground-raised: #1d3a38;
+        --paper: #eeeae2;
+        --paper-muted: #c9d3c6;
+        --accent: #d2f87a;
+        --display: "Source Serif 4", serif;
+        --body: "Inter", sans-serif;
+        --mono: "JetBrains Mono", monospace;
+        --margin: 96px;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: var(--ground);
+        color: var(--paper);
+        font-family: var(--body);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      #root,
+      #scene {
+        position: relative;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+      }
+
+      #atmosphere {
+        position: absolute;
+        inset: 0;
+        background:
+          radial-gradient(1100px 760px at 16% 10%, rgba(210, 248, 122, 0.1), transparent 64%),
+          radial-gradient(900px 700px at 88% 92%, rgba(238, 234, 226, 0.07), transparent 62%);
+      }
+
+      #index-rule {
+        position: absolute;
+        top: 0;
+        left: var(--margin);
+        width: 1px;
+        height: 100%;
+        background: rgba(238, 234, 226, 0.1);
+      }
+
+      .frame {
+        position: absolute;
+        inset: 0;
+        padding: var(--margin);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+
+      .topline {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        padding-left: 32px;
+      }
+
+      .label {
+        font-family: var(--mono);
+        font-weight: 500;
+        font-size: 15px;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: var(--accent);
+      }
+
+      .meta {
+        font-family: var(--mono);
+        font-weight: 400;
+        font-size: 14px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--paper-muted);
+      }
+
+      .core {
+        padding-left: 32px;
+        max-width: 1460px;
+      }
+
+      #eyebrow {
+        display: block;
+        font-family: var(--mono);
+        font-weight: 500;
+        font-size: 17px;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: var(--accent);
+        margin-bottom: 34px;
+      }
+
+      #title {
+        font-family: var(--display);
+        font-weight: 400;
+        font-size: 164px;
+        line-height: 0.92;
+        letter-spacing: -0.035em;
+        color: var(--paper);
+      }
+
+      #rule {
+        display: block;
+        width: 256px;
+        height: 2px;
+        margin: 44px 0 34px;
+        background: rgba(210, 248, 122, 0.24);
+      }
+
+      #rule span {
+        display: block;
+        width: 100%;
+        height: 100%;
+        background: var(--accent);
+        transform-origin: left center;
+      }
+
+      #subtitle {
+        font-family: var(--body);
+        font-weight: 400;
+        font-size: 29px;
+        line-height: 1.5;
+        letter-spacing: -0.005em;
+        color: var(--paper-muted);
+        max-width: 780px;
+      }
+
+      .footer {
+        display: flex;
+        flex-direction: column;
+        gap: 22px;
+        padding-left: 32px;
+      }
+
+      .meta-row {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+      }
+
+      #progress {
+        position: relative;
+        height: 2px;
+        background: rgba(238, 234, 226, 0.16);
+      }
+
+      #progress-fill {
+        position: absolute;
+        inset: 0;
+        background: var(--accent);
+        transform-origin: left center;
+      }
+
+      #playhead {
+        position: absolute;
+        top: -4px;
+        left: 0;
+        width: 10px;
+        height: 10px;
+        background: var(--accent);
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="6"
+      data-width="1920"
+      data-height="1080"
+      data-fps="24"
+    >
+      <div id="scene">
+        <div id="atmosphere"></div>
+        <div id="index-rule"></div>
+
+        <div class="frame">
+          <header class="topline">
+            <span class="label" id="slug" data-layout-ignore>AI Docs Space / House Slate</span>
+            <span class="meta" id="stamp" data-layout-ignore>Est. 2026</span>
+          </header>
+
+          <section class="core">
+            <span id="eyebrow" data-layout-ignore>Preset 01 &mdash; Long-form</span>
+            <h1 id="title">Botanical<br />Archive</h1>
+            <div id="rule"><span></span></div>
+            <p id="subtitle">
+              Deep green ground, warm paper ink, one lime signal. Evidence first, typography
+              second, decoration never.
+            </p>
+          </section>
+
+          <footer class="footer">
+            <div class="meta-row">
+              <span class="meta" data-layout-ignore>1920 &times; 1080 &middot; 24 fps &middot; 16:9</span>
+              <span class="meta" data-layout-ignore>Source Serif 4 / Inter / JetBrains Mono</span>
+            </div>
+            <div id="progress">
+              <span id="progress-fill"></span>
+              <span id="playhead"></span>
+            </div>
+          </footer>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+
+      tl.from("#slug", { opacity: 0, y: -8, duration: 0.5, ease: "power2.out" }, 0.1);
+      tl.from("#stamp", { opacity: 0, y: -8, duration: 0.5, ease: "power2.out" }, 0.18);
+      tl.from("#eyebrow", { y: 14, duration: 0.55, ease: "power3.out" }, 0.24);
+      tl.from("#title", { y: 52, duration: 0.85, ease: "power3.out" }, 0.32);
+      tl.fromTo("#rule span", { scaleX: 0 }, { scaleX: 1, duration: 0.9, ease: "power2.inOut" }, 0.6);
+      tl.from("#subtitle", { y: 22, duration: 0.65, ease: "power3.out" }, 0.72);
+      tl.from(".footer", { opacity: 0, y: 10, duration: 0.6, ease: "power2.out" }, 0.9);
+
+      const track = document.querySelector("#progress");
+      const travel = Math.max(0, (track?.getBoundingClientRect().width ?? 1728) - 10);
+
+      tl.fromTo("#progress-fill", { scaleX: 0 }, { scaleX: 1, duration: 6, ease: "none" }, 0);
+      tl.fromTo("#playhead", { x: 0 }, { x: travel, duration: 6, ease: "none" }, 0);
+
+      tl.seek(0);
+    </script>
+  </body>
+</html>

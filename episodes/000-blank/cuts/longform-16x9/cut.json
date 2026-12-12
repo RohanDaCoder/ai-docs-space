@@ -1,0 +1,12 @@
+{
+  "id": "longform-16x9",
+  "episode": "000-blank",
+  "type": "longform",
+  "aspect": "landscape",
+  "width": 1920,
+  "height": 1080,
+  "fps": 24,
+  "preset": "botanical-archive",
+  "language": "en",
+  "createdAt": "2026-12-12T00:00:00.000Z"
+}

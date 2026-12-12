@@ -1,0 +1,47 @@
+{
+  "generated": "2026-12-12",
+  "license": "SIL Open Font License 1.1",
+  "source": "https://github.com/google/fonts",
+  "fonts": [
+    {
+      "family": "Inter",
+      "file": "Inter-Variable.ttf",
+      "bytes": 876576,
+      "sha256": "29160a80ff49ddcab2c97711247e08b1fab27a484a329ce8b813d820dc559031",
+      "axes": "opsz, wght",
+      "use": "body, captions, UI"
+    },
+    {
+      "family": "Source Serif 4",
+      "file": "SourceSerif4-Variable.ttf",
+      "bytes": 1209508,
+      "sha256": "97b2d4da6e3cb494b5a1e66ae176914d852ccabef49e0c02c0df25f3e39aca0b",
+      "axes": "opsz, wght",
+      "use": "display, quotes, titles"
+    },
+    {
+      "family": "JetBrains Mono",
+      "file": "JetBrainsMono-Variable.ttf",
+      "bytes": 187208,
+      "sha256": "48715a42ec242c21e9f02692891e147d022299a52e48d5e413e1a942193ffeda",
+      "axes": "wght",
+      "use": "labels, dates, chapter numbers"
+    },
+    {
+      "family": "Noto Serif Bengali",
+      "file": "NotoSerifBengali-Variable.ttf",
+      "bytes": 981812,
+      "sha256": "083180a7b47cf3b101ed55a8724aa1b38869daa9baf23b7cf198f9d225365aba",
+      "axes": "wdth, wght",
+      "use": "Bengali display and captions"
+    },
+    {
+      "family": "Noto Sans Bengali",
+      "file": "NotoSansBengali-Variable.ttf",
+      "bytes": 463668,
+      "sha256": "dcd42978094e584a849c84a51450eeac40c8826057d566ea6d4b9627a403a05a",
+      "axes": "wdth, wght",
+      "use": "Bengali UI and dense text"
+    }
+  ]
+}
