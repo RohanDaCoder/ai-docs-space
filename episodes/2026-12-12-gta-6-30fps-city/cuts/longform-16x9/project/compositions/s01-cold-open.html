@@ -1,0 +1,110 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: var(--ground);
+    }
+
+    #s01-inner {
+      position: absolute;
+      inset: 0;
+      padding: 120px 160px 140px;
+      display: grid;
+      grid-template-rows: 1fr auto;
+      gap: 36px;
+      transform-origin: center center;
+    }
+
+    #s01-grid {
+      display: grid;
+      grid-template-columns: 1fr 2px 1fr;
+      gap: 80px;
+      align-items: center;
+    }
+
+    #s01-col-left,
+    #s01-col-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    #s01-379,
+    #s01-30 {
+      font-family: var(--display);
+      font-weight: 400;
+      font-size: 240px;
+      line-height: 0.86;
+      letter-spacing: -0.045em;
+      color: var(--paper);
+    }
+
+    #s01-30 {
+      color: var(--accent);
+    }
+
+    #s01-label {
+      font-family: var(--mono);
+      font-weight: 500;
+      font-size: 28px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--paper-muted);
+      margin-top: 30px;
+    }
+
+    #s01-rule {
+      width: 2px;
+      height: 380px;
+      background: rgba(210, 248, 122, 0.28);
+      justify-self: center;
+      transform-origin: center center;
+    }
+
+    #s01-bottom {
+      font-family: var(--display);
+      font-weight: 400;
+      font-size: 58px;
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+      color: var(--paper);
+      padding-top: 30px;
+      border-top: 1px solid rgba(238, 234, 226, 0.2);
+      max-width: 1500px;
+    }
+  </style>
+
+  <div id="root" data-composition-id="s01" data-width="1920" data-height="1080">
+    <div id="s01-inner">
+      <div id="s01-grid">
+        <div id="s01-col-left">
+          <div id="s01-379">3.79B</div>
+          <div id="s01-label">DAY ONE</div>
+        </div>
+        <div id="s01-rule" data-layout-ignore></div>
+        <div id="s01-col-right">
+          <div id="s01-30">30</div>
+          <div id="s01-label">FPS, EVERY CONSOLE</div>
+        </div>
+      </div>
+      <div id="s01-bottom">The gap is the story.</div>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+
+    tl.fromTo("#s01-inner", { scale: 1 }, { scale: 1.03, duration: 25, ease: "none" }, 0);
+
+    tl.fromTo("#s01-379", { opacity: 1, y: 30 }, { opacity: 1, y: 0, duration: 0.8, ease: "power3.out" }, 0);
+    tl.fromTo("#s01-30", { opacity: 1, y: 30 }, { opacity: 1, y: 0, duration: 0.8, ease: "power3.out" }, 0.15);
+    tl.fromTo("#s01-rule", { scaleY: 0 }, { scaleY: 1, duration: 0.9, ease: "power2.out" }, 0.4);
+    tl.fromTo("#s01-col-left #s01-label", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.6, ease: "power2.out" }, 0.7);
+    tl.fromTo("#s01-col-right #s01-label", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.6, ease: "power2.out" }, 0.85);
+    tl.fromTo("#s01-bottom", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.8, ease: "power3.out" }, 1.2);
+
+    window.__timelines["s01"] = tl;
+  </script>
+</template>

@@ -1,0 +1,79 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: var(--ground);
+    }
+
+    #s08-inner {
+      position: absolute;
+      inset: 0;
+      padding: 120px 160px 140px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 28px;
+      transform-origin: center center;
+    }
+
+    #s08-title {
+      font-family: var(--display);
+      font-weight: 400;
+      font-size: 96px;
+      line-height: 1.04;
+      letter-spacing: -0.035em;
+      color: var(--paper);
+      max-width: 1500px;
+    }
+
+    #s08-rule {
+      width: 160px;
+      height: 2px;
+      background: var(--accent);
+      transform-origin: left center;
+    }
+
+    #s08-sub {
+      font-family: var(--body);
+      font-weight: 400;
+      font-size: 40px;
+      line-height: 1.35;
+      color: var(--paper-muted);
+      max-width: 1100px;
+    }
+
+    #s08-kicker {
+      font-family: var(--mono);
+      font-weight: 500;
+      font-size: 28px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-top: 26px;
+    }
+  </style>
+
+  <div id="root" data-composition-id="s08" data-width="1920" data-height="1080">
+    <div id="s08-inner">
+      <div id="s08-kicker">GTA 6 — THE 30FPS CITY</div>
+      <div id="s08-title">A living city is a budget.</div>
+      <div id="s08-rule"></div>
+      <div id="s08-sub">People, light, weather — paid for in frames.</div>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+
+    tl.fromTo("#s08-inner", { scale: 1 }, { scale: 1.01, duration: 35, ease: "none" }, 0);
+
+    tl.fromTo("#s08-kicker", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.6, ease: "power2.out" }, 0.2);
+    tl.fromTo("#s08-title", { opacity: 0, filter: "blur(12px)" }, { opacity: 1, filter: "blur(0px)", duration: 1.0, ease: "power3.out" }, 0.4);
+    tl.fromTo("#s08-rule", { scaleX: 0 }, { scaleX: 1, duration: 0.8, ease: "power2.out" }, 1.1);
+    tl.fromTo("#s08-sub", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.8, ease: "power3.out" }, 1.5);
+
+    window.__timelines["s08"] = tl;
+  </script>
+</template>

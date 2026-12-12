@@ -1,0 +1,204 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: var(--ground);
+    }
+
+    #s07-inner {
+      position: absolute;
+      inset: 0;
+      padding: 120px 160px 140px;
+      display: grid;
+      grid-template-columns: 0.9fr 1.1fr;
+      grid-template-rows: 1fr auto;
+      gap: 36px 80px;
+      transform-origin: center center;
+    }
+
+    #s07-left {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 14px;
+    }
+
+    #s07-33 {
+      font-family: var(--display);
+      font-weight: 400;
+      font-size: 180px;
+      line-height: 0.86;
+      letter-spacing: -0.04em;
+      color: var(--paper);
+    }
+
+    #s07-33-label {
+      font-family: var(--mono);
+      font-weight: 500;
+      font-size: 28px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    #s07-16 {
+      font-family: var(--display);
+      font-weight: 400;
+      font-size: 120px;
+      line-height: 0.9;
+      letter-spacing: -0.03em;
+      color: var(--paper-muted);
+      margin-top: 16px;
+    }
+
+    #s07-16-label {
+      font-family: var(--mono);
+      font-weight: 500;
+      font-size: 28px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--paper-muted);
+    }
+
+    #s07-bars {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 42px;
+    }
+
+    .s07-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .s07-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 24px;
+    }
+
+    .s07-label {
+      font-family: var(--mono);
+      font-weight: 500;
+      font-size: 28px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--paper);
+    }
+
+    .s07-value {
+      font-family: var(--mono);
+      font-weight: 500;
+      font-size: 28px;
+      letter-spacing: 0.06em;
+      color: var(--paper-muted);
+    }
+
+    .s07-bar {
+      position: relative;
+      width: 100%;
+      height: 30px;
+      background: rgba(238, 234, 226, 0.08);
+    }
+
+    .s07-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      height: 100%;
+      width: var(--w);
+      background: var(--paper);
+      transform-origin: left center;
+      transform: scaleX(0);
+    }
+
+    .s07-fill-accent {
+      background: var(--accent);
+    }
+
+    #s07-bottom-band {
+      grid-column: 1 / -1;
+      border-top: 1px solid rgba(238, 234, 226, 0.2);
+      padding-top: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    #s07-series {
+      font-family: var(--mono);
+      font-weight: 500;
+      font-size: 28px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent-secondary);
+    }
+
+    #s07-bottom {
+      font-family: var(--display);
+      font-weight: 400;
+      font-size: 46px;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      color: var(--paper);
+      max-width: 1500px;
+    }
+  </style>
+
+  <div id="root" data-composition-id="s07" data-width="1920" data-height="1080">
+    <div id="s07-inner">
+      <div id="s07-left">
+        <div id="s07-33">33.3</div>
+        <div id="s07-33-label">MS — 30 FPS</div>
+        <div id="s07-16">16.7</div>
+        <div id="s07-16-label">MS — 60 FPS</div>
+      </div>
+
+      <div id="s07-bars">
+        <div class="s07-group">
+          <div class="s07-label-row">
+            <div class="s07-label">30 FPS</div>
+            <div class="s07-value">33.3 MS</div>
+          </div>
+          <div class="s07-bar"><div class="s07-fill s07-fill-accent" style="--w: 100%"></div></div>
+        </div>
+        <div class="s07-group">
+          <div class="s07-label-row">
+            <div class="s07-label">60 FPS</div>
+            <div class="s07-value">16.7 MS</div>
+          </div>
+          <div class="s07-bar"><div class="s07-fill" style="--w: 50%"></div></div>
+        </div>
+      </div>
+
+      <div id="s07-bottom-band">
+        <div id="s07-series">SERIES S: 720p → 1080p, FSR 4, MID-20s FPS</div>
+        <div id="s07-bottom">The budget is not a bug. It is the bill.</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+
+    tl.fromTo("#s07-inner", { scale: 1 }, { scale: 1.02, duration: 62, ease: "none" }, 0);
+
+    tl.fromTo("#s07-33", { opacity: 0, filter: "blur(10px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.9, ease: "power3.out" }, 0.2);
+    tl.fromTo("#s07-33-label", { opacity: 0, x: -10 }, { opacity: 1, x: 0, duration: 0.6, ease: "power2.out" }, 0.6);
+    tl.fromTo("#s07-16", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" }, 1.0);
+    tl.fromTo("#s07-16-label", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 1.2);
+
+    tl.fromTo(".s07-fill", { scaleX: 0 }, { scaleX: 1, duration: 1.0, ease: "power3.out", stagger: 0.25 }, 0.8);
+    tl.fromTo(".s07-label", { opacity: 0 }, { opacity: 1, duration: 0.5, stagger: 0.2 }, 0.7);
+    tl.fromTo(".s07-value", { opacity: 0 }, { opacity: 1, duration: 0.5, stagger: 0.2 }, 0.9);
+
+    tl.fromTo("#s07-bottom-band", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.8, ease: "power3.out" }, 2.2);
+
+    window.__timelines["s07"] = tl;
+  </script>
+</template>
