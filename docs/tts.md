@@ -142,6 +142,8 @@ bun run tts -- init <episode-id> <cut>            # write cues + segment files f
 bun run tts -- init <episode-id> <cut> --force    # regenerate after a script rewrite
 bun run tts -- check <episode-id> <cut>           # validate tags, styles, files, word counts
 bun run tts -- check <episode-id> <cut> --release # also require status: ready and audio files
+bun run tts -- html <episode-id> <cut>            # write a copy-paste page for manual conversion
+bun run tts -- html <episode-id> all --open       # write one page per cut with a cue sheet, then open it
 ```
 
 `init` reads the cut's script (`scripts/longform.md`, or the matching `scripts/short-NN.md`),
@@ -165,6 +167,19 @@ bun run tts -- init 2026-12-12-plassey-1757 longform-16x9 --style podcast --expr
 5. Repeat for every cue.
 6. Set `status: ready` in `cues.md`.
 7. Run `bun run tts -- check <episode> <cut> --release`.
+
+Or generate a copy-paste page instead of working from `cues.md` by hand:
+
+```bash
+bun run tts -- html <episode-id> <cut>
+bun run tts -- html <episode-id> all --open
+```
+
+The default output is `episodes/<episode-id>/cuts/<cut>/tts/copy.html`; `--output <path>`
+overrides it and resolves relative paths from the repo root. The page lists every cue with its
+style, expression, and audio filename, plus copy buttons for the dialogue and the tone
+instruction. It is a local temp artifact: it is gitignored and never committed. A cut with
+`status: silent` produces no page.
 
 The operator owns the audio files. They are gitignored with the rest of `project/assets/vo/`;
 only the cue sheet and segment text are committed, so the narration can be rebuilt.

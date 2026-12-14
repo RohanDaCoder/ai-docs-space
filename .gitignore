@@ -23,3 +23,7 @@ episodes/**/snapshots/
 Thumbs.db
 .idea/
 .vscode/
+
+# TTS copy-paste artifacts
+.superpowers/
+episodes/**/tts/copy.html

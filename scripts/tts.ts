@@ -1,9 +1,12 @@
 import {
+  absolutePath,
   die,
+  dirName,
   ensureDir,
   episodeDir,
   exists,
   joinPath,
+  listDir,
   listFiles,
   log,
   parseArgs,
@@ -15,12 +18,14 @@ import {
   type Flags,
 } from "./lib.ts";
 import {
+  EXPRESSIONS,
   VOICE_STYLES,
   countWords,
   inlineExpressions,
   isExpression,
   normalizeExpression,
   parseFrontMatter,
+  styleInstruction,
   validVoiceStyle,
 } from "./spec.ts";
 
@@ -223,6 +228,246 @@ function renderCues(
   return `${lines.join("\n")}\n`;
 }
 
+function escapeHtml(value: string): string {
+  return value
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+}
+
+interface CueView {
+  id: string;
+  section: string;
+  audio: string;
+  style: string;
+  expression: string;
+  instruction: string;
+  styleText: string;
+  tone: string;
+  words: number;
+  text: string;
+}
+
+function cueView(cue: Cue): CueView {
+  const style = cue.style.trim();
+  const instruction = styleInstruction(style);
+  const isCustom = style.toLowerCase().startsWith("custom:");
+  const styleText = instruction && !isCustom ? `${style} — ${instruction}` : style;
+  return {
+    id: cue.id,
+    section: cue.section,
+    audio: cue.audio,
+    style,
+    expression: cue.expression.trim() || "none",
+    instruction,
+    styleText,
+    tone: instruction || style,
+    words: countWords(cue.text),
+    text: cue.text,
+  };
+}
+
+export interface CopyHtmlOptions {
+  episode: string;
+  cut: string;
+  language: string;
+  status: string;
+  cues: Cue[];
+}
+
+export function renderHtml(options: CopyHtmlOptions): string {
+  const { episode, cut, language, status, cues } = options;
+  const views = cues.map(cueView);
+
+  const payload = views.map((view) => ({
+    id: view.id,
+    section: view.section,
+    audio: view.audio,
+    style: view.style,
+    instruction: view.instruction,
+    tone: view.tone,
+    expression: view.expression,
+    words: view.words,
+    text: view.text,
+  }));
+  const embedded = JSON.stringify(payload).replaceAll("</script", "<\\/script");
+
+  const styleRows = [
+    ...VOICE_STYLES.map(
+      (style) =>
+        `<tr><td>${escapeHtml(style.id)}</td><td>${escapeHtml(style.label)}</td><td>${escapeHtml(style.instruction)}</td></tr>`,
+    ),
+    `<tr><td>custom</td><td>Custom</td><td>${escapeHtml("custom: <tone, mood, pace>")}</td></tr>`,
+  ].join("\n");
+
+  const chips = EXPRESSIONS.map(
+    (tag) => `<button type="button" class="chip" data-tag="${escapeHtml(tag)}">&lt;${escapeHtml(tag)}&gt;</button>`,
+  ).join("\n");
+
+  const cards = views
+    .map((view, index) => {
+      const heading = view.section ? `${view.id} — ${view.section}` : view.id;
+      const rows = Math.min(6, Math.max(2, Math.ceil(view.text.length / 80) || 2));
+      return `<article class="card" data-index="${index}" data-id="${escapeHtml(view.id)}" data-audio="${escapeHtml(view.audio)}">
+<h2>${escapeHtml(heading)}</h2>
+<p class="meta">audio: ${escapeHtml(view.audio)}</p>
+<p class="meta">style: ${escapeHtml(view.styleText)}</p>
+<p class="meta">expression: ${escapeHtml(view.expression)}</p>
+<p class="meta">words: ${view.words}</p>
+<textarea readonly rows="${rows}" aria-label="Dialogue for ${escapeHtml(view.id)}">${escapeHtml(view.text)}</textarea>
+<div class="actions">
+<button type="button" class="copy-dialogue">Copy dialogue</button>
+<button type="button" class="copy-tone">Copy tone</button>
+<label class="done"><input type="checkbox" class="done-check"> Done</label>
+</div>
+</article>`;
+    })
+    .join("\n");
+
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${escapeHtml(episode)} / ${escapeHtml(cut)} — TTS copy</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 2rem auto; max-width: 880px; padding: 0 1rem; line-height: 1.45; color: #1a1a1a; }
+  h1 { font-size: 1.5rem; margin-bottom: 0.25rem; }
+  h2 { font-size: 1.05rem; margin: 0 0 0.5rem; }
+  .summary { color: #555; margin-top: 0; }
+  .steps li { margin-bottom: 0.25rem; }
+  code { background: #f0f0f0; padding: 0.05rem 0.3rem; border-radius: 3px; }
+  table { border-collapse: collapse; width: 100%; margin-bottom: 1rem; }
+  th, td { border: 1px solid #ccc; padding: 0.35rem 0.5rem; text-align: left; font-size: 0.9rem; }
+  th { background: #f5f5f5; }
+  .chips { margin-bottom: 0.5rem; }
+  .chip { margin: 0 0.3rem 0.3rem 0; padding: 0.25rem 0.55rem; border: 1px solid #bbb; border-radius: 999px; background: #fff; cursor: pointer; font-size: 0.85rem; }
+  .chip:hover { background: #eee; }
+  .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin: 1rem 0; position: sticky; top: 0; background: #fff; padding: 0.5rem 0; }
+  .toolbar input { padding: 0.35rem 0.5rem; min-width: 260px; }
+  #done-count { font-weight: 600; white-space: nowrap; }
+  .card { border: 1px solid #ddd; border-radius: 8px; padding: 1rem; margin-bottom: 1rem; }
+  .card .meta { margin: 0.15rem 0; color: #444; font-size: 0.92rem; }
+  .card textarea { width: 100%; box-sizing: border-box; margin-top: 0.5rem; padding: 0.5rem; font: inherit; }
+  .actions { display: flex; gap: 0.5rem; align-items: center; margin-top: 0.5rem; flex-wrap: wrap; }
+  .actions button { padding: 0.35rem 0.8rem; cursor: pointer; }
+  .done { margin-left: auto; }
+</style>
+</head>
+<body>
+<header>
+<h1>${escapeHtml(episode)} / ${escapeHtml(cut)}</h1>
+<p class="summary">Language: ${escapeHtml(language)} · Status: ${escapeHtml(status)} · Cues: ${views.length}</p>
+<h2>How to convert</h2>
+<ol class="steps">
+<li>Copy the dialogue using the first button on each cue card.</li>
+<li>Paste it into the TTS engine, and apply the style and expression shown on the card. For a <code>custom: ...</code> style, use <strong>Copy tone</strong> to copy the custom instruction.</li>
+<li>Save the audio as the shown filename under <code>project/assets/vo/</code>.</li>
+<li>Tick <strong>Done</strong> on each card. When every cue is done, set <code>status: ready</code> in <code>cues.md</code>.</li>
+<li>Run <code>bun run tts -- check ${escapeHtml(episode)} ${escapeHtml(cut)} --release</code>.</li>
+</ol>
+</header>
+<section>
+<h2>Style key</h2>
+<table>
+<thead><tr><th>Style</th><th>Label</th><th>Instruction</th></tr></thead>
+<tbody>
+${styleRows}
+</tbody>
+</table>
+</section>
+<section>
+<h2>Expression tags</h2>
+<p>Click a tag to copy it. Use at most two tags per cue.</p>
+<div class="chips">
+${chips}
+</div>
+</section>
+<div class="toolbar">
+<label>Search <input id="search" type="search" placeholder="Cue text, id, or audio filename" autocomplete="off"></label>
+<span id="done-count">done 0/${views.length}</span>
+</div>
+<main id="cards">
+${cards}
+</main>
+<script>
+const CUES = ${embedded};
+function copyText(text, button) {
+  function fallback() {
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch (err) { ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
+  function markCopied(ok) {
+    if (!button) return;
+    if (!button.dataset.label) button.dataset.label = button.textContent;
+    button.textContent = ok ? "Copied" : "Copy failed";
+    setTimeout(function () { button.textContent = button.dataset.label; }, 1500);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(function () { markCopied(true); }, function () { markCopied(fallback()); });
+  } else {
+    markCopied(fallback());
+  }
+}
+var cards = Array.prototype.slice.call(document.querySelectorAll(".card"));
+var doneCount = document.getElementById("done-count");
+function updateDone() {
+  var done = document.querySelectorAll(".done-check:checked").length;
+  if (doneCount) doneCount.textContent = "done " + done + "/" + CUES.length;
+}
+cards.forEach(function (card, index) {
+  var cue = CUES[index];
+  var textarea = card.querySelector("textarea");
+  if (textarea && cue) textarea.value = cue.text;
+  var dialogueButton = card.querySelector(".copy-dialogue");
+  if (dialogueButton) {
+    dialogueButton.addEventListener("click", function () {
+      copyText(textarea ? textarea.value : (cue ? cue.text : ""), dialogueButton);
+    });
+  }
+  var toneButton = card.querySelector(".copy-tone");
+  if (toneButton) {
+    toneButton.addEventListener("click", function () {
+      copyText(cue ? cue.tone : "", toneButton);
+    });
+  }
+  var doneCheck = card.querySelector(".done-check");
+  if (doneCheck) doneCheck.addEventListener("change", updateDone);
+});
+Array.prototype.slice.call(document.querySelectorAll(".chip")).forEach(function (chip) {
+  chip.addEventListener("click", function () {
+    copyText("<" + chip.dataset.tag + ">", chip);
+  });
+});
+var searchInput = document.getElementById("search");
+if (searchInput) {
+  searchInput.addEventListener("input", function () {
+    var query = searchInput.value.trim().toLowerCase();
+    cards.forEach(function (card, index) {
+      var cue = CUES[index];
+      var haystack = cue ? (cue.id + " " + cue.audio + " " + cue.text).toLowerCase() : "";
+      card.style.display = !query || haystack.indexOf(query) !== -1 ? "" : "none";
+    });
+  });
+}
+updateDone();
+</script>
+</body>
+</html>
+`;
+}
+
 function ttsReadme(episode: string, cut: string): string {
   return `# TTS conversion — ${episode} / ${cut}
 
@@ -421,10 +666,103 @@ async function cmdCheck(positional: string[], flags: Flags): Promise<void> {
   log(`tts     ${episode}/${cut}  ${result.cues.length} cue(s)  ${result.status}  ok`);
 }
 
+function openFile(path: string): void {
+  const args: string[] =
+    process.platform === "win32"
+      ? ["cmd", "/c", "start", "", path]
+      : process.platform === "darwin"
+        ? ["open", path]
+        : ["xdg-open", path];
+  try {
+    const child = Bun.spawn(args, { stdin: "ignore", stdout: "ignore", stderr: "ignore", detached: true });
+    child.unref();
+  } catch {
+    warn(`could not open ${path}`);
+  }
+}
+
+async function writeCopyHtml(
+  episode: string,
+  cut: string,
+  outputOverride: string | undefined,
+  open: boolean,
+): Promise<boolean> {
+  const dir = await cutDirectory(episode, cut);
+  const cuesPath = joinPath(dir, "tts", "cues.md");
+  if (!(await exists(cuesPath))) {
+    die(`cue sheet not found: ${cuesPath} (run bun run tts -- init ${episode} ${cut})`);
+  }
+
+  const markdown = await readText(cuesPath);
+  const front = parseFrontMatter(markdown);
+  const status = (front.status || "draft").trim().toLowerCase();
+  if (status === "silent") {
+    log(`tts     ${episode}/${cut} silent, nothing to copy`);
+    return false;
+  }
+
+  const cues = parseCues(markdown);
+  if (!cues.length) die(`no cues found in ${cuesPath}`);
+
+  const check = await checkCues(dir);
+  for (const warning of check.warnings) warn(warning);
+  for (const error of check.errors) warn(error);
+
+  const language = front.language?.trim() || "unknown";
+  const html = renderHtml({ episode, cut, language, status, cues });
+  const output = outputOverride ? absolutePath(outputOverride) : joinPath(dir, "tts", "copy.html");
+  await ensureDir(dirName(output));
+  await writeText(output, html);
+  log(`tts     ${episode}/${cut}  ${cues.length} cue(s) -> ${output}`);
+
+  if (open) openFile(output);
+  return true;
+}
+
+async function cmdHtml(positional: string[], flags: Flags): Promise<void> {
+  const episode = positional[0];
+  const cut = positional[1];
+  if (!episode || !cut) {
+    die("usage: bun run tts -- html <episode-id> <cut|all> [--output <path>] [--open]");
+  }
+
+  const open = flags.open === true || flags.open === "true";
+  let output: string | undefined;
+  if (flags.output !== undefined) {
+    if (typeof flags.output !== "string") die("--output requires a path");
+    output = flags.output;
+  }
+
+  if (cut === "all") {
+    if (output) die("--output is only supported for a single cut, not all");
+    const cutsDir = joinPath(await episodeDir(episode), "cuts");
+    if (!(await exists(cutsDir))) {
+      warn(`no cuts directory under ${episode}`);
+      return;
+    }
+    let found = 0;
+    for (const name of listDir(cutsDir).sort()) {
+      const cutDir = joinPath(cutsDir, name);
+      if (!(await exists(joinPath(cutDir, "tts", "cues.md")))) continue;
+      if (!(await exists(joinPath(cutDir, "cut.json")))) {
+        warn(`skipping ${name}: no cut.json`);
+        continue;
+      }
+      found += 1;
+      await writeCopyHtml(episode, name, undefined, open);
+    }
+    if (!found) warn(`no cuts with tts/cues.md under ${episode}`);
+    return;
+  }
+
+  await writeCopyHtml(episode, cut, output, open);
+}
+
 if (import.meta.main) {
   const { positional, flags } = parseArgs(process.argv.slice(2));
   const command = positional[0] || "check";
   if (command === "init") await cmdInit(positional.slice(1), flags);
   else if (command === "check") await cmdCheck(positional.slice(1), flags);
-  else die("usage: bun run tts -- init|check <episode-id> <cut>");
+  else if (command === "html") await cmdHtml(positional.slice(1), flags);
+  else die("usage: bun run tts -- init|check|html <episode-id> <cut>");
 }

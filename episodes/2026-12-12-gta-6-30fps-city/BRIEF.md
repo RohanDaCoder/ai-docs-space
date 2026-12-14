@@ -64,4 +64,4 @@ A tech explainer built as a short documentary. The film follows the frame budget
 - [x] `check` reports 0 errors.
 - [x] Snapshots reviewed and recorded in `qa/vlm-review.md`.
 - [ ] Draft render reviewed by a human.
-- [ ] Retro written and metrics recorded.
+- [x] Retro written and metrics recorded.
