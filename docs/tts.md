@@ -181,6 +181,19 @@ style, expression, and audio filename, plus copy buttons for the dialogue and th
 instruction. It is a local temp artifact: it is gitignored and never committed. A cut with
 `status: silent` produces no page.
 
+The copy page is rendered from a reusable dark-mode template at `templates/tts-copy.html`.
+`bun run tts -- html …` injects one JSON object into that template; the page script builds
+everything else from the JSON — the title block, conversion steps, style key, expression
+chips, search, `done x/y` counter, and cue cards — so later episodes reuse the same template
+by running the same command. The page is self-contained (inline CSS/JS, no fonts or CDN) and
+keeps state in memory only.
+
+The top of the page is a studio panel embedding Google AI Studio TTS in an iframe, with a
+`↻ reload` button that force-reloads the frame. Note that `aistudio.google.com` sends
+`X-Frame-Options: DENY`, so browsers refuse to embed it and the panel may be blank. In that
+case use the `Open AI Studio ↗` link next to the reload button, which opens the same studio
+page in a new tab; the panel is a convenience, not a requirement.
+
 The operator owns the audio files. They are gitignored with the rest of `project/assets/vo/`;
 only the cue sheet and segment text are committed, so the narration can be rebuilt.
 

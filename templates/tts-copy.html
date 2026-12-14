@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TTS copy</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0f1115;
+    --panel: #171a21;
+    --panel-soft: #10131a;
+    --border: #2b303c;
+    --text: #e6e9ee;
+    --muted: #9aa3b2;
+    --accent: #62a5ff;
+    --accent-text: #0b1220;
+    --danger-bg: #2a1215;
+    --danger-border: #7f1d1d;
+    --danger-text: #fecdd3;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.5;
+  }
+  .shell { max-width: 960px; margin: 0 auto; padding: 20px; }
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+  h1 { font-size: 1.4rem; margin: 0 0 4px; overflow-wrap: anywhere; }
+  h2 { font-size: 1.1rem; margin: 0 0 8px; }
+  p { margin: 0 0 10px; }
+  .muted, .hint, .meta { color: var(--muted); }
+  .hint { margin: 10px 0 0; font-size: 0.9rem; }
+  .meta { margin: 2px 0; font-size: 0.92rem; overflow-wrap: anywhere; }
+  #studio-frame {
+    display: block;
+    width: 100%;
+    height: 62vh;
+    min-height: 420px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--panel-soft);
+  }
+  .studio-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
+  button, .button-link {
+    font: inherit;
+    padding: 6px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--panel-soft);
+    color: var(--text);
+    cursor: pointer;
+    text-decoration: none;
+    transition: background 120ms ease, border-color 120ms ease;
+  }
+  button:hover, .button-link:hover { border-color: var(--accent); }
+  button:focus-visible, .button-link:focus-visible, input:focus-visible, textarea:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .steps li { margin-bottom: 6px; overflow-wrap: anywhere; }
+  .table-wrap { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { border: 1px solid var(--border); padding: 6px 10px; text-align: left; font-size: 0.92rem; }
+  th { background: var(--panel-soft); }
+  .chip { margin: 0 6px 6px 0; padding: 4px 12px; border-radius: 999px; font-size: 0.88rem; }
+  .toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 16px;
+    margin-bottom: 16px;
+    position: sticky;
+    top: 12px;
+    z-index: 1;
+  }
+  .toolbar input {
+    font: inherit;
+    padding: 6px 10px;
+    min-width: min(320px, 70vw);
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--panel-soft);
+    color: var(--text);
+  }
+  #done-count { font-weight: 600; white-space: nowrap; }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+  .card textarea {
+    width: 100%;
+    margin-top: 10px;
+    padding: 10px;
+    font: inherit;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--panel-soft);
+    color: var(--text);
+    resize: vertical;
+  }
+  .actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 10px; }
+  .done { margin-left: auto; display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+  .done input { accent-color: var(--accent); width: 18px; height: 18px; }
+  #tts-error, .noscript-box {
+    background: var(--danger-bg);
+    border: 1px solid var(--danger-border);
+    color: var(--danger-text);
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 16px;
+  }
+  @media (max-width: 640px) {
+    .shell { padding: 12px; }
+    .panel, .card { padding: 12px; }
+    .toolbar { top: 8px; }
+    .done { margin-left: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation: none !important;
+      transition: none !important;
+      scroll-behavior: auto !important;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="panel studio-panel">
+    <h2>AI Studio TTS</h2>
+    <iframe id="studio-frame" src="https://aistudio.google.com/generate-speech?model=gemini-3.8-flash-tts" title="AI Studio TTS" referrerpolicy="no-referrer" data-studio-url="https://aistudio.google.com/generate-speech?model=gemini-3.8-flash-tts"></iframe>
+    <div class="studio-actions">
+      <button type="button" id="reload-studio">↻ reload</button>
+      <a class="button-link" id="open-studio" href="https://aistudio.google.com/generate-speech?model=gemini-3.8-flash-tts" target="_blank" rel="noopener">Open AI Studio ↗</a>
+    </div>
+    <p class="hint">Google blocks embedding (X-Frame-Options: DENY). If the panel is blank, use Open AI Studio ↗.</p>
+  </header>
+
+  <p id="tts-error" role="alert" hidden></p>
+
+  <div id="content" hidden>
+    <section class="panel">
+      <h1 id="page-title"></h1>
+      <p class="muted" id="page-meta"></p>
+    </section>
+
+    <section class="panel">
+      <h2>How to convert</h2>
+      <ol class="steps" id="steps"></ol>
+    </section>
+
+    <section class="panel">
+      <h2>Style key</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Style</th><th>Label</th><th>Instruction</th></tr></thead>
+          <tbody id="style-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Expression tags</h2>
+      <p class="muted">Click a tag to copy it — at most two tags per cue.</p>
+      <div class="chips" id="chips"></div>
+    </section>
+
+    <div class="toolbar">
+      <label>Search <input id="search" type="search" placeholder="Cue text, id, or audio filename" autocomplete="off"></label>
+      <span id="done-count">done 0/0</span>
+    </div>
+
+    <section id="cards" aria-label="Cue cards"></section>
+  </div>
+
+  <noscript><p class="noscript-box">Enable JavaScript — cues are rendered from embedded JSON. This page needs JavaScript to build the cue cards.</p></noscript>
+</div>
+
+<script type="application/json" id="tts-data">__TTS_DATA_JSON__</script>
+<script>
+(function () {
+  "use strict";
+
+  var studioFrame = document.getElementById("studio-frame");
+  var reloadButton = document.getElementById("reload-studio");
+  var openLink = document.getElementById("open-studio");
+  var studioUrl = "";
+
+  if (studioFrame) {
+    studioUrl = studioFrame.dataset.studioUrl || studioFrame.getAttribute("src") || "";
+    if (studioUrl) studioFrame.dataset.studioUrl = studioUrl;
+  }
+
+  if (reloadButton && studioFrame) {
+    reloadButton.addEventListener("click", function () {
+      var url = studioUrl || studioFrame.dataset.studioUrl || studioFrame.getAttribute("src") || "";
+      try {
+        studioFrame.contentWindow.location.reload();
+      } catch (err) {
+        // Cross-origin frames throw here; fall through to the src reset below.
+      }
+      if (url) {
+        studioUrl = url;
+        studioFrame.dataset.studioUrl = url;
+        studioFrame.src = url;
+      }
+    });
+  }
+
+  function showMissingData() {
+    var errorBox = document.getElementById("tts-error");
+    if (errorBox) {
+      errorBox.hidden = false;
+      errorBox.textContent = "TTS_DATA missing — generate this page with `bun run tts -- html …`.";
+    }
+  }
+
+  var TTS_DATA = null;
+  try {
+    var dataElement = document.getElementById("tts-data");
+    if (!dataElement || !dataElement.textContent || !dataElement.textContent.trim()) {
+      throw new Error("missing tts-data block");
+    }
+    TTS_DATA = JSON.parse(dataElement.textContent);
+    if (!TTS_DATA || typeof TTS_DATA !== "object") {
+      throw new Error("missing TTS_DATA object");
+    }
+  } catch (err) {
+    showMissingData();
+    return;
+  }
+
+  if (TTS_DATA.ttsUrl && studioFrame) {
+    studioUrl = TTS_DATA.ttsUrl;
+    studioFrame.dataset.studioUrl = studioUrl;
+    if (studioFrame.getAttribute("src") !== studioUrl) {
+      studioFrame.src = studioUrl;
+    }
+  }
+  if (TTS_DATA.ttsUrl && openLink && openLink.getAttribute("href") !== TTS_DATA.ttsUrl) {
+    openLink.href = TTS_DATA.ttsUrl;
+  }
+
+  function copyText(text, button) {
+    function fallbackCopy() {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      var ok = false;
+      try {
+        ok = document.execCommand("copy");
+      } catch (err) {
+        ok = false;
+      }
+      document.body.removeChild(ta);
+      return ok;
+    }
+    function markCopied(ok) {
+      if (!button) return;
+      if (!button.__originalLabel) button.__originalLabel = button.textContent;
+      button.textContent = ok ? "Copied" : "Copy failed";
+      if (button.__copyTimer) clearTimeout(button.__copyTimer);
+      button.__copyTimer = setTimeout(function () {
+        button.textContent = button.__originalLabel;
+      }, 1500);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      try {
+        navigator.clipboard.writeText(text).then(function () {
+          markCopied(true);
+        }, function () {
+          markCopied(fallbackCopy());
+        });
+      } catch (err) {
+        markCopied(fallbackCopy());
+      }
+    } else {
+      markCopied(fallbackCopy());
+    }
+  }
+
+  var cues = Array.isArray(TTS_DATA.cues) ? TTS_DATA.cues : [];
+  var cueCount = typeof TTS_DATA.cueCount === "number" ? TTS_DATA.cueCount : cues.length;
+
+  document.title = TTS_DATA.episode + " / " + TTS_DATA.cut + " — TTS copy";
+
+  var pageTitle = document.getElementById("page-title");
+  if (pageTitle) {
+    pageTitle.textContent = TTS_DATA.episode + " / " + TTS_DATA.cut;
+  }
+  var pageMeta = document.getElementById("page-meta");
+  if (pageMeta) {
+    pageMeta.textContent = "Language: " + TTS_DATA.language + " · Status: " + TTS_DATA.status + " · Cues: " + cueCount;
+  }
+
+  var stepsList = document.getElementById("steps");
+  if (stepsList) {
+    var instructions = Array.isArray(TTS_DATA.instructions) ? TTS_DATA.instructions : [];
+    instructions.forEach(function (step) {
+      var item = document.createElement("li");
+      item.textContent = step;
+      stepsList.appendChild(item);
+    });
+  }
+
+  var styleBody = document.getElementById("style-body");
+  if (styleBody) {
+    function addStyleRow(style) {
+      if (!style) return;
+      var row = document.createElement("tr");
+      var idCell = document.createElement("td");
+      idCell.textContent = style.id;
+      var labelCell = document.createElement("td");
+      labelCell.textContent = style.label;
+      var instructionCell = document.createElement("td");
+      instructionCell.textContent = style.instruction;
+      row.appendChild(idCell);
+      row.appendChild(labelCell);
+      row.appendChild(instructionCell);
+      styleBody.appendChild(row);
+    }
+    var styles = Array.isArray(TTS_DATA.styles) ? TTS_DATA.styles : [];
+    styles.forEach(addStyleRow);
+    addStyleRow(TTS_DATA.customStyle);
+  }
+
+  var chipsBox = document.getElementById("chips");
+  if (chipsBox) {
+    var expressions = Array.isArray(TTS_DATA.expressions) ? TTS_DATA.expressions : [];
+    expressions.forEach(function (tag) {
+      var chip = document.createElement("button");
+      chip.type = "button";
+      chip.className = "chip";
+      chip.dataset.tag = tag;
+      chip.textContent = "<" + tag + ">";
+      chip.addEventListener("click", function () {
+        copyText("<" + tag + ">", chip);
+      });
+      chipsBox.appendChild(chip);
+    });
+  }
+
+  var cardsBox = document.getElementById("cards");
+  var doneCount = document.getElementById("done-count");
+  var cardRecords = [];
+
+  function updateDone() {
+    var done = 0;
+    cardRecords.forEach(function (record) {
+      if (record.checkbox && record.checkbox.checked) done += 1;
+    });
+    if (doneCount) doneCount.textContent = "done " + done + "/" + cues.length;
+  }
+
+  if (cardsBox) {
+    cues.forEach(function (cue) {
+      var card = document.createElement("article");
+      card.className = "card";
+
+      var heading = document.createElement("h2");
+      heading.textContent = cue.section ? cue.id + " — " + cue.section : cue.id;
+      card.appendChild(heading);
+
+      function addMeta(text) {
+        var line = document.createElement("p");
+        line.className = "meta";
+        line.textContent = text;
+        card.appendChild(line);
+      }
+      addMeta("audio: " + cue.audio);
+      addMeta("style: " + (cue.displayStyle || cue.style));
+      addMeta("expression: " + cue.expression);
+      addMeta("words: " + cue.words);
+
+      var textarea = document.createElement("textarea");
+      textarea.readOnly = true;
+      textarea.value = cue.text;
+      textarea.rows = Math.min(6, Math.max(2, Math.ceil((cue.text || "").length / 80) || 2));
+      textarea.setAttribute("aria-label", "Dialogue for " + cue.id);
+      card.appendChild(textarea);
+
+      var actions = document.createElement("div");
+      actions.className = "actions";
+
+      var dialogueButton = document.createElement("button");
+      dialogueButton.type = "button";
+      dialogueButton.textContent = "Copy dialogue";
+      dialogueButton.addEventListener("click", function () {
+        copyText(textarea.value, dialogueButton);
+      });
+
+      var toneButton = document.createElement("button");
+      toneButton.type = "button";
+      toneButton.textContent = "Copy tone";
+      toneButton.addEventListener("click", function () {
+        copyText(cue.tone || "", toneButton);
+      });
+
+      var doneLabel = document.createElement("label");
+      doneLabel.className = "done";
+      var doneCheck = document.createElement("input");
+      doneCheck.type = "checkbox";
+      doneCheck.className = "done-check";
+      doneCheck.addEventListener("change", updateDone);
+      doneLabel.appendChild(doneCheck);
+      doneLabel.appendChild(document.createTextNode(" Done"));
+
+      actions.appendChild(dialogueButton);
+      actions.appendChild(toneButton);
+      actions.appendChild(doneLabel);
+      card.appendChild(actions);
+
+      cardsBox.appendChild(card);
+      cardRecords.push({
+        element: card,
+        checkbox: doneCheck,
+        haystack: (cue.id + " " + cue.audio + " " + cue.text).toLowerCase(),
+      });
+    });
+  }
+
+  var searchInput = document.getElementById("search");
+  if (searchInput) {
+    searchInput.addEventListener("input", function () {
+      var query = searchInput.value.trim().toLowerCase();
+      cardRecords.forEach(function (record) {
+        record.element.style.display = !query || record.haystack.indexOf(query) !== -1 ? "" : "none";
+      });
+    });
+  }
+
+  var content = document.getElementById("content");
+  if (content) content.hidden = false;
+  updateDone();
+})();
+</script>
+</body>
+</html>
