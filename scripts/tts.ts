@@ -292,7 +292,8 @@ export function renderHtml(options: CopyHtmlOptions): string {
     words: view.words,
     text: view.text,
   }));
-  const embedded = JSON.stringify(payload).replaceAll("</script", "<\\/script");
+  const embedded = JSON.stringify(payload).replace(/<\/script/gi, (match) => `<\\${match.slice(1)}`);
+  const lang = /^[a-z]{2,3}$/i.test(language.split("-")[0] ?? "") ? (language.split("-")[0] ?? "en") : "en";
 
   const styleRows = [
     ...VOICE_STYLES.map(
@@ -327,7 +328,7 @@ export function renderHtml(options: CopyHtmlOptions): string {
     .join("\n");
 
   return `<!doctype html>
-<html lang="en">
+<html lang="${escapeHtml(lang)}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -412,7 +413,8 @@ function copyText(text, button) {
     if (!button) return;
     if (!button.dataset.label) button.dataset.label = button.textContent;
     button.textContent = ok ? "Copied" : "Copy failed";
-    setTimeout(function () { button.textContent = button.dataset.label; }, 1500);
+    if (button.__copyTimer) clearTimeout(button.__copyTimer);
+    button.__copyTimer = setTimeout(function () { button.textContent = button.dataset.label; }, 1500);
   }
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(text).then(function () { markCopied(true); }, function () { markCopied(fallback()); });
