@@ -33,6 +33,16 @@ The script:
 
 Frame rate: 24 for long-form documentary, 30 for shorts unless the cut says otherwise.
 
+## Playback speed
+
+A cut can set `"speed": 1.3` in `cut.json` (valid range 0.5–2.5; absent means 1x).
+Foreground renders then run one FFmpeg pass after encoding — `setpts` on video and
+pitch-preserved `atempo` on audio — so the finished video itself plays back at that
+speed, and FFprobe verification runs on the sped file. This is currently used on the
+GTA cuts while Speechify narration pace runs long; remove the field when the TTS
+engine changes. `--detach` renders ignore speed (a warning is logged) — CI renders
+are foreground, so they are unaffected.
+
 ## Low memory
 
 The low-memory profile pins one worker, uses screenshot capture, and skips worker calibration.

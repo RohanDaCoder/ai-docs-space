@@ -6,6 +6,7 @@
   "width": 1080,
   "height": 1920,
   "fps": 30,
+  "speed": 1.3,
   "preset": "signal-dark",
   "language": "en",
   "createdAt": "2026-12-12T09:23:33.145Z"

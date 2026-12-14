@@ -13,6 +13,7 @@ import {
   nowIso,
   parseArgs,
   readJson,
+  removePath,
   resolveProject,
   warn,
 } from "./lib.ts";
@@ -318,9 +319,61 @@ async function verify(file: string): Promise<boolean> {
   return Boolean(video);
 }
 
+/**
+ * Optional per-cut playback speed from `cut.json` (`"speed": 1.3`).
+ * Currently used while Speechify is the active TTS engine: its narration
+ * pace runs long, so finished videos play back faster. Remove the field
+ * from `cut.json` when the engine changes. Foreground renders only;
+ * `--detach` logs a warning and renders at 1x.
+ */
+async function cutSpeed(): Promise<number> {
+  const meta = await readJson<{ speed?: number }>(joinPath(cut.cutDir, "cut.json"), {});
+  const speed = meta.speed ?? 1;
+  if (!Number.isFinite(speed) || speed < 0.5 || speed > 2.5) {
+    die(`cut.json speed must be between 0.5 and 2.5 (found ${String(meta.speed)})`);
+  }
+  return speed;
+}
+
+async function applySpeed(file: string, speed: number): Promise<void> {
+  if (speed === 1) return;
+  const tmp = `${file}.speed.mp4`;
+  log(`speed   ${speed}x playback (setpts + atempo)`);
+  const result = capture("ffmpeg", [
+    "-hide_banner",
+    "-loglevel",
+    "error",
+    "-y",
+    "-i",
+    file,
+    "-filter:v",
+    `setpts=PTS/${speed}`,
+    "-filter:a",
+    `atempo=${speed}`,
+    "-c:v",
+    "libx264",
+    "-preset",
+    "veryfast",
+    "-crf",
+    "18",
+    "-c:a",
+    "aac",
+    "-b:a",
+    "160k",
+    tmp,
+  ]);
+  if (result.code !== 0) {
+    const tail = result.stderr.trim().split("\n").slice(-3).join(" ");
+    die(`speed pass failed: ${tail || `ffmpeg exit ${result.code}`}`);
+  }
+  await Bun.write(file, Bun.file(tmp));
+  await removePath(tmp);
+}
+
 async function main(): Promise<void> {
   diskGuard();
   const args = await buildArgs();
+  const speed = await cutSpeed();
   log(`render  ${cut.episode}/${cut.cut}  ${quality}`);
   log(`        ${project}`);
   log(`        ${output}`);
@@ -336,6 +389,7 @@ async function main(): Promise<void> {
       env: resumeEnv(),
     });
     child.unref();
+    if (speed !== 1) warn(`cut.json speed ${speed}x ignored in --detach mode; use a foreground render`);
     await Bun.write(joinPath(rendersDir, `${name}.pid`), `${child.pid}\n${output}\n${logPath}\n`);
     log(`detached pid ${child.pid}`);
     log(`log     ${logPath}`);
@@ -344,6 +398,7 @@ async function main(): Promise<void> {
 
   const code = await runRenderCondensed(args, resumeEnv());
   if (code !== 0) die(`render failed with exit ${code}`);
+  await applySpeed(output, speed);
   if (flags["skip-probe"]) return;
   if (await verify(output)) log("verify  ok");
   else die("render finished but the output did not verify");
