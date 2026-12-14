@@ -198,6 +198,36 @@ page in a new tab; the panel is a convenience, not a requirement.
 The operator owns the audio files. They are gitignored with the rest of `project/assets/vo/`;
 only the cue sheet and segment text are committed, so the narration can be rebuilt.
 
+## API generation (Speechify)
+
+`scripts/tts-speechify.ts` converts a cue sheet through the Speechify API
+(`@speechify/api`, model `simba-3.5`). The chosen voice is the separate
+`CHOSEN_VOICE_ID` variable at the top of that file (`geffen_32`); override per run
+with `--voice <id>`. Output is MP3.
+
+```bash
+bun run tts:speechify -- <episode-id> <cut>                 # all missing cues
+bun run tts:speechify -- <episode-id> <cut> --only s001     # one cue
+bun run tts:speechify -- <episode-id> <cut> --dry-run       # print the plan, call nothing
+bun run tts:speechify -- <episode-id> <cut> --force         # regenerate existing files
+```
+
+- The key comes from `SPEECHIFY_API_KEY`; Bun loads `.env` automatically, so put it in
+  the repo-root `.env` (gitignored). The key is never printed.
+- Cues are sent as SSML (`simba-3.5` applies `<break>` and `<prosody>`):
+  `<short pause>` / `<long pause>` become `<break time="400ms" />` /
+  `<break time="1000ms" />`; other expression tags (`<sighs>`, `<chuckle>`, …) are
+  stripped because simba does not synthesize non-speech sounds. Prebuilt tones map to
+  whole-cue prosody (Whisper soft/low, Narration slow, Promote fast/high, Podcast
+  soft, Friendly plain); custom tones are sent plain.
+- Audio is written to `project/assets/vo/` with the cue's filename. Existing files are
+  skipped unless `--force` — re-running resumes, and a cue whose audio exists under a
+  different extension keeps that filename in `cues.md` (mixed MP3/WAV folders are fine).
+  The tool stops on quota/rate-limit errors instead of hammering the API.
+- Generation does **not** set `status: ready`. Listen to samples and run the ASR
+  round-trip per `docs/voices.md` first, then set `status: ready` and run
+  `bun run tts -- check <episode> <cut> --release`.
+
 ## Quality gate
 
 `bun run tts -- check` fails when:
