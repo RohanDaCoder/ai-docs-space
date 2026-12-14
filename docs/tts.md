@@ -195,8 +195,10 @@ The top of the page is a studio panel embedding Google AI Studio TTS in an ifram
 case use the `Open AI Studio ↗` link next to the reload button, which opens the same studio
 page in a new tab; the panel is a convenience, not a requirement.
 
-The operator owns the audio files. They are gitignored with the rest of `project/assets/vo/`;
-only the cue sheet and segment text are committed, so the narration can be rebuilt.
+The operator owns the audio files. They are committed as source assets under
+`project/assets/vo/` — CI renders from a clean checkout, so gitignored audio would
+404 (`audio_src_not_found`). Only the cue sheet and segment text are needed to rebuild
+them (`bun run tts:speechify`) if they are ever regenerated.
 
 ## API generation (Speechify)
 
