@@ -237,7 +237,6 @@ interface CueView {
   audio: string;
   style: string;
   expression: string;
-  instruction: string;
   displayStyle: string;
   tone: string;
   words: number;
@@ -258,7 +257,6 @@ function cueView(cue: Cue): CueView {
     audio: cue.audio,
     style,
     expression: cue.expression.trim() || "none",
-    instruction,
     displayStyle,
     tone,
     words: countWords(cue.text),

@@ -178,8 +178,8 @@ bun run tts -- html <episode-id> all --open
 
 The default output is `episodes/<episode-id>/cuts/<cut>/tts/copy.html`; `--output <path>`
 overrides it and resolves relative paths from the repo root. The page lists every cue with its
-style, expression, and audio filename, plus copy buttons for the dialogue and the tone
-instruction. It is a local temp artifact: it is gitignored and never committed. A cut with
+style, expression, and audio filename, plus copy buttons for the dialogue and for the tone
+(the prebuilt label as-is, or the custom instruction). It is a local temp artifact: it is gitignored and never committed. A cut with
 `status: silent` produces no page.
 
 The copy page is rendered from a reusable dark-mode template at `templates/tts-copy.html`.
