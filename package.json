@@ -19,6 +19,7 @@
     "playbook": "bun scripts/playbook.ts",
     "thumbnail": "bun scripts/thumbnail.ts",
     "tts": "bun scripts/tts.ts",
+    "tts:generate": "bun scripts/tts-generate.ts",
     "lint": "bun scripts/playbook.ts lint",
     "typecheck": "bun check",
     "preview": "bunx hyperframes preview",
@@ -26,5 +27,8 @@
   },
   "devDependencies": {
     "@types/bun": "^1.4.5"
+  },
+  "dependencies": {
+    "@google/genai": "^3.9.0"
   }
 }
