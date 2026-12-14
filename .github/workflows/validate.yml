@@ -1,7 +1,8 @@
 # Validation gate for pull requests, per docs/ci.md.
-# Language lint, playbook lint, required episode files, snapshots, PR comment.
+# Language lint, playbook lint, required episode files, snapshots, PR report.
 # PR workflows stay read-only: no secrets, and only the report job may write a
-# PR comment. Render work happens in render.yml.
+# PR comment. The report is posted by "Validate Bot": one upserted comment per
+# PR (hidden marker below), never duplicates. Render work is in render.yml.
 name: Validate
 
 on:
@@ -17,7 +18,7 @@ concurrency:
 
 jobs:
   changes:
-    name: Changed cuts
+    name: 🧭 Changed cuts
     runs-on: ubuntu-latest
     timeout-minutes: 10
     outputs:
@@ -25,19 +26,21 @@ jobs:
       count: ${{ steps.cuts.outputs.count }}
       episodes: ${{ steps.episodes.outputs.matrix }}
     steps:
-      - uses: actions/checkout@v4
+      - name: 📥 Checkout
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      - name: Read pinned Bun version
+      - name: 📌 Read pinned Bun version
         id: bun
         run: echo "version=$(cat .bun-version)" >> "$GITHUB_OUTPUT"
-      - uses: oven-sh/setup-bun@v2
+      - name: 🥟 Setup Bun
+        uses: oven-sh/setup-bun@v2
         with:
           bun-version: ${{ steps.bun.outputs.version }}
-      - name: Build the changed-cut matrix
+      - name: 🧭 Build the changed-cut matrix
         id: cuts
         run: bun run ci -- changed-cuts
-      - name: Derive the changed episodes
+      - name: 🧬 Derive the changed episodes
         id: episodes
         env:
           MATRIX: ${{ steps.cuts.outputs.matrix }}
@@ -46,22 +49,24 @@ jobs:
           echo "matrix=$EPISODES" >> "$GITHUB_OUTPUT"
 
   lint:
-    name: Language and playbook lint
+    name: 🔎 Language & playbook lint
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - name: Read pinned Bun version
+      - name: 📥 Checkout
+        uses: actions/checkout@v7
+      - name: 📌 Read pinned Bun version
         id: bun
         run: echo "version=$(cat .bun-version)" >> "$GITHUB_OUTPUT"
-      - uses: oven-sh/setup-bun@v2
+      - name: 🥟 Setup Bun
+        uses: oven-sh/setup-bun@v2
         with:
           bun-version: ${{ steps.bun.outputs.version }}
-      - name: Lint language, tooling, secrets, and artifacts
+      - name: 🔎 Lint language, tooling, secrets, and artifacts
         run: bun run lint
 
   files:
-    name: Required files (${{ matrix.episode }})
+    name: 📁 Required files (${{ matrix.episode }})
     needs: changes
     if: needs.changes.outputs.count != '0'
     runs-on: ubuntu-latest
@@ -70,18 +75,20 @@ jobs:
       fail-fast: false
       matrix: ${{ fromJSON(needs.changes.outputs.episodes) }}
     steps:
-      - uses: actions/checkout@v4
-      - name: Read pinned Bun version
+      - name: 📥 Checkout
+        uses: actions/checkout@v7
+      - name: 📌 Read pinned Bun version
         id: bun
         run: echo "version=$(cat .bun-version)" >> "$GITHUB_OUTPUT"
-      - uses: oven-sh/setup-bun@v2
+      - name: 🥟 Setup Bun
+        uses: oven-sh/setup-bun@v2
         with:
           bun-version: ${{ steps.bun.outputs.version }}
-      - name: Verify required episode files
+      - name: 📁 Verify required episode files
         run: bun run ci -- verify-files ${{ matrix.episode }}
 
   snapshots:
-    name: Check and snapshots (${{ matrix.episode }}/${{ matrix.cut }})
+    name: 📸 Check & snapshots (${{ matrix.episode }}/${{ matrix.cut }})
     needs: changes
     if: needs.changes.outputs.count != '0'
     runs-on: ubuntu-latest
@@ -90,49 +97,51 @@ jobs:
       fail-fast: false
       matrix: ${{ fromJSON(needs.changes.outputs.matrix) }}
     steps:
-      - uses: actions/checkout@v4
-      - name: Read pinned Bun version
+      - name: 📥 Checkout
+        uses: actions/checkout@v7
+      - name: 📌 Read pinned Bun version
         id: bun
         run: echo "version=$(cat .bun-version)" >> "$GITHUB_OUTPUT"
-      - uses: oven-sh/setup-bun@v2
+      - name: 🥟 Setup Bun
+        uses: oven-sh/setup-bun@v2
         with:
           bun-version: ${{ steps.bun.outputs.version }}
-      - name: Read pinned HyperFrames CLI version
+      - name: 📌 Read pinned HyperFrames CLI version
         id: cli
         run: echo "version=$(bun -e 'console.log((await Bun.file("skills.lock").json()).hyperframes.cli)')" >> "$GITHUB_OUTPUT"
-      - name: Cache Bun installs
-        uses: actions/cache@v4
+      - name: 💾 Cache Bun installs
+        uses: actions/cache@v6
         with:
           path: ~/.bun/install/cache
           key: bun-${{ runner.os }}-${{ steps.bun.outputs.version }}-${{ hashFiles('bun.lock') }}
           restore-keys: bun-${{ runner.os }}-${{ steps.bun.outputs.version }}-
-      - name: Cache the pinned skills bundle
-        uses: actions/cache@v4
+      - name: 💾 Cache the pinned skills bundle
+        uses: actions/cache@v6
         with:
           path: .skills/hyperframes
           key: skills-${{ runner.os }}-${{ hashFiles('skills.lock') }}
-      - name: Cache the HyperFrames browser
-        uses: actions/cache@v4
+      - name: 💾 Cache the HyperFrames browser
+        uses: actions/cache@v6
         with:
           path: ~/.cache/hyperframes
           key: hyperframes-${{ runner.os }}-${{ steps.cli.outputs.version }}
-      - name: Cache brand fonts
-        uses: actions/cache@v4
+      - name: 💾 Cache brand fonts
+        uses: actions/cache@v6
         with:
           path: brand/fonts
           key: fonts-${{ runner.os }}-${{ hashFiles('brand/fonts/manifest.json') }}
-      - name: Ensure FFmpeg
+      - name: 🎞️ Ensure FFmpeg
         run: |
           if ! command -v ffmpeg >/dev/null 2>&1; then
             sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
           fi
-      - name: Bootstrap the toolchain
+      - name: 🛠️ Bootstrap the toolchain
         run: bun run bootstrap -- --ci
-      - name: Check and capture snapshots
+      - name: 🔍 Check and capture snapshots
         run: bun run ci -- verify-cut ${{ matrix.project }} --snapshots --frames
-      - name: Upload snapshot frames
+      - name: 📤 Upload snapshot frames
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: snapshots-${{ matrix.episode }}-${{ matrix.cut }}
           path: episodes/${{ matrix.episode }}/cuts/${{ matrix.cut }}/qa/snapshots
@@ -140,23 +149,25 @@ jobs:
           if-no-files-found: ignore
 
   report:
-    name: PR comment
+    name: 🧪 Validate Bot · PR report
     needs: [changes, lint, files, snapshots]
-    if: always() && github.event_name == 'pull_request'
+    if: always() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
       contents: read
       pull-requests: write
     steps:
-      - uses: actions/checkout@v4
-      - name: Read pinned Bun version
+      - name: 📥 Checkout
+        uses: actions/checkout@v7
+      - name: 📌 Read pinned Bun version
         id: bun
         run: echo "version=$(cat .bun-version)" >> "$GITHUB_OUTPUT"
-      - uses: oven-sh/setup-bun@v2
+      - name: 🥟 Setup Bun
+        uses: oven-sh/setup-bun@v2
         with:
           bun-version: ${{ steps.bun.outputs.version }}
-      - name: Comment the validation report
+      - name: 💬 Post the validation report (upsert)
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
@@ -167,27 +178,41 @@ jobs:
           SNAPSHOTS: ${{ needs.snapshots.result }}
           COUNT: ${{ needs.changes.outputs.count }}
           MATRIX: ${{ needs.changes.outputs.matrix }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           mark() {
             case "$1" in
-              success) echo "PASS" ;;
-              failure) echo "FAIL" ;;
-              skipped) echo "SKIP" ;;
+              success) echo "✅ PASS" ;;
+              failure) echo "❌ FAIL" ;;
+              skipped) echo "⏭️ SKIP" ;;
               *) echo "$1" ;;
             esac
           }
           CUTS="$(INPUT="$MATRIX" bun -e 'const m = JSON.parse(process.env.INPUT ?? "{}"); console.log((m.include ?? []).map((i) => i.episode + "/" + i.cut).join(", ") || "none");')"
           {
-            echo "## Validation report"
+            echo "<!-- ai-docs:validate-bot -->"
+            echo "> 🤖 **Validate Bot** · AI Docs Space Automation"
+            echo ""
+            echo "## 🧪 Validation report"
             echo ""
             echo "| Check | Result |"
             echo "| --- | --- |"
-            echo "| Changed-cut matrix | $(mark "$CHANGES") |"
-            echo "| Language and playbook lint | $(mark "$LINT") |"
-            echo "| Required episode files | $(mark "$FILES") |"
-            echo "| Check and snapshots | $(mark "$SNAPSHOTS") |"
+            echo "| 🧭 Changed-cut matrix | $(mark "$CHANGES") |"
+            echo "| 🔎 Language & playbook lint | $(mark "$LINT") |"
+            echo "| 📁 Required episode files | $(mark "$FILES") |"
+            echo "| 📸 Check & snapshots | $(mark "$SNAPSHOTS") |"
             echo ""
-            echo "Cuts in scope: ${CUTS}."
-            echo "Snapshot frames are attached to this run as artifacts (7 day retention)."
+            echo "**Cuts in scope:** ${CUTS}"
+            echo ""
+            echo "📸 Snapshot frames are attached to [this run](${RUN_URL}) as artifacts (7-day retention)."
+            echo ""
+            echo "_One updated comment per PR — Validate Bot edits this message on every push._"
           } > "$RUNNER_TEMP/report.md"
-          gh pr comment "$PR" --body-file "$RUNNER_TEMP/report.md"
+          cat "$RUNNER_TEMP/report.md" >> "$GITHUB_STEP_SUMMARY"
+          EXISTING="$(gh api "repos/${GH_REPO}/issues/${PR}/comments?per_page=100" --paginate --jq '[.[] | select(.user.login == "github-actions[bot]") | select(.body | contains("<!-- ai-docs:validate-bot -->"))][0].id // empty')"
+          if [ -n "${EXISTING}" ]; then
+            gh api -X PATCH "repos/${GH_REPO}/issues/comments/${EXISTING}" -f body="$(cat "$RUNNER_TEMP/report.md")" >/dev/null
+            echo "updated existing Validate Bot comment ${EXISTING}"
+          else
+            gh pr comment "$PR" --body-file "$RUNNER_TEMP/report.md"
+          fi

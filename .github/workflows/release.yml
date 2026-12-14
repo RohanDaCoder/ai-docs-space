@@ -3,6 +3,7 @@
 # Delivery render, FFprobe + loudness check, GitHub Release with the MP4,
 # thumbnail, description package, and credits. Never the full project.
 # This is the only workflow with contents: write, and it runs on protected tags.
+# Releases are branded by the "🚀 Release Bot" persona in the notes footer.
 name: Release
 
 on:
@@ -19,12 +20,13 @@ concurrency:
 
 jobs:
   release:
-    name: Delivery render (${{ github.ref_name }})
+    name: 🚀 Delivery render (${{ github.ref_name }})
     runs-on: ubuntu-latest
     timeout-minutes: 180
     steps:
-      - uses: actions/checkout@v4
-      - name: Parse the release tag
+      - name: 📥 Checkout
+        uses: actions/checkout@v7
+      - name: 🏷️ Parse the release tag
         run: |
           TAG="${GITHUB_REF_NAME}"
           EPISODE="$(printf '%s' "$TAG" | cut -d/ -f2)"
@@ -40,48 +42,59 @@ jobs:
             echo "cut=$CUT"
             echo "version=$VERSION"
           } >> "$GITHUB_ENV"
-      - name: Read pinned Bun version
+      - name: 📌 Read pinned Bun version
         id: bun
         run: echo "version=$(cat .bun-version)" >> "$GITHUB_OUTPUT"
-      - uses: oven-sh/setup-bun@v2
+      - name: 🥟 Setup Bun
+        uses: oven-sh/setup-bun@v2
         with:
           bun-version: ${{ steps.bun.outputs.version }}
-      - name: Read pinned HyperFrames CLI version
+      - name: 📌 Read pinned HyperFrames CLI version
         id: cli
         run: echo "version=$(bun -e 'console.log((await Bun.file("skills.lock").json()).hyperframes.cli)')" >> "$GITHUB_OUTPUT"
-      - name: Cache Bun installs
-        uses: actions/cache@v4
+      - name: 💾 Cache Bun installs
+        uses: actions/cache@v6
         with:
           path: ~/.bun/install/cache
           key: bun-${{ runner.os }}-${{ steps.bun.outputs.version }}-${{ hashFiles('bun.lock') }}
           restore-keys: bun-${{ runner.os }}-${{ steps.bun.outputs.version }}-
-      - name: Cache the pinned skills bundle
-        uses: actions/cache@v4
+      - name: 💾 Cache the pinned skills bundle
+        uses: actions/cache@v6
         with:
           path: .skills/hyperframes
           key: skills-${{ runner.os }}-${{ hashFiles('skills.lock') }}
-      - name: Cache the HyperFrames browser
-        uses: actions/cache@v4
+      - name: 💾 Cache the HyperFrames browser
+        uses: actions/cache@v6
         with:
           path: ~/.cache/hyperframes
           key: hyperframes-${{ runner.os }}-${{ steps.cli.outputs.version }}
-      - name: Cache brand fonts
-        uses: actions/cache@v4
+      - name: 💾 Cache brand fonts
+        uses: actions/cache@v6
         with:
           path: brand/fonts
           key: fonts-${{ runner.os }}-${{ hashFiles('brand/fonts/manifest.json') }}
-      - name: Ensure FFmpeg
+      - name: 🎞️ Ensure FFmpeg
         run: |
           if ! command -v ffmpeg >/dev/null 2>&1; then
             sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
           fi
-      - name: Bootstrap the toolchain
+      - name: 🛠️ Bootstrap the toolchain
         run: bun run bootstrap -- --ci
-      - name: Verify episode files (release gate)
+      - name: 🛡️ Verify episode files (release gate)
         run: bun run ci -- verify-files "$EPISODE" --release
-      - name: Write the description package
+      - name: 📝 Write the description package
         run: bun run ci -- release-notes "$EPISODE" "$CUT" --output release-notes.md
-      - name: Resolve delivery metadata
+      - name: 🤖 Brand the release notes
+        env:
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          {
+            echo ""
+            echo "---"
+            echo ""
+            echo "> 🤖 **🚀 Release Bot** · AI Docs Space Automation · [workflow run](${RUN_URL})"
+          } >> release-notes.md
+      - name: 🧭 Resolve delivery metadata
         run: |
           cat > "$RUNNER_TEMP/meta.ts" <<'META'
           const episode = process.env.EPISODE ?? "";
@@ -112,9 +125,9 @@ jobs:
           console.log(`mp4=renders/${episode}_${cut}_${language}_${process.env.VERSION}.mp4`);
           META
           bun "$RUNNER_TEMP/meta.ts" >> "$GITHUB_ENV"
-      - name: Render delivery quality
+      - name: 🎬 Render delivery quality
         run: bun run render -- "$EPISODE" "$CUT" --quality delivery --output "$MP4"
-      - name: Verify with FFprobe
+      - name: 🔎 Verify with FFprobe
         run: |
           ffprobe -v error \
             -show_entries format=duration,size \
@@ -155,7 +168,7 @@ jobs:
           console.log(`probe ok: ${video?.width}x${video?.height} ${video?.r_frame_rate} fps, ${Number(probe.format?.duration ?? 0).toFixed(2)}s`);
           PROBE
           GITHUB_ENV_PROBE="$RUNNER_TEMP/probe.json" bun "$RUNNER_TEMP/probe.ts"
-      - name: Check loudness
+      - name: 🔊 Check loudness
         run: |
           ffmpeg -hide_banner -nostats -i "$MP4" -af loudnorm=print_format=json -f null - \
             2> "$RUNNER_TEMP/loudness.log"
@@ -180,7 +193,7 @@ jobs:
           }
           LOUD
           bun "$RUNNER_TEMP/loudness.ts" "$RUNNER_TEMP/loudness.log"
-      - name: Publish the GitHub Release
+      - name: 🚀 Publish the GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
@@ -194,3 +207,17 @@ jobs:
               "$MP4" "$THUMBNAIL" release-notes.md "episodes/$EPISODE/credits.md" \
               --verify-tag --title "$TITLE" --notes-file release-notes.md
           fi
+      - name: 📊 Release summary
+        if: always()
+        run: |
+          {
+            echo "## 🚀 Release Bot — ${GITHUB_REF_NAME}"
+            echo ""
+            echo "| | |"
+            echo "| --- | --- |"
+            echo "| 🎬 Episode | ${EPISODE} |"
+            echo "| ✂️ Cut | ${CUT} |"
+            echo "| 🏷️ Version | ${VERSION} |"
+            echo "| 📹 MP4 | `${MP4}` |"
+            echo "| 🖼️ Thumbnail | `${THUMBNAIL}` |"
+          } >> "$GITHUB_STEP_SUMMARY"

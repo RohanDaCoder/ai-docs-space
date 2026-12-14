@@ -1,0 +1,5 @@
+# AI Docs Space ownership.
+# A human merges. Bots (Validate Bot, Render Bot, Release Bot, Metrics Bot)
+# only report — see docs/ci.md "Bot personas".
+
+* @RohanDaCoder
