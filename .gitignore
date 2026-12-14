@@ -28,5 +28,5 @@ Thumbs.db
 .superpowers/
 episodes/**/tts/copy.html
 
-# generated narration audio (rebuild from tts/cues.md with bun run tts:generate)
+# generated narration audio (rebuild from tts/cues.md)
 episodes/**/project/assets/vo/

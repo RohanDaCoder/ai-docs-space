@@ -198,31 +198,6 @@ page in a new tab; the panel is a convenience, not a requirement.
 The operator owns the audio files. They are gitignored with the rest of `project/assets/vo/`;
 only the cue sheet and segment text are committed, so the narration can be rebuilt.
 
-## API generation (Gemini TTS)
-
-`scripts/tts-generate.ts` converts a cue sheet through the Google Gemini TTS API
-(`@google/genai`, model `gemini-3.8-flash-tts`). The chosen voice is the separate
-`CHOSEN_VOICE` variable at the top of that file (`Alnilam`); override per run with
-`--voice`. Each cue is sent as a style direction (the resolved tone instruction) plus
-the transcript text, expression tags included.
-
-```bash
-bun run tts:generate -- <episode-id> <cut>                 # all missing cues
-bun run tts:generate -- <episode-id> <cut> --only s001     # one cue
-bun run tts:generate -- <episode-id> <cut> --dry-run       # print the plan, call nothing
-bun run tts:generate -- <episode-id> <cut> --force         # regenerate existing files
-```
-
-- The key comes from `GEMINI_API_KEY`; Bun loads `.env` automatically, so put it in
-  the repo-root `.env` (gitignored). The key is never printed.
-- Audio is written to `project/assets/vo/` with the cue's filename. Gemini returns raw
-  PCM (`audio/L16`), which the tool wraps in a WAV header; if a future model returns
-  MP3/OGG, the extension follows the returned format and `cues.md` audio names are
-  updated to match. Existing files are skipped unless `--force` — re-running resumes.
-- Generation does **not** set `status: ready`. Listen to samples and run the ASR
-  round-trip per `docs/voices.md` first, then set `status: ready` and run
-  `bun run tts -- check <episode> <cut> --release`.
-
 ## Quality gate
 
 `bun run tts -- check` fails when:
