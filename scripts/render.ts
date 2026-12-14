@@ -14,7 +14,6 @@ import {
   parseArgs,
   readJson,
   resolveProject,
-  runInherit,
   warn,
 } from "./lib.ts";
 
@@ -82,6 +81,193 @@ function resumeEnv(): Record<string, string | undefined> {
   const env: Record<string, string | undefined> = { ...process.env };
   if (flags.resume || flags["keep-segments"]) env.HF_SEGMENTED_CAPTURE = "true";
   return env;
+}
+
+// --- Render progress condenser (foreground mode only) ---
+// HyperFrames emits, per progress event, a bar line
+// ("  █████░░░  42%  Streaming frame 3211/10128") immediately followed by a
+// machine line (`@hf-progress {"code":"capture","done":..,"total":..,"pct":52}`).
+// On a 7-minute long-form that is ~2,350 lines of a ~2,386-line CI step.
+// We stream both child streams line-by-line (never buffering whole output),
+// convert progress events to `render <pct>% · <stage>` and emit only when the
+// 5% bucket or the stage changes. Everything else passes through unchanged,
+// and lines mentioning error/fail/warn are never swallowed.
+
+const CODE_LABELS: Record<string, string> = {
+  compile: "Compiling composition",
+  extract_video: "Extracting video frames",
+  process_audio: "Processing audio tracks",
+  start_browsers: "Starting frame capture",
+  capture: "Capturing frames",
+  encode: "Encoding video",
+  assemble: "Assembling final video",
+};
+
+interface ProgressEvent {
+  pct: number;
+  stageKey: string;
+  label: string;
+}
+
+const ANSI_RE = /\x1b\[[0-9;]*m/g;
+const BLOCK_RE = /[█░]/;
+
+function barStageKey(label: string): string {
+  const lower = label.toLowerCase();
+  if (lower.includes("compiling")) return "compile";
+  if (lower.includes("extracting")) return "extract_video";
+  if (lower.includes("processing audio")) return "process_audio";
+  if (lower.includes("render complete")) return "complete";
+  if (lower.includes("streaming frame") || /^capturing frame\b/.test(lower)) return "capture";
+  if (lower.includes("encoding")) return "encode";
+  if (lower.includes("assembling")) return "assemble";
+  if (
+    lower.includes("starting") ||
+    lower.includes("checking browser gpu") ||
+    lower.includes("measuring capture")
+  ) {
+    return "start_browsers";
+  }
+  return lower.replace(/\d+/g, "#").replace(/\s+/g, " ").trim();
+}
+
+function jsonProgress(obj: Record<string, unknown>): ProgressEvent | null {
+  const pctRaw = Number(obj.pct ?? obj.percent ?? obj.progress);
+  if (!Number.isFinite(pctRaw)) return null;
+  const code = String(obj.code ?? obj.stage ?? obj.label ?? "render");
+  const done = Number(obj.done);
+  const total = Number(obj.total);
+  const hasCounts = Number.isFinite(done) && Number.isFinite(total) && total > 0;
+  let label = CODE_LABELS[code] ?? code;
+  if (hasCounts && code === "capture") label = `Capturing frame ${done}/${total}`;
+  else if (hasCounts && code === "start_browsers") label = `Starting browsers (${done}/${total} ready)`;
+  else if (hasCounts) label = `${label} ${done}/${total}`;
+  return { pct: pctRaw, stageKey: code, label };
+}
+
+/** Null = pass through unchanged; "suppress" = progress with no usable pct. */
+function classifyLine(raw: string): ProgressEvent | "suppress" | null {
+  if (/error|fail|warn/i.test(raw)) return null;
+  const clean = raw.replace(ANSI_RE, "").trim();
+  if (!clean) return null;
+  if (clean.startsWith("@hf-progress")) {
+    const brace = clean.indexOf("{");
+    if (brace === -1) return "suppress";
+    try {
+      const event = jsonProgress(JSON.parse(clean.slice(brace)) as Record<string, unknown>);
+      return event ?? "suppress";
+    } catch {
+      return "suppress";
+    }
+  }
+  if (BLOCK_RE.test(clean)) {
+    const match = clean.match(/(\d{1,3})\s*%/);
+    if (!match) return "suppress";
+    const label = clean.slice((match.index ?? 0) + match[0].length).trim() || "Rendering";
+    return { pct: Number(match[1]), stageKey: barStageKey(label), label };
+  }
+  if (clean.startsWith("{")) {
+    try {
+      const event = jsonProgress(JSON.parse(clean) as Record<string, unknown>);
+      if (event) return event;
+    } catch {
+      // Not JSON after all; fall through to passthrough.
+    }
+  }
+  return null;
+}
+
+interface CondenseState {
+  lastKey: string;
+  statusOnLine: boolean;
+}
+
+function emitLine(state: CondenseState, line: string, isStdout: boolean): void {
+  const event = classifyLine(line);
+  if (event === "suppress") return;
+  if (event) {
+    const key = `${Math.floor(event.pct / 5)}|${event.stageKey}`;
+    if (key === state.lastKey) return;
+    state.lastKey = key;
+    const text = `render ${event.pct}% · ${event.label}`;
+    if (isStdout && process.stdout.isTTY) {
+      process.stdout.write(`\r\x1b[K${text}`);
+      state.statusOnLine = true;
+    } else if (isStdout) {
+      process.stdout.write(`${text}\n`);
+    } else {
+      process.stderr.write(`${text}\n`);
+    }
+    return;
+  }
+  if (isStdout && state.statusOnLine) {
+    process.stdout.write("\n");
+    state.statusOnLine = false;
+  }
+  if (isStdout) process.stdout.write(`${line}\n`);
+  else process.stderr.write(`${line}\n`);
+}
+
+async function pumpCondensed(
+  stream: ReadableStream<Uint8Array>,
+  isStdout: boolean,
+  state: CondenseState,
+): Promise<void> {
+  const reader = stream.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+  const drain = (flush: boolean): void => {
+    for (;;) {
+      const match = buffer.match(/[\r\n]/);
+      if (!match || match.index === undefined) break;
+      const at = match.index;
+      // A trailing \r may be half of a \r\n split across chunks; wait for more.
+      if (buffer[at] === "\r" && at === buffer.length - 1 && !flush) break;
+      emitLine(state, buffer.slice(0, at), isStdout);
+      buffer = buffer.slice(buffer[at] === "\r" && buffer[at + 1] === "\n" ? at + 2 : at + 1);
+    }
+    if (flush && buffer.length) {
+      emitLine(state, buffer, isStdout);
+      buffer = "";
+    }
+  };
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+    drain(false);
+  }
+  buffer += decoder.decode();
+  drain(true);
+}
+
+async function runRenderCondensed(
+  args: string[],
+  env: Record<string, string | undefined>,
+): Promise<number> {
+  let proc: ReturnType<typeof Bun.spawn>;
+  try {
+    proc = Bun.spawn(["bunx", ...args], {
+      cwd: ROOT,
+      stdin: "inherit",
+      stdout: "pipe",
+      stderr: "pipe",
+      env: { ...process.env, ...env },
+    });
+  } catch (err) {
+    process.stderr.write(`error: failed to start render: ${String(err)}\n`);
+    return 127;
+  }
+  const state: CondenseState = { lastKey: "", statusOnLine: false };
+  const stdoutPipe = proc.stdout as unknown as ReadableStream<Uint8Array>;
+  const stderrPipe = proc.stderr as unknown as ReadableStream<Uint8Array>;
+  await Promise.all([
+    pumpCondensed(stdoutPipe, true, state),
+    pumpCondensed(stderrPipe, false, state),
+  ]);
+  const code = await proc.exited;
+  if (state.statusOnLine) process.stdout.write("\n");
+  return code ?? 1;
 }
 
 interface ProbeResult {
@@ -156,7 +342,7 @@ async function main(): Promise<void> {
     return;
   }
 
-  const code = runInherit("bunx", args, { env: resumeEnv() });
+  const code = await runRenderCondensed(args, resumeEnv());
   if (code !== 0) die(`render failed with exit ${code}`);
   if (flags["skip-probe"]) return;
   if (await verify(output)) log("verify  ok");
