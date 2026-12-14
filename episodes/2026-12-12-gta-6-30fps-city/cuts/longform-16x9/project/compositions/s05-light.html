@@ -125,7 +125,7 @@
   </style>
 
   <div id="root" data-composition-id="s05" data-width="1920" data-height="1080">
-    <div id="s05-inner">
+    <div id="s05-inner" data-hold>
       <div id="s05-left">
         <div id="s05-title">RAGE</div>
         <div id="s05-sub">ROCKSTAR ADVANCED GAME ENGINE</div>
@@ -178,7 +178,7 @@
   <script>
     const tl = gsap.timeline({ paused: true });
 
-    tl.fromTo("#s05-inner", { scale: 1 }, { scale: 1.02, duration: 78, ease: "none" }, 0);
+    tl.fromTo("#s05-inner", { scale: 1 }, { scale: 1.02, duration: 114.348, ease: "none" }, 0);
 
     tl.fromTo("#s05-title", { opacity: 0, filter: "blur(10px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.9, ease: "power3.out" }, 0.2);
     tl.fromTo("#s05-sub", { opacity: 0, x: -12 }, { opacity: 1, x: 0, duration: 0.6, ease: "power2.out" }, 0.6);
