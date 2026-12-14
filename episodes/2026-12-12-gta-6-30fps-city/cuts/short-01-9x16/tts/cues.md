@@ -27,11 +27,11 @@ Tags are listed in `docs/tts.md`. One style per cue; at most two tags.
 
 - audio: s001_en.mp3
 - style: narration
-- expression: none
+- expression: <short pause>
 - words: 20
 
 ```text
-GTA 6 made three point seven nine billion dollars in one day, and it runs at thirty frames per second.
+GTA 6 made three point seven nine billion dollars in one day, <short pause> and it runs at thirty frames per second.
 ```
 
 ## s002 — The launch (0:08–0:20)
@@ -49,11 +49,11 @@ It is the biggest entertainment launch in history.
 
 - audio: s003_en.mp3
 - style: narration
-- expression: none
+- expression: <short pause>
 - words: 16
 
 ```text
-It sold thirty-two point five million copies before release, and it holds a ninety-nine on Metacritic.
+It sold thirty-two point five million copies before release, <short pause> and it holds a ninety-nine on Metacritic.
 ```
 
 ## s004 — The launch (0:08–0:20)
@@ -104,11 +104,11 @@ Rockstar built more than six hundred thousand NPC animations, roughly twice Red 
 
 - audio: s008_en.mp3
 - style: narration
-- expression: none
+- expression: <short pause>
 - words: 7
 
 ```text
-Each NPC was art-directed, not generated procedurally.
+Each NPC was art-directed, <short pause> not generated procedurally.
 ```
 
 ## s009 — The light (0:33–0:51)
@@ -159,44 +159,44 @@ Series S starts at seven twenty and uses FSR four to reach ten eighty.
 
 - audio: s013_en.mp3
 - style: narration
-- expression: none
+- expression: <short pause>
 - words: 4
 
 ```text
-Same light, different budgets.
+Same light, <short pause> different budgets.
 ```
 
 ## s014 — The weather (0:51–1:02)
 
 - audio: s014_en.mp3
 - style: narration
-- expression: none
+- expression: <short pause>
 - words: 5
 
 ```text
-Weather is localized and persistent.
+Weather is localized <short pause> and persistent.
 ```
 
 ## s015 — The weather (0:51–1:02)
 
 - audio: s015_en.mp3
 - style: narration
-- expression: none
+- expression: <short pause>
 - words: 15
 
 ```text
-Rain, storm clouds, fog, mist, and clear skies can sit over different regions at once.
+Rain, storm clouds, fog, mist, and clear skies <short pause> can sit over different regions at once.
 ```
 
 ## s016 — The weather (0:51–1:02)
 
 - audio: s016_en.mp3
 - style: narration
-- expression: none
+- expression: <short pause>
 - words: 7
 
 ```text
-It is a simulation, not a skybox.
+It is a simulation, <short pause> not a skybox.
 ```
 
 ## s017 — The budget (1:02–1:14)
@@ -225,11 +225,11 @@ At sixty, it gets sixteen point seven.
 
 - audio: s019_en.mp3
 - style: narration
-- expression: none
+- expression: <short pause>
 - words: 11
 
 ```text
-Rockstar says the scale of its ambition made thirty the target.
+Rockstar says the scale of its ambition <short pause> made thirty the target.
 ```
 
 ## s020 — Payoff (1:14–1:25)
@@ -247,21 +247,21 @@ A living city is not a frame rate.
 
 - audio: s021_en.mp3
 - style: narration
-- expression: none
+- expression: <short pause>
 - words: 10
 
 ```text
-It is people, light, and weather, paid for in frames.
+It is people, light, and weather, <short pause> paid for in frames.
 ```
 
 ## s022 — Payoff (1:14–1:25)
 
 - audio: s022_en.mp3
 - style: narration
-- expression: none
+- expression: <long pause>
 - words: 5
 
 ```text
-Ask what each frame buys.
+<long pause> Ask what each frame buys.
 ```
 

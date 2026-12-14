@@ -150,7 +150,8 @@ bun run tts -- html <episode-id> all --open       # write one page per cut with 
 finds every `**VO:**` block, splits it into sentences, and writes one cue per sentence. A
 sentence longer than 26 words is split at commas, then at word boundaries if it still runs long.
 A block whose text starts with `none`, `n/a`, `silent`, or `no narration` is skipped. If no
-blocks survive, the cue sheet is written with `status: silent`.
+blocks survive, the cue sheet is written with `status: silent`. Each cue's `expression` field is
+derived from the first inline tag in its text (`<tag>`), falling back to `--expression` or `none`.
 
 Use `--style` and `--expression` to set the default for every cue in that run:
 

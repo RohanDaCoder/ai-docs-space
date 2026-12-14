@@ -1,1 +1,1 @@
-It built them individually, then retargeted animation to fit different bodies.
+It built them individually, <short pause> then retargeted animation to fit different bodies.

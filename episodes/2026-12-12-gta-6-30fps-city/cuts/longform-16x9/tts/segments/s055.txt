@@ -1,1 +1,1 @@
-Ray-traced global illumination is the reason the city can feel lit from within.
+Ray-traced global illumination is the reason <short pause> the city can feel lit from within.

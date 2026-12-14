@@ -1,1 +1,1 @@
-And yet, on every console, the game targets thirty frames per second.
+And yet, <short pause> on every console, the game targets thirty frames per second.

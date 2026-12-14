@@ -1,1 +1,1 @@
-That means indirect light can fill an interior without a lamp in the room.
+That means indirect light can fill an interior <short pause> without a lamp in the room.

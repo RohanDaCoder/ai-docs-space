@@ -1,1 +1,1 @@
-Weather is localized and persistent.
+Weather is localized <short pause> and persistent.

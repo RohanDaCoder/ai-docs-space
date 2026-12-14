@@ -1,1 +1,1 @@
-It is a weather simulation that has to keep running while the city keeps moving.
+It is a weather simulation that has to keep running <short pause> while the city keeps moving.

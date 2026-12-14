@@ -382,11 +382,17 @@ async function cmdInit(positional: string[], flags: Flags): Promise<void> {
   for (const block of blocks) {
     for (const text of cueTexts(block.text)) {
       const id = `s${String(cues.length + 1).padStart(3, "0")}`;
+      const inline = inlineExpressions(text);
+      const cueExpression = inline[0]
+        ? `<${inline[0]}>`
+        : expression === "none"
+          ? "none"
+          : `<${expression}>`;
       cues.push({
         id,
         audio: `${id}_${language}.${format}`,
         style,
-        expression: expression === "none" ? "none" : `<${expression}>`,
+        expression: cueExpression,
         section: block.section,
         text,
       });
