@@ -16,6 +16,17 @@
  *
  * The API key comes from `SPEECHIFY_API_KEY` in the environment. Bun loads
  * `.env` automatically; the key is never printed.
+ *
+ * Speech marks: `GetSpeechResponse.speech_marks` is a sentence-level
+ * `SpeechMarks` object whose `chunks` are word entries (`type: "word"`,
+ * `value` = word text, `start`/`end` = character offsets, `start_time` /
+ * `end_time` = absolute milliseconds from synthesis start — the same units
+ * the streaming `SpeechChunk` types document). Per cue they are normalized
+ * to seconds (`ms / 1000`) and persisted to `tts/word-timings.json` for
+ * word-level captions. Cues whose response carries no word marks get an
+ * empty `words` array and are counted in the run summary; the run does not
+ * abort. When a cue is regenerated under a new extension, stale siblings
+ * with the same cue-id prefix (e.g. the old Gemini `.wav`) are deleted.
  */
 
 import { SpeechifyClient } from "@speechify/api";
@@ -28,9 +39,13 @@ import {
   joinPath,
   listDir,
   log,
+  nowIso,
   parseArgs,
+  readJson,
   readText,
+  removePath,
   warn,
+  writeJson,
   writeText,
 } from "./lib.ts";
 import { parseCues, type Cue } from "./tts.ts";
@@ -93,11 +108,80 @@ function realizeFilename(cue: Cue, extension: string): string {
   return cue.audio.replace(/\.[^.]+$/, `.${extension}`);
 }
 
+interface WordTiming {
+  text: string;
+  /** Seconds from cue start. */
+  start: number;
+  /** Seconds from cue start. */
+  end: number;
+}
+
+interface CueTimings {
+  id: string;
+  audio: string;
+  words: WordTiming[];
+}
+
+interface WordTimingsFile {
+  episode: string;
+  generatedAt: string;
+  cues: CueTimings[];
+}
+
+interface RawMark {
+  text: string;
+  startMs: number;
+  endMs: number;
+}
+
+/**
+ * Collect word-level marks from a `speech_marks` payload. The non-streaming
+ * response nests words under a sentence object's `chunks`; walk any nesting
+ * (arrays, sentence nodes) and keep leaf entries that carry word text plus
+ * millisecond `start_time`/`end_time`. Non-word leaves (e.g. a bare sentence
+ * node) are ignored, so a marks-less response yields an empty list.
+ */
+function collectWordMarks(node: unknown, out: RawMark[]): RawMark[] {
+  if (Array.isArray(node)) {
+    for (const item of node) collectWordMarks(item, out);
+    return out;
+  }
+  if (!node || typeof node !== "object") return out;
+  const record = node as Record<string, unknown>;
+  const chunks = Array.isArray(record.chunks) ? record.chunks : null;
+  if (chunks && chunks.length) {
+    for (const chunk of chunks) collectWordMarks(chunk, out);
+    return out;
+  }
+  const { type, value, start_time: startTime, end_time: endTime } = record;
+  if (
+    (type === undefined || type === "word") &&
+    typeof value === "string" &&
+    value.trim() &&
+    typeof startTime === "number" &&
+    Number.isFinite(startTime) &&
+    typeof endTime === "number" &&
+    Number.isFinite(endTime)
+  ) {
+    out.push({ text: value.trim(), startMs: startTime, endMs: endTime });
+  }
+  return out;
+}
+
+/** Normalize speech marks to cue-relative seconds (mark times are ms). */
+function speechMarksToWords(marks: unknown): WordTiming[] {
+  const toSeconds = (ms: number): number => Number((ms / 1000).toFixed(3));
+  return collectWordMarks(marks, [])
+    .map((mark) => ({ text: mark.text, start: toSeconds(mark.startMs), end: toSeconds(mark.endMs) }))
+    .filter((word) => word.end >= word.start)
+    .sort((a, b) => a.start - b.start);
+}
+
 async function synthesizeCue(
   client: SpeechifyClient,
   cue: Cue,
   voiceId: string,
-): Promise<{ bytes: Uint8Array; extension: string; billable: number }> {
+): Promise<{ bytes: Uint8Array; extension: string; billable: number; words: WordTiming[] }> {
   const response = await client.audio.speech({
     audio_format: AUDIO_FORMAT,
     input: toSsml(cue),
@@ -109,6 +193,7 @@ async function synthesizeCue(
     bytes: Uint8Array.fromBase64(response.audio_data),
     extension: extensionFor(response.audio_format ?? AUDIO_FORMAT),
     billable: response.billable_characters_count ?? 0,
+    words: speechMarksToWords(response.speech_marks),
   };
 }
 
@@ -172,9 +257,15 @@ async function main(): Promise<void> {
   const client = new SpeechifyClient({ token });
   await ensureDir(voDir);
 
+  const timingsPath = joinPath(cutDir, "tts", "word-timings.json");
+  const existingTimings = await readJson<WordTimingsFile | null>(timingsPath, null);
+  const preservedTimings = new Map((existingTimings?.cues ?? []).map((entry) => [entry.id, entry]));
+  const runTimings = new Map<string, CueTimings>();
+
   let generated = 0;
   let skipped = 0;
   let failed = 0;
+  let missingMarks = 0;
   let totalBytes = 0;
   let totalBillable = 0;
   const renames: Array<{ from: string; to: string }> = [];
@@ -216,8 +307,20 @@ async function main(): Promise<void> {
 
     const filename = realizeFilename(cue, result.extension);
     await Bun.write(joinPath(voDir, filename), result.bytes);
+    // Drop stale siblings for this cue id (e.g. the old Gemini .wav when the
+    // regenerated .mp3 lands); same id prefix in the same vo dir only.
+    for (const stale of existingNames.filter((name) => name.startsWith(`${cue.id}_`) && name !== filename)) {
+      await removePath(joinPath(voDir, stale));
+      existingNames.splice(existingNames.indexOf(stale), 1);
+      log(`${cue.id}  removed stale ${stale}`);
+    }
     existingNames.push(filename);
     if (filename !== cue.audio) renames.push({ from: cue.audio, to: filename });
+    runTimings.set(cue.id, { id: cue.id, audio: filename, words: result.words });
+    if (!result.words.length) {
+      missingMarks += 1;
+      warn(`${cue.id} returned no speech marks; writing empty word timings`);
+    }
     generated += 1;
     totalBytes += result.bytes.length;
     totalBillable += result.billable;
@@ -226,8 +329,29 @@ async function main(): Promise<void> {
 
   await renameInCueSheet(cuesPath, renames);
 
+  // Persist word timings: fresh entries for cues generated this run, merged
+  // with prior entries for skipped cues, in cue-sheet order.
+  if (runTimings.size || preservedTimings.size) {
+    const merged: CueTimings[] = [];
+    for (const cue of cues) {
+      const fresh = runTimings.get(cue.id);
+      if (fresh) {
+        merged.push(fresh);
+        continue;
+      }
+      const prior = preservedTimings.get(cue.id);
+      if (prior) {
+        merged.push({ ...prior, audio: existingFor(cue) ?? prior.audio });
+      }
+    }
+    const timingsFile: WordTimingsFile = { episode, generatedAt: nowIso(), cues: merged };
+    await writeJson(timingsPath, timingsFile);
+    log(`timings wrote ${merged.length} cue(s) to tts/word-timings.json`);
+  }
+
   const seconds = (Bun.nanoseconds() - started) / 1e9;
   log(`done    generated=${generated} skipped=${skipped} failed=${failed} bytes=${humanBytes(totalBytes)} billable=${totalBillable} chars elapsed=${seconds.toFixed(1)}s`);
+  if (missingMarks > 0) warn(`speech marks missing for ${missingMarks} cue(s); empty word timings written (see tts/word-timings.json)`);
   log(`voice   ${voiceId}  model ${MODEL}`);
   if (failed > 0) {
     log("next    re-run the same command to retry only the failed/missing cues");

@@ -25,7 +25,7 @@ Tags are listed in `docs/tts.md`. One style per cue; at most two tags.
 
 ## s001 — Cold open (0:00–0:25)
 
-- audio: s001_en.wav
+- audio: s001_en.mp3
 - style: narration
 - expression: <short pause>
 - words: 23
@@ -36,7 +36,7 @@ Grand Theft Auto VI just had the biggest launch in entertainment history, <short
 
 ## s002 — Cold open (0:00–0:25)
 
-- audio: s002_en.wav
+- audio: s002_en.mp3
 - style: narration
 - expression: none
 - words: 14
@@ -47,7 +47,7 @@ It also runs at thirty frames per second on every console it ships on.
 
 ## s003 — Cold open (0:00–0:25)
 
-- audio: s003_en.wav
+- audio: s003_en.mp3
 - style: narration
 - expression: <long pause>
 - words: 9
@@ -58,7 +58,7 @@ It also runs at thirty frames per second on every console it ships on.
 
 ## s004 — Cold open (0:00–0:25)
 
-- audio: s004_en.wav
+- audio: s004_en.mp3
 - style: narration
 - expression: <short pause>
 - words: 10
@@ -69,7 +69,7 @@ It is a budget, <short pause> and the budget is the story.
 
 ## s005 — Stakes (0:25–1:10)
 
-- audio: s005_en.wav
+- audio: s005_en.mp3
 - style: narration
 - expression: none
 - words: 18
@@ -91,7 +91,7 @@ It sold thirty-two point five million copies before release, <short pause> a rec
 
 ## s007 — Stakes (0:25–1:10)
 
-- audio: s007_en.wav
+- audio: s007_en.mp3
 - style: narration
 - expression: none
 - words: 9
@@ -102,7 +102,7 @@ It was the most pre-ordered game of all time.
 
 ## s008 — Stakes (0:25–1:10)
 
-- audio: s008_en.wav
+- audio: s008_en.mp3
 - style: narration
 - expression: none
 - words: 11
@@ -113,7 +113,7 @@ Day one retail sales reached three point seven nine billion dollars.
 
 ## s009 — Stakes (0:25–1:10)
 
-- audio: s009_en.wav
+- audio: s009_en.mp3
 - style: narration
 - expression: <short pause>
 - words: 11
@@ -124,7 +124,7 @@ It tied for the highest Metacritic score ever recorded, <short pause> a ninety-n
 
 ## s010 — Stakes (0:25–1:10)
 
-- audio: s010_en.wav
+- audio: s010_en.mp3
 - style: narration
 - expression: <short pause>
 - words: 11
@@ -135,7 +135,7 @@ By any measure, <short pause> this is the biggest entertainment launch in histor
 
 ## s011 — Stakes (0:25–1:10)
 
-- audio: s011_en.wav
+- audio: s011_en.mp3
 - style: narration
 - expression: <short pause>
 - words: 12
@@ -146,7 +146,7 @@ And yet, <short pause> on every console, the game targets thirty frames per seco
 
 ## s012 — Stakes (0:25–1:10)
 
-- audio: s012_en.wav
+- audio: s012_en.mp3
 - style: narration
 - expression: none
 - words: 9
@@ -520,7 +520,7 @@ On a PlayStation 5 Pro, Rockstar adds ray-traced shadows.
 
 ## s046 — Chapter 3 — The light (2:58–4:16)
 
-- audio: s046_en.wav
+- audio: s046_en.mp3
 - style: narration
 - expression: <short pause>
 - words: 17

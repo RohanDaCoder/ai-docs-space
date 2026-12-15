@@ -1,0 +1,1158 @@
+{
+  "episode": "2026-12-12-gta-6-30fps-city",
+  "generatedAt": "2026-12-15T06:15:14.150Z",
+  "cues": [
+    {
+      "id": "s001",
+      "audio": "s001_en.mp3",
+      "words": [
+        {
+          "text": "GTA",
+          "start": 0,
+          "end": 0.613
+        },
+        {
+          "text": "6",
+          "start": 0.613,
+          "end": 1.066
+        },
+        {
+          "text": "made",
+          "start": 1.066,
+          "end": 1.35
+        },
+        {
+          "text": "three",
+          "start": 1.35,
+          "end": 1.745
+        },
+        {
+          "text": "point",
+          "start": 1.745,
+          "end": 2.085
+        },
+        {
+          "text": "seven",
+          "start": 2.085,
+          "end": 2.425
+        },
+        {
+          "text": "nine",
+          "start": 2.425,
+          "end": 2.879
+        },
+        {
+          "text": "billion",
+          "start": 2.879,
+          "end": 3.389
+        },
+        {
+          "text": "dollars",
+          "start": 3.389,
+          "end": 3.899
+        },
+        {
+          "text": "in",
+          "start": 3.899,
+          "end": 4.239
+        },
+        {
+          "text": "one",
+          "start": 4.239,
+          "end": 4.579
+        },
+        {
+          "text": "day,",
+          "start": 4.579,
+          "end": 5.372
+        },
+        {
+          "text": "and",
+          "start": 5.772,
+          "end": 5.831
+        },
+        {
+          "text": "it",
+          "start": 5.831,
+          "end": 6.115
+        },
+        {
+          "text": "runs",
+          "start": 6.115,
+          "end": 6.454
+        },
+        {
+          "text": "at",
+          "start": 6.454,
+          "end": 6.849
+        },
+        {
+          "text": "thirty",
+          "start": 6.849,
+          "end": 7.302
+        },
+        {
+          "text": "frames",
+          "start": 7.302,
+          "end": 7.754
+        },
+        {
+          "text": "per",
+          "start": 7.754,
+          "end": 7.981
+        },
+        {
+          "text": "second.",
+          "start": 7.981,
+          "end": 8.885
+        }
+      ]
+    },
+    {
+      "id": "s002",
+      "audio": "s002_en.mp3",
+      "words": [
+        {
+          "text": "It",
+          "start": 0,
+          "end": 0.116
+        },
+        {
+          "text": "is",
+          "start": 0.116,
+          "end": 0.343
+        },
+        {
+          "text": "the",
+          "start": 0.343,
+          "end": 0.625
+        },
+        {
+          "text": "biggest",
+          "start": 0.625,
+          "end": 1.078
+        },
+        {
+          "text": "entertainment",
+          "start": 1.078,
+          "end": 1.983
+        },
+        {
+          "text": "launch",
+          "start": 1.983,
+          "end": 2.38
+        },
+        {
+          "text": "in",
+          "start": 2.38,
+          "end": 2.605
+        },
+        {
+          "text": "history.",
+          "start": 2.605,
+          "end": 3.794
+        }
+      ]
+    },
+    {
+      "id": "s003",
+      "audio": "s003_en.mp3",
+      "words": [
+        {
+          "text": "It",
+          "start": 0,
+          "end": 0.255
+        },
+        {
+          "text": "sold",
+          "start": 0.255,
+          "end": 0.652
+        },
+        {
+          "text": "thirty-two",
+          "start": 0.652,
+          "end": 1.274
+        },
+        {
+          "text": "point",
+          "start": 1.274,
+          "end": 1.613
+        },
+        {
+          "text": "five",
+          "start": 1.613,
+          "end": 1.953
+        },
+        {
+          "text": "million",
+          "start": 1.953,
+          "end": 2.349
+        },
+        {
+          "text": "copies",
+          "start": 2.349,
+          "end": 3.028
+        },
+        {
+          "text": "before",
+          "start": 3.028,
+          "end": 3.368
+        },
+        {
+          "text": "release,",
+          "start": 3.368,
+          "end": 4.726
+        },
+        {
+          "text": "and",
+          "start": 5.126,
+          "end": 5.242
+        },
+        {
+          "text": "it",
+          "start": 5.242,
+          "end": 5.412
+        },
+        {
+          "text": "holds",
+          "start": 5.412,
+          "end": 5.751
+        },
+        {
+          "text": "a",
+          "start": 5.751,
+          "end": 5.921
+        },
+        {
+          "text": "ninety-nine",
+          "start": 5.921,
+          "end": 7.166
+        },
+        {
+          "text": "on",
+          "start": 7.166,
+          "end": 7.391
+        },
+        {
+          "text": "Metacritic.",
+          "start": 7.391,
+          "end": 8.467
+        }
+      ]
+    },
+    {
+      "id": "s004",
+      "audio": "s004_en.mp3",
+      "words": [
+        {
+          "text": "Every",
+          "start": 0,
+          "end": 0.4
+        },
+        {
+          "text": "console",
+          "start": 0.4,
+          "end": 0.968
+        },
+        {
+          "text": "targets",
+          "start": 0.968,
+          "end": 1.592
+        },
+        {
+          "text": "thirty.",
+          "start": 1.592,
+          "end": 2.672
+        }
+      ]
+    },
+    {
+      "id": "s005",
+      "audio": "s005_en.mp3",
+      "words": [
+        {
+          "text": "Where",
+          "start": 0,
+          "end": 0.216
+        },
+        {
+          "text": "does",
+          "start": 0.216,
+          "end": 0.5
+        },
+        {
+          "text": "the",
+          "start": 0.5,
+          "end": 0.726
+        },
+        {
+          "text": "frame",
+          "start": 0.726,
+          "end": 1.18
+        },
+        {
+          "text": "budget",
+          "start": 1.18,
+          "end": 1.69
+        },
+        {
+          "text": "go?",
+          "start": 1.69,
+          "end": 2.653
+        }
+      ]
+    },
+    {
+      "id": "s006",
+      "audio": "s006_en.mp3",
+      "words": [
+        {
+          "text": "Start",
+          "start": 0,
+          "end": 0.512
+        },
+        {
+          "text": "with",
+          "start": 0.512,
+          "end": 0.737
+        },
+        {
+          "text": "the",
+          "start": 0.737,
+          "end": 0.907
+        },
+        {
+          "text": "people.",
+          "start": 0.907,
+          "end": 1.981
+        }
+      ]
+    },
+    {
+      "id": "s007",
+      "audio": "s007_en.mp3",
+      "words": [
+        {
+          "text": "Rockstar",
+          "start": 0,
+          "end": 0.627
+        },
+        {
+          "text": "built",
+          "start": 0.627,
+          "end": 0.968
+        },
+        {
+          "text": "more",
+          "start": 0.968,
+          "end": 1.195
+        },
+        {
+          "text": "than",
+          "start": 1.195,
+          "end": 1.478
+        },
+        {
+          "text": "six",
+          "start": 1.478,
+          "end": 1.762
+        },
+        {
+          "text": "hundred",
+          "start": 1.762,
+          "end": 2.217
+        },
+        {
+          "text": "thousand",
+          "start": 2.217,
+          "end": 2.783
+        },
+        {
+          "text": "NPC",
+          "start": 2.783,
+          "end": 3.464
+        },
+        {
+          "text": "animations,",
+          "start": 3.464,
+          "end": 4.94
+        },
+        {
+          "text": "roughly",
+          "start": 4.94,
+          "end": 5.451
+        },
+        {
+          "text": "twice",
+          "start": 5.451,
+          "end": 6.188
+        },
+        {
+          "text": "Red",
+          "start": 6.188,
+          "end": 6.415
+        },
+        {
+          "text": "Dead",
+          "start": 6.415,
+          "end": 6.643
+        },
+        {
+          "text": "Redemption",
+          "start": 6.643,
+          "end": 7.266
+        },
+        {
+          "text": "Two.",
+          "start": 7.266,
+          "end": 8.117
+        }
+      ]
+    },
+    {
+      "id": "s008",
+      "audio": "s008_en.mp3",
+      "words": [
+        {
+          "text": "Each",
+          "start": 0,
+          "end": 0.33
+        },
+        {
+          "text": "NPC",
+          "start": 0.33,
+          "end": 1.066
+        },
+        {
+          "text": "was",
+          "start": 1.066,
+          "end": 1.35
+        },
+        {
+          "text": "art-directed,",
+          "start": 1.35,
+          "end": 2.88
+        },
+        {
+          "text": "not",
+          "start": 3.28,
+          "end": 3.783
+        },
+        {
+          "text": "generated",
+          "start": 3.783,
+          "end": 4.581
+        },
+        {
+          "text": "procedurally.",
+          "start": 4.581,
+          "end": 5.949
+        }
+      ]
+    },
+    {
+      "id": "s009",
+      "audio": "s009_en.mp3",
+      "words": [
+        {
+          "text": "Then",
+          "start": 0,
+          "end": 0.495
+        },
+        {
+          "text": "the",
+          "start": 0.495,
+          "end": 0.718
+        },
+        {
+          "text": "light.",
+          "start": 0.718,
+          "end": 1.503
+        }
+      ]
+    },
+    {
+      "id": "s010",
+      "audio": "s010_en.mp3",
+      "words": [
+        {
+          "text": "Every",
+          "start": 0,
+          "end": 0.384
+        },
+        {
+          "text": "console",
+          "start": 0.384,
+          "end": 0.837
+        },
+        {
+          "text": "uses",
+          "start": 0.837,
+          "end": 1.29
+        },
+        {
+          "text": "ray-traced",
+          "start": 1.29,
+          "end": 2.085
+        },
+        {
+          "text": "global",
+          "start": 2.085,
+          "end": 2.651
+        },
+        {
+          "text": "illumination",
+          "start": 2.651,
+          "end": 3.559
+        },
+        {
+          "text": "and",
+          "start": 3.559,
+          "end": 3.729
+        },
+        {
+          "text": "reflections.",
+          "start": 3.729,
+          "end": 5.204
+        }
+      ]
+    },
+    {
+      "id": "s011",
+      "audio": "s011_en.mp3",
+      "words": [
+        {
+          "text": "PS5,",
+          "start": 0,
+          "end": 1.864
+        },
+        {
+          "text": "PS5",
+          "start": 1.864,
+          "end": 2.715
+        },
+        {
+          "text": "Pro,",
+          "start": 2.715,
+          "end": 3.963
+        },
+        {
+          "text": "and",
+          "start": 3.963,
+          "end": 4.191
+        },
+        {
+          "text": "Series",
+          "start": 4.191,
+          "end": 4.645
+        },
+        {
+          "text": "X",
+          "start": 4.645,
+          "end": 4.985
+        },
+        {
+          "text": "render",
+          "start": 4.985,
+          "end": 5.496
+        },
+        {
+          "text": "at",
+          "start": 5.496,
+          "end": 5.724
+        },
+        {
+          "text": "fourteen",
+          "start": 5.724,
+          "end": 6.348
+        },
+        {
+          "text": "forty",
+          "start": 6.348,
+          "end": 6.916
+        },
+        {
+          "text": "and",
+          "start": 6.916,
+          "end": 7.143
+        },
+        {
+          "text": "upscale",
+          "start": 7.143,
+          "end": 7.71
+        },
+        {
+          "text": "to",
+          "start": 7.71,
+          "end": 7.881
+        },
+        {
+          "text": "four",
+          "start": 7.881,
+          "end": 8.221
+        },
+        {
+          "text": "K.",
+          "start": 8.221,
+          "end": 9.016
+        }
+      ]
+    },
+    {
+      "id": "s012",
+      "audio": "s012_en.mp3",
+      "words": [
+        {
+          "text": "Series",
+          "start": 0,
+          "end": 0.64
+        },
+        {
+          "text": "S",
+          "start": 0.64,
+          "end": 1.037
+        },
+        {
+          "text": "starts",
+          "start": 1.037,
+          "end": 1.263
+        },
+        {
+          "text": "at",
+          "start": 1.263,
+          "end": 1.604
+        },
+        {
+          "text": "seven",
+          "start": 1.604,
+          "end": 2.001
+        },
+        {
+          "text": "twenty",
+          "start": 2.001,
+          "end": 2.511
+        },
+        {
+          "text": "and",
+          "start": 2.511,
+          "end": 2.738
+        },
+        {
+          "text": "uses",
+          "start": 2.738,
+          "end": 3.362
+        },
+        {
+          "text": "FSR",
+          "start": 3.362,
+          "end": 3.929
+        },
+        {
+          "text": "four",
+          "start": 3.929,
+          "end": 4.325
+        },
+        {
+          "text": "to",
+          "start": 4.325,
+          "end": 4.44
+        },
+        {
+          "text": "reach",
+          "start": 4.44,
+          "end": 4.893
+        },
+        {
+          "text": "ten",
+          "start": 4.893,
+          "end": 5.176
+        },
+        {
+          "text": "eighty.",
+          "start": 5.176,
+          "end": 6.084
+        }
+      ]
+    },
+    {
+      "id": "s013",
+      "audio": "s013_en.mp3",
+      "words": [
+        {
+          "text": "Same",
+          "start": 0,
+          "end": 0.413
+        },
+        {
+          "text": "light,",
+          "start": 0.413,
+          "end": 1.095
+        },
+        {
+          "text": "different",
+          "start": 1.495,
+          "end": 2.063
+        },
+        {
+          "text": "budgets.",
+          "start": 2.063,
+          "end": 3.476
+        }
+      ]
+    },
+    {
+      "id": "s014",
+      "audio": "s014_en.mp3",
+      "words": [
+        {
+          "text": "Weather",
+          "start": 0,
+          "end": 0.498
+        },
+        {
+          "text": "is",
+          "start": 0.498,
+          "end": 0.836
+        },
+        {
+          "text": "localized",
+          "start": 0.836,
+          "end": 1.964
+        },
+        {
+          "text": "and",
+          "start": 2.364,
+          "end": 2.592
+        },
+        {
+          "text": "persistent.",
+          "start": 2.592,
+          "end": 4.114
+        }
+      ]
+    },
+    {
+      "id": "s015",
+      "audio": "s015_en.mp3",
+      "words": [
+        {
+          "text": "Rain,",
+          "start": 0,
+          "end": 1.083
+        },
+        {
+          "text": "storm",
+          "start": 1.083,
+          "end": 1.481
+        },
+        {
+          "text": "clouds,",
+          "start": 1.481,
+          "end": 2.618
+        },
+        {
+          "text": "fog,",
+          "start": 2.618,
+          "end": 3.471
+        },
+        {
+          "text": "mist,",
+          "start": 3.471,
+          "end": 4.097
+        },
+        {
+          "text": "and",
+          "start": 4.097,
+          "end": 4.381
+        },
+        {
+          "text": "clear",
+          "start": 4.381,
+          "end": 4.835
+        },
+        {
+          "text": "skies",
+          "start": 4.835,
+          "end": 5.631
+        },
+        {
+          "text": "can",
+          "start": 6.031,
+          "end": 6.418
+        },
+        {
+          "text": "sit",
+          "start": 6.418,
+          "end": 6.816
+        },
+        {
+          "text": "over",
+          "start": 6.816,
+          "end": 7.043
+        },
+        {
+          "text": "different",
+          "start": 7.043,
+          "end": 7.497
+        },
+        {
+          "text": "regions",
+          "start": 7.497,
+          "end": 8.236
+        },
+        {
+          "text": "at",
+          "start": 8.236,
+          "end": 8.462
+        },
+        {
+          "text": "once.",
+          "start": 8.462,
+          "end": 9.825
+        }
+      ]
+    },
+    {
+      "id": "s016",
+      "audio": "s016_en.mp3",
+      "words": [
+        {
+          "text": "It",
+          "start": 0,
+          "end": 0.116
+        },
+        {
+          "text": "is",
+          "start": 0.116,
+          "end": 0.286
+        },
+        {
+          "text": "a",
+          "start": 0.286,
+          "end": 0.456
+        },
+        {
+          "text": "simulation,",
+          "start": 0.456,
+          "end": 2.211
+        },
+        {
+          "text": "not",
+          "start": 2.611,
+          "end": 2.939
+        },
+        {
+          "text": "a",
+          "start": 2.939,
+          "end": 3.276
+        },
+        {
+          "text": "skybox.",
+          "start": 3.276,
+          "end": 4.344
+        }
+      ]
+    },
+    {
+      "id": "s017",
+      "audio": "s017_en.mp3",
+      "words": [
+        {
+          "text": "At",
+          "start": 0,
+          "end": 0.269
+        },
+        {
+          "text": "thirty",
+          "start": 0.269,
+          "end": 0.724
+        },
+        {
+          "text": "frames",
+          "start": 0.724,
+          "end": 1.065
+        },
+        {
+          "text": "per",
+          "start": 1.065,
+          "end": 1.291
+        },
+        {
+          "text": "second,",
+          "start": 1.291,
+          "end": 2.369
+        },
+        {
+          "text": "every",
+          "start": 2.369,
+          "end": 2.597
+        },
+        {
+          "text": "frame",
+          "start": 2.597,
+          "end": 3.05
+        },
+        {
+          "text": "gets",
+          "start": 3.05,
+          "end": 3.391
+        },
+        {
+          "text": "thirty-three",
+          "start": 3.391,
+          "end": 4.129
+        },
+        {
+          "text": "point",
+          "start": 4.129,
+          "end": 4.469
+        },
+        {
+          "text": "three",
+          "start": 4.469,
+          "end": 4.695
+        },
+        {
+          "text": "milliseconds.",
+          "start": 4.695,
+          "end": 6.341
+        }
+      ]
+    },
+    {
+      "id": "s018",
+      "audio": "s018_en.mp3",
+      "words": [
+        {
+          "text": "At",
+          "start": 0,
+          "end": 0.313
+        },
+        {
+          "text": "sixty,",
+          "start": 0.313,
+          "end": 1.105
+        },
+        {
+          "text": "it",
+          "start": 1.105,
+          "end": 1.275
+        },
+        {
+          "text": "gets",
+          "start": 1.275,
+          "end": 1.671
+        },
+        {
+          "text": "sixteen",
+          "start": 1.671,
+          "end": 2.351
+        },
+        {
+          "text": "point",
+          "start": 2.351,
+          "end": 2.748
+        },
+        {
+          "text": "seven.",
+          "start": 2.748,
+          "end": 3.823
+        }
+      ]
+    },
+    {
+      "id": "s019",
+      "audio": "s019_en.mp3",
+      "words": [
+        {
+          "text": "Rockstar",
+          "start": 0,
+          "end": 0.659
+        },
+        {
+          "text": "says",
+          "start": 0.659,
+          "end": 1.114
+        },
+        {
+          "text": "the",
+          "start": 1.114,
+          "end": 1.512
+        },
+        {
+          "text": "scale",
+          "start": 1.512,
+          "end": 1.796
+        },
+        {
+          "text": "of",
+          "start": 1.796,
+          "end": 1.909
+        },
+        {
+          "text": "its",
+          "start": 1.909,
+          "end": 2.08
+        },
+        {
+          "text": "ambition",
+          "start": 2.08,
+          "end": 3.558
+        },
+        {
+          "text": "made",
+          "start": 3.958,
+          "end": 4.467
+        },
+        {
+          "text": "thirty",
+          "start": 4.467,
+          "end": 4.916
+        },
+        {
+          "text": "the",
+          "start": 4.916,
+          "end": 5.084
+        },
+        {
+          "text": "target.",
+          "start": 5.084,
+          "end": 5.927
+        }
+      ]
+    },
+    {
+      "id": "s020",
+      "audio": "s020_en.mp3",
+      "words": [
+        {
+          "text": "A",
+          "start": 0,
+          "end": 0.143
+        },
+        {
+          "text": "living",
+          "start": 0.143,
+          "end": 0.654
+        },
+        {
+          "text": "city",
+          "start": 0.654,
+          "end": 1.107
+        },
+        {
+          "text": "is",
+          "start": 1.107,
+          "end": 1.505
+        },
+        {
+          "text": "not",
+          "start": 1.505,
+          "end": 1.958
+        },
+        {
+          "text": "a",
+          "start": 1.958,
+          "end": 2.242
+        },
+        {
+          "text": "frame",
+          "start": 2.242,
+          "end": 2.583
+        },
+        {
+          "text": "rate.",
+          "start": 2.583,
+          "end": 3.603
+        }
+      ]
+    },
+    {
+      "id": "s021",
+      "audio": "s021_en.mp3",
+      "words": [
+        {
+          "text": "It",
+          "start": 0,
+          "end": 0.103
+        },
+        {
+          "text": "is",
+          "start": 0.103,
+          "end": 0.501
+        },
+        {
+          "text": "people,",
+          "start": 0.501,
+          "end": 1.464
+        },
+        {
+          "text": "light,",
+          "start": 1.464,
+          "end": 2.032
+        },
+        {
+          "text": "and",
+          "start": 2.032,
+          "end": 2.315
+        },
+        {
+          "text": "weather,",
+          "start": 2.315,
+          "end": 3.109
+        },
+        {
+          "text": "paid",
+          "start": 3.509,
+          "end": 3.893
+        },
+        {
+          "text": "for",
+          "start": 3.893,
+          "end": 4.062
+        },
+        {
+          "text": "in",
+          "start": 4.062,
+          "end": 4.4
+        },
+        {
+          "text": "frames.",
+          "start": 4.4,
+          "end": 5.695
+        }
+      ]
+    },
+    {
+      "id": "s022",
+      "audio": "s022_en.mp3",
+      "words": [
+        {
+          "text": "Ask",
+          "start": 1,
+          "end": 1.343
+        },
+        {
+          "text": "what",
+          "start": 1.343,
+          "end": 1.512
+        },
+        {
+          "text": "each",
+          "start": 1.512,
+          "end": 1.795
+        },
+        {
+          "text": "frame",
+          "start": 1.795,
+          "end": 2.191
+        },
+        {
+          "text": "buys.",
+          "start": 2.191,
+          "end": 3.435
+        }
+      ]
+    }
+  ]
+}
