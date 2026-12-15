@@ -242,6 +242,37 @@ describe("numeralsInText", () => {
     expect(numeralsInText("from seven twenty to ten eighty")).toBe("from 720 to 1080");
   });
 
+  test("thousand-scale years (1000-2099) drop the comma; larger magnitudes keep it", () => {
+    expect(numeralsInText("in two thousand twenty-six, Rockstar")).toBe("in 2026, Rockstar");
+    expect(numeralsInText("one thousand nine hundred ninety-nine")).toBe("1999");
+    expect(numeralsInText("a two thousand module tool")).toBe("a 2000 module tool");
+    expect(numeralsInText("a two thousand three hundred module CLI")).toBe("a 2,300 module CLI");
+    expect(numeralsInText("three thousand")).toBe("3,000");
+    expect(numeralsInText("more than six hundred thousand animations")).toBe("more than 600,000 animations");
+  });
+
+  test("chained-point versions join integer segments with dots and no commas or padding", () => {
+    expect(numeralsInText("Version one point four point three profiles")).toBe("Version 1.4.3 profiles");
+    expect(numeralsInText("Version zero point six point zero shipped")).toBe("Version 0.6.0 shipped");
+    expect(numeralsInText("version one point one point thirty embedded")).toBe("version 1.1.30 embedded");
+    expect(numeralsInText("version one point four point twenty-one")).toBe("version 1.4.21");
+    expect(numeralsInText("build one point three four point five")).toBe("build 1.34.5");
+    expect(numeralsInText("version one point two point three point four")).toBe("version 1.2.3.4");
+  });
+
+  test("single-point decimals keep digit-concatenation semantics", () => {
+    expect(numeralsInText("zero point three four seconds")).toBe("0.34 seconds");
+    expect(numeralsInText("one point zero one seconds")).toBe("1.01 seconds");
+    expect(numeralsInText("fifty-nine point five megabytes")).toBe("59.5 megabytes");
+  });
+
+  test("a chained run with an unparseable segment stays fully spelled", () => {
+    expect(numeralsInText("version one point point three")).toBe("version one point point three");
+    expect(numeralsInText("version one point four point million three")).toBe(
+      "version one point four point million three",
+    );
+  });
+
   test("leaves non-number text, ordinals, and mixed hyphen tokens unchanged", () => {
     expect(numeralsInText("Hello world, no numbers here!")).toBe("Hello world, no numbers here!");
     expect(numeralsInText("On November nineteenth,")).toBe("On November nineteenth,");
@@ -270,6 +301,24 @@ describe("displayWords numerals", () => {
       { text: "sold", start: 0, end: 0.4 },
       { text: "32.5 million", start: 0.4, end: 2.0 },
       { text: "copies", start: 2.0, end: 2.5 },
+    ]);
+  });
+
+  test("merges a version run into one entry spanning first.start to last.end", () => {
+    expect(
+      displayWords([
+        { text: "Version", start: 0, end: 0.4 },
+        { text: "one", start: 0.4, end: 0.7 },
+        { text: "point", start: 0.7, end: 0.9 },
+        { text: "four", start: 0.9, end: 1.2 },
+        { text: "point", start: 1.2, end: 1.4 },
+        { text: "three", start: 1.4, end: 1.8 },
+        { text: "profiles", start: 1.8, end: 2.2 },
+      ]),
+    ).toEqual([
+      { text: "Version", start: 0, end: 0.4 },
+      { text: "1.4.3", start: 0.4, end: 1.8 },
+      { text: "profiles", start: 1.8, end: 2.2 },
     ]);
   });
 
@@ -314,6 +363,45 @@ describe("captionBlock numeral spans", () => {
   test("plain-text fallback converts numerals too", () => {
     const block = captionBlock([cue("s001", "s001_en.mp3", "It runs at thirty frames per second.")], single, false);
     expect(block).toContain("It runs at 30 frames per second.");
+    expect(block).not.toContain('class="w"');
+  });
+
+  test("version run is one merged span carrying the first constituent word's id", () => {
+    const index = wordIndexFromTimings({
+      cues: [
+        {
+          id: "s001",
+          words: [
+            { text: "Version", start: 0, end: 0.4 },
+            { text: "zero", start: 0.4, end: 0.7 },
+            { text: "point", start: 0.7, end: 0.9 },
+            { text: "six", start: 0.9, end: 1.2 },
+            { text: "point", start: 1.2, end: 1.4 },
+            { text: "zero", start: 1.4, end: 1.8 },
+            { text: "shipped", start: 1.8, end: 2.2 },
+          ],
+        },
+      ],
+    });
+    const block = captionBlock(
+      [cue("s001", "s001_en.mp3", "Version zero point six point zero shipped")],
+      single,
+      false,
+      index,
+    );
+    expect(block).toContain('<span class="w" id="w-s001-1">0.6.0</span>');
+    expect(block).toContain('<span class="w" id="w-s001-2">shipped</span>');
+    expect(block).not.toContain("point six");
+    expect(block).not.toContain('id="w-s001-3"');
+  });
+
+  test("plain-text fallback converts versions identically", () => {
+    const block = captionBlock(
+      [cue("s001", "s001_en.mp3", "Version one point four point three profiles the launch.")],
+      single,
+      false,
+    );
+    expect(block).toContain("Version 1.4.3 profiles the launch.");
     expect(block).not.toContain('class="w"');
   });
 });

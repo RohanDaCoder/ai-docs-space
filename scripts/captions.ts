@@ -127,6 +127,15 @@ function commaFormat(value: number): string {
 }
 
 /**
+ * Thousand-scale integers in the year range 1000-2099 print without a comma
+ * ("two thousand twenty-six" -> "2026"); larger magnitudes keep grouping
+ * ("six hundred thousand" -> "600,000").
+ */
+function formatThousandScale(value: number): string {
+  return value >= 1000 && value <= 2099 ? String(value) : commaFormat(value);
+}
+
+/**
  * One integer segment (no point/million/billion). Back-to-back complete
  * groups concatenate as digit strings, which is how years and resolutions
  * are spoken: "twenty twenty-six" -> "2026", "fourteen forty" -> "1440",
@@ -172,12 +181,25 @@ function formatIntegerSegment(words: string[]): string | null {
     }
   }
   if (stage === "empty" && total === 0 && flushed.length === 0) return null;
-  if (total > 0 && flushed.length === 0) return commaFormat(total + group);
+  if (total > 0 && flushed.length === 0) return formatThousandScale(total + group);
   const parts = [...flushed];
   if (stage !== "empty") parts.push(group);
-  if (parts.length === 0) return commaFormat(total);
-  if (parts.length === 1 && total === 0) return commaFormat(parts[0]);
+  if (parts.length === 0) return formatThousandScale(total);
+  if (parts.length === 1 && total === 0) return formatThousandScale(parts[0]);
   return `${parts.map(String).join("")}${total > 0 ? String(total) : ""}`;
+}
+
+/**
+ * One segment of a chained-point version ("1.4.3"): all-single-digit-word
+ * segments concatenate digits ("three four" -> "34"); any other segment
+ * parses as an integer word-group ("thirty" -> "30", "twenty-one" -> "21").
+ * Versions carry no commas, so thousand-scale grouping is stripped.
+ */
+function formatVersionSegment(words: string[]): string | null {
+  if (!words.length) return null;
+  if (words.every((w) => w in UNIT_WORDS)) return words.map((w) => String(UNIT_WORDS[w])).join("");
+  const formatted = formatIntegerSegment(words);
+  return formatted === null ? null : formatted.replaceAll(",", "");
 }
 
 /**
@@ -185,8 +207,32 @@ function formatIntegerSegment(words: string[]): string | null {
  * when the run is not a well-formed number (callers then keep the words).
  * Million/billion stay as words after their segment ("32.5 million");
  * thousand folds into the digits ("600,000").
+ *
+ * Chained-point versions (`segInt (point segInt){2,}`) join their integer
+ * segments with "." ("one point four point three" -> "1.4.3"). If any
+ * segment is unparseable (empty, or a million/billion scale word inside the
+ * run), the whole run stays spelled rather than converting partially.
+ * Single-point runs keep decimal semantics exactly: digit-words after the
+ * point concatenate ("point three four" -> ".34").
  */
 function parseNumberRun(subwords: string[]): string | null {
+  if (subwords.filter((w) => w === "point").length >= 2) {
+    if (subwords.some((w) => w === "million" || w === "billion")) return null;
+    const segments: string[][] = [[]];
+    for (const w of subwords) {
+      if (w === "and") continue;
+      if (w === "point") segments.push([]);
+      else segments[segments.length - 1].push(w);
+    }
+    if (segments.length < 3 || segments.some((seg) => seg.length === 0)) return null;
+    const parts: string[] = [];
+    for (const seg of segments) {
+      const text = formatVersionSegment(seg);
+      if (text === null) return null;
+      parts.push(text);
+    }
+    return parts.join(".");
+  }
   interface Segment { ints: string[]; dec: string[]; scale?: string }
   const segments: Segment[] = [];
   let cur: Segment = { ints: [], dec: [] };
