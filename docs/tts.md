@@ -277,11 +277,15 @@ One-time setup and quirks:
   style field is present, the resolved style instruction (verbatim for
   `custom:` styles) goes there and the transcript is the cue text alone.
   Inline `<expression>` tags stay in the transcript. A readable voice
-  mismatch fails the cue instead of silently generating with the wrong
-  voice.
+  mismatch — or a selection whose voice text cannot be read back and
+  verified as the chosen voice — fails the cue instead of silently
+  generating with the wrong or an unverified voice.
 - **Output.** Audio lands in `project/assets/vo/` under the cue filename
   with the extension realized from the download (magic-byte sniffed:
-  mp3/wav/ogg); `cues.md` audio names are updated when the extension
+  mp3/wav/ogg, else the download's suggested filename); bytes that
+  neither sniff nor the suggested filename identify as mp3/wav/ogg are
+  rejected — the cue fails, no file is written, and word-timings are
+  left untouched. `cues.md` audio names are updated when the extension
   differs. Existing files are skipped unless `--force`. Generation does
   **not** set `status: ready`: listen to samples, verify, then set it and
   run `bun run tts -- check <episode> <cut> --release`.

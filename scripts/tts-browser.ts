@@ -93,7 +93,7 @@ function realizeFilename(cue: Cue, extension: string): string {
 }
 
 function extensionFromName(name: string): string | null {
-  const match = name.toLowerCase().match(/\.(mp3|wav|ogg|m4a|aac)$/);
+  const match = name.toLowerCase().match(/\.(mp3|wav|ogg)$/);
   return match?.[1] ?? null;
 }
 
@@ -127,9 +127,9 @@ async function resolveBrowser(requested: string | undefined): Promise<ResolvedBr
 }
 
 async function screenshot(page: Page, name: string): Promise<string> {
-  await ensureDir(DEBUG_DIR);
   const path = joinPath(DEBUG_DIR, name);
   try {
+    await ensureDir(DEBUG_DIR);
     await page.screenshot({ path, fullPage: true });
   } catch (error) {
     warn(`screenshot failed (${name}): ${error instanceof Error ? error.message : String(error)}`);
@@ -255,8 +255,12 @@ function waitForEnter(): Promise<void> {
 
 /**
  * Select `voice` in the voice picker if one exists. Returns the readable
- * selected-voice text (control text after the attempt), or null when no
- * voice selector was found / its text is unreadable.
+ * selected-voice text re-read after the attempt, or null when no voice
+ * selector was found / its text is unreadable (the caller then refuses to
+ * generate with an unverified voice). Throws when a found control cannot
+ * be operated (click / selectOption failure, or the voice option never
+ * appears) — a failed click must never be reported as a successful
+ * selection.
  */
 async function selectVoice(page: Page, voice: string): Promise<string | null> {
   // Native <select> voice picker.
@@ -265,14 +269,17 @@ async function selectVoice(page: Page, voice: string): Promise<string | null> {
     page.locator('select[name*="voice" i]'),
   ]);
   if (select) {
+    let selected = false;
     for (const option of [{ label: voice }, { label: voice.toLowerCase() }]) {
       try {
         await select.selectOption(option, { timeout: 5_000 });
+        selected = true;
         break;
       } catch {
         // Try the next spelling.
       }
     }
+    if (!selected) throw new Error(`voice selection failed: could not select "${voice}" in the voice picker`);
     const text = await select
       .evaluate("el => el.options && el.selectedIndex >= 0 ? el.options[el.selectedIndex].text : el.value")
       .catch(() => null);
@@ -287,18 +294,19 @@ async function selectVoice(page: Page, voice: string): Promise<string | null> {
     page.locator("button").filter({ hasText: /voice/i }),
   ]);
   if (opener) {
-    await opener.click({ timeout: 5_000 }).catch(() => undefined);
+    await opener.click({ timeout: 5_000 });
     await Bun.sleep(600);
     const choice = await firstVisible([
       page.getByRole("option", { name: new RegExp(voice, "i") }),
       page.getByRole("button", { name: new RegExp(voice, "i") }),
       page.getByText(voice, { exact: false }),
     ]);
-    if (choice) await choice.click({ timeout: 5_000 }).catch(() => undefined);
+    if (!choice) throw new Error(`voice option "${voice}" not found after opening the voice picker`);
+    await choice.click({ timeout: 5_000 });
     await Bun.sleep(400);
     const text = await opener.innerText({ timeout: 3_000 }).catch(() => null);
     if (typeof text === "string" && text.trim()) return text.trim().replace(/\s+/g, " ");
-    return choice ? voice : null;
+    return null;
   }
 
   // Voice rendered directly as a button/card list.
@@ -307,46 +315,104 @@ async function selectVoice(page: Page, voice: string): Promise<string | null> {
     page.getByText(voice, { exact: false }),
   ]);
   if (direct) {
-    const before = (await direct.innerText({ timeout: 2_000 }).catch(() => voice)).trim();
-    await direct.click({ timeout: 5_000 }).catch(() => undefined);
+    await direct.click({ timeout: 5_000 });
     await Bun.sleep(300);
-    return before || voice;
+    const after = await direct.innerText({ timeout: 2_000 }).catch(() => null);
+    return typeof after === "string" && after.trim() ? after.trim().replace(/\s+/g, " ") : null;
   }
 
   return null;
 }
 
-/** Wait (up to 120s) for generation to finish: download affordance or an <audio> player. */
-async function waitForGeneration(page: Page): Promise<Locator> {
+/**
+ * Snapshot the download/audio surface: each visible download control's
+ * href/download-name/text/enabled state plus every <audio> element's src.
+ * Used as the pre-Generate baseline so a previous cue's result (already
+ * enabled before this click) can never satisfy this cue's wait.
+ */
+async function generationSignature(page: Page): Promise<string> {
+  const parts: string[] = [];
+  for (const candidate of downloadCandidates(page)) {
+    const count = await candidate.count().catch(() => 0);
+    for (let i = 0; i < Math.min(count, 5); i += 1) {
+      const item = candidate.nth(i);
+      if (!(await item.isVisible().catch(() => false))) continue;
+      const href = await item.getAttribute("href").catch(() => null);
+      const downloadName = await item.getAttribute("download").catch(() => null);
+      const text = (await item.innerText({ timeout: 1_000 }).catch(() => "")).trim().replace(/\s+/g, " ");
+      const enabled = await item.isEnabled().catch(() => false);
+      parts.push(`dl:${href ?? ""}|${downloadName ?? ""}|${text}|${enabled ? "enabled" : "disabled"}`);
+    }
+  }
+  const audios = page.locator("audio");
+  const audioCount = await audios.count().catch(() => 0);
+  for (let i = 0; i < Math.min(audioCount, 5); i += 1) {
+    const src = await audios
+      .nth(i)
+      .evaluate("el => el.currentSrc || el.src || ''")
+      .catch(() => null);
+    parts.push(`audio:${typeof src === "string" ? src : ""}`);
+  }
+  return parts.join("\n");
+}
+
+/**
+ * Wait (up to 120s) for generation to finish: download affordance or an
+ * <audio> player. Requires the download/audio signature to CHANGE from
+ * `baseline` (snapshot before clicking Generate) — or a disable->enable
+ * transition observed while waiting — so an already-enabled previous
+ * cue's download control does not satisfy the wait and capture stale audio.
+ */
+async function waitForGeneration(page: Page, baseline: string): Promise<Locator> {
   const deadline = Date.now() + GENERATE_TIMEOUT_MS;
+  let sawChange = false;
   while (Date.now() < deadline) {
+    const signature = await generationSignature(page);
+    if (signature && signature !== baseline) sawChange = true;
     const download = await firstVisible(downloadCandidates(page));
-    if (download && (await download.isEnabled().catch(() => false))) return download;
+    if (download && (await download.isEnabled().catch(() => false))) {
+      if (sawChange) return download;
+      // Enabled download carried over from a previous cue; keep waiting
+      // for this cue's result to actually change the surface.
+    }
     const audioCount = await page.locator("audio").count().catch(() => 0);
-    if (audioCount > 0) {
+    if (audioCount > 0 && sawChange) {
       const anchor = await firstVisible([page.locator("a[download]")]);
       if (anchor) return anchor;
-      // Player exists but no download anchor yet; keep waiting for the button.
+      // Player changed but no download anchor yet; keep waiting for the button.
     }
     await Bun.sleep(1000);
   }
   throw new Error(`generation did not finish within ${GENERATE_TIMEOUT_MS / 1000}s (no enabled download control)`);
 }
 
+interface CapturedAudio {
+  bytes: Uint8Array;
+  /** Filename suggested by the browser download (or blob anchor), if any. */
+  suggestedFilename: string | null;
+  /** Temp copy under the debug dir (download path only); caller deletes it after a successful write. */
+  tempPath: string | null;
+}
+
 /** Capture the generated audio: download event first, blob-fetch fallback second. */
-async function captureAudio(page: Page, downloadButton: Locator, cueId: string): Promise<Uint8Array> {
+async function captureAudio(page: Page, downloadButton: Locator, cueId: string): Promise<CapturedAudio> {
   try {
     const downloadPromise = page.waitForEvent("download", { timeout: 20_000 });
+    // Attach a handler up front: if the click itself fails and we fall
+    // through to the blob fallback, this promise's later rejection (e.g.
+    // its timeout) must not surface as an unhandled rejection.
+    downloadPromise.catch(() => undefined);
     await downloadButton.click({ timeout: 10_000 });
     const download = await downloadPromise;
+    const suggestedFilename = download.suggestedFilename() || null;
     await ensureDir(DEBUG_DIR);
-    const tempPath = joinPath(DEBUG_DIR, `${cueId}-${download.suggestedFilename() || "download"}`);
+    const tempPath = joinPath(DEBUG_DIR, `${cueId}-${suggestedFilename || "download"}`);
     await download.saveAs(tempPath);
-    return new Uint8Array(await Bun.file(tempPath).arrayBuffer());
+    return { bytes: new Uint8Array(await Bun.file(tempPath).arrayBuffer()), suggestedFilename, tempPath };
   } catch (downloadError) {
     // Fallback: many studio UIs expose a blob: anchor / audio src instead of
     // a native download. Fetch it in page context and return the bytes.
-    const base64 = await page
+    const result = (await page
       .evaluate(
         "async () => {" +
           "  const a = document.querySelector('a[download]');" +
@@ -357,11 +423,20 @@ async function captureAudio(page: Page, downloadButton: Locator, cueId: string):
           "  const buf = new Uint8Array(await res.arrayBuffer());" +
           "  let bin = '';" +
           "  for (let i = 0; i < buf.length; i += 8192) bin += String.fromCharCode.apply(null, buf.subarray(i, i + 8192));" +
-          "  return btoa(bin);" +
+          "  const rawName = (a && a.getAttribute('download')) || (href.split('/').pop() || '').split('?')[0].split('#')[0];" +
+          "  let name = rawName;" +
+          "  try { name = decodeURIComponent(rawName); } catch { /* keep raw name */ }" +
+          "  return { data: btoa(bin), name };" +
           "}",
       )
-      .catch(() => null);
-    if (typeof base64 === "string" && base64) return Uint8Array.fromBase64(base64);
+      .catch(() => null)) as { data?: unknown; name?: unknown } | null;
+    if (result && typeof result.data === "string" && result.data) {
+      return {
+        bytes: Uint8Array.fromBase64(result.data),
+        suggestedFilename: typeof result.name === "string" && result.name ? result.name : null,
+        tempPath: null,
+      };
+    }
     throw downloadError instanceof Error ? downloadError : new Error(String(downloadError));
   }
 }
@@ -417,6 +492,7 @@ async function launchContext(options: LaunchOptions) {
 
 async function cmdProbe(options: LaunchOptions): Promise<void> {
   const context = await launchContext(options);
+  let navFailed = false;
   try {
     const page = context.pages()[0] ?? (await context.newPage());
     let navigated = true;
@@ -444,19 +520,40 @@ async function cmdProbe(options: LaunchOptions): Promise<void> {
       log(`probe   field ${field.tag} aria="${field.aria}" placeholder="${field.placeholder}" name="${field.name}"`);
     }
     log(`probe   body=${(scan?.bodyText ?? "").replace(/\s+/g, " ").slice(0, 500)}`);
-    if (!navigated) process.exit(1);
+    // Defer exit until after the finally below closes the context —
+    // process.exit() here would bypass that close.
+    if (!navigated) navFailed = true;
   } finally {
     await context.close().catch(() => undefined);
   }
+  if (navFailed) process.exit(1);
 }
 
 async function main(): Promise<void> {
   const { positional, flags } = parseArgs(process.argv.slice(2));
 
+  // Validate --limit before anything can launch a browser.
+  let limit = Number.POSITIVE_INFINITY;
+  if (flags.limit !== undefined) {
+    const rawLimit = flags.limit;
+    if (typeof rawLimit !== "string" || !/^\d+$/.test(rawLimit) || Number(rawLimit) < 1 || !Number.isInteger(Number(rawLimit))) {
+      die(
+        "usage: bun run tts:browser -- <episode-id> <cut> [--voice Name] [--browser brave|chromium] [--profile <dir>] [--headless] [--only s001,s002] [--limit N] [--force] [--dry-run]  |  bun run tts:browser -- --probe  (--limit must be a positive integer)",
+      );
+    }
+    limit = Number(rawLimit);
+  }
+
   // Standalone diagnostic: launch, screenshot, dump controls, close.
-  // No episode/cut needed; never waits for login.
+  // No episode/cut needed; never waits for login. --dry-run beats --probe:
+  // with both flags, print the plan and launch nothing.
   if (flags.probe) {
     const profile = flags.profile ? String(flags.profile) : DEFAULT_PROFILE;
+    if (flags["dry-run"]) {
+      log(`dry-run probe: would launch profile=${profile} headless=${Boolean(flags.headless)} url=${STUDIO_URL}`);
+      log("dry-run probe plan only — no launch, no browser started");
+      return;
+    }
     const browser = await resolveBrowser(flags.browser ? String(flags.browser) : undefined);
     await cmdProbe({ profile, headless: Boolean(flags.headless), browser });
     return;
@@ -474,7 +571,6 @@ async function main(): Promise<void> {
   const dryRun = Boolean(flags["dry-run"]);
   const force = Boolean(flags.force);
   const headless = Boolean(flags.headless);
-  const limit = flags.limit ? Number(flags.limit) : Number.POSITIVE_INFINITY;
   const only = flags.only ? String(flags.only).split(",").map((id) => id.trim()).filter(Boolean) : null;
   const profile = flags.profile ? String(flags.profile) : DEFAULT_PROFILE;
   const browser = await resolveBrowser(flags.browser ? String(flags.browser) : undefined);
@@ -537,6 +633,10 @@ async function main(): Promise<void> {
   let failed = 0;
   const failedCues: string[] = [];
   const started = Bun.nanoseconds();
+  // Fatal errors (login gate, navigation) are captured here and reported
+  // via die() only after the finally below has closed the context —
+  // dying inside the try would bypass that close.
+  let fatal: string | null = null;
 
   try {
     const page = context.pages()[0] ?? (await context.newPage());
@@ -555,7 +655,7 @@ async function main(): Promise<void> {
     }
     if (!(await controlsPresent(page))) {
       const shot = await screenshot(page, "login-gate.png");
-      die(`generate controls not found after ${attempts} login attempt(s); see ${shot} (selectors may have changed)`);
+      throw new Error(`generate controls not found after ${attempts} login attempt(s); see ${shot} (selectors may have changed)`);
     }
 
     // Discover once whether the UI exposes a separate style field. If it
@@ -581,11 +681,13 @@ async function main(): Promise<void> {
         const transcriptField = await findTranscriptField(page, styleField);
         if (!transcriptField) throw new Error("transcript field not found (selectors may have changed)");
 
-        // Voice: select the chosen voice; a readable mismatch fails the cue
-        // rather than silently generating with the wrong voice.
+        // Voice: select the chosen voice and verify it by re-reading the
+        // selected-voice text. A readable mismatch — or an unverifiable
+        // selection — fails the cue rather than silently generating with
+        // the wrong or an unverified voice.
         const selectedVoice = await selectVoice(page, voice);
         if (selectedVoice === null) {
-          warn(`${cue.id} voice picker not found/unreadable; generation proceeds with the UI's selected voice (unverified)`);
+          throw new Error(`voice selection unverifiable: could not confirm "${voice}" is selected — refusing to generate with an unverified voice`);
         } else if (!selectedVoice.toLowerCase().includes(voice.toLowerCase())) {
           throw new Error(`voice mismatch: selected "${selectedVoice}", expected "${voice}" — refusing to generate with the wrong voice`);
         }
@@ -594,15 +696,28 @@ async function main(): Promise<void> {
 
         const generateButton = await firstVisible(generateCandidates(page));
         if (!generateButton) throw new Error("generate/run button not found (selectors may have changed)");
+        // Baseline before clicking Generate: a previous cue's already-
+        // enabled download must not satisfy this cue's wait (stale result).
+        const baselineSignature = await generationSignature(page);
         await generateButton.click({ timeout: 10_000 });
 
-        const downloadButton = await waitForGeneration(page);
-        const bytes = await captureAudio(page, downloadButton, cue.id);
+        const downloadButton = await waitForGeneration(page, baselineSignature);
+        const captured = await captureAudio(page, downloadButton, cue.id);
+        const bytes = captured.bytes;
         if (!bytes.length) throw new Error("downloaded audio is empty");
 
-        const extension = sniffAudioExtension(bytes) ?? extensionFromName(cue.audio) ?? "mp3";
+        const extension =
+          sniffAudioExtension(bytes) ??
+          (captured.suggestedFilename ? extensionFromName(captured.suggestedFilename) : null);
+        if (!extension) {
+          throw new Error(
+            `downloaded audio for ${cue.id} is not a recognised audio format ` +
+              `(magic bytes and suggested filename "${captured.suggestedFilename ?? ""}" neither identify mp3/wav/ogg) — refusing to write it`,
+          );
+        }
         const filename = realizeFilename(cue, extension);
         await Bun.write(joinPath(voDir, filename), bytes);
+        if (captured.tempPath) await removePath(captured.tempPath).catch(() => undefined);
         for (const stale of listDir(voDir).filter((name) => name.startsWith(`${cue.id}_`) && name !== filename)) {
           await removePath(joinPath(voDir, stale));
           log(`${cue.id}  removed stale ${stale}`);
@@ -610,17 +725,27 @@ async function main(): Promise<void> {
         if (filename !== cue.audio) renames.push({ from: cue.audio, to: filename });
         await invalidateTiming(cue.id);
         generated += 1;
-        log(`${cue.id}  ${filename}  ${humanBytes(bytes.length)}  voice=${selectedVoice ?? "(unverified)"}`);
+        log(`${cue.id}  ${filename}  ${humanBytes(bytes.length)}  voice=${selectedVoice}`);
       } catch (error) {
         failed += 1;
         failedCues.push(cue.id);
-        const shot = await screenshot(page, `${cue.id}.png`);
+        // A screenshot failure here must not abort the run: the summary
+        // and exit-1 path below are preserved either way.
+        let shot = "(screenshot unavailable)";
+        try {
+          shot = await screenshot(page, `${cue.id}.png`);
+        } catch {
+          // screenshot() already warns; keep going regardless.
+        }
         warn(`${cue.id} failed: ${error instanceof Error ? error.message : String(error)} (screenshot ${shot})`);
       }
     }
+  } catch (error) {
+    fatal = error instanceof Error ? error.message : String(error);
   } finally {
     await context.close().catch(() => undefined);
   }
+  if (fatal !== null) die(fatal);
 
   await renameInCueSheet(cuesPath, renames);
   const seconds = (Bun.nanoseconds() - started) / 1e9;
