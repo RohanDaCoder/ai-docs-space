@@ -138,12 +138,17 @@
       text-transform: uppercase;
       color: var(--accent);
     }
+#s04-plate{position:absolute;inset:-6%;overflow:hidden;}
+    #s04-plate img{width:100%;height:100%;object-fit:cover;filter:grayscale(55%) brightness(0.62) contrast(1.06) saturate(0.9);}
+    #s04-scrim{position:absolute;inset:0;background:linear-gradient(180deg, rgba(21,44,43,0.74), rgba(21,44,43,0.87) 72%, rgba(21,44,43,0.87));;}
   </style>
 
   <div id="root" data-composition-id="s04" data-width="1920" data-height="1080">
+    <div id="s04-plate" data-layout-ignore><img src="assets/img/slot3-pedestrians.jpg" alt="" /></div>
+    <div id="s04-scrim" data-layout-ignore></div>
     <div id="s04-inner">
       <div id="s04-left">
-        <div id="s04-num">600,000</div>
+        <div id="s04-num">0</div>
         <div id="s04-kicker">UNIQUE NPC ANIMATIONS</div>
         <div id="s04-note">2x Red Dead Redemption 2. 11x GTA 5. Hand-built, not procedural.</div>
       </div>
@@ -152,23 +157,23 @@
         <div class="s04-group">
           <div class="s04-label-row">
             <div class="s04-label">GTA 5</div>
-            <div class="s04-value">55,000</div>
+            <div class="s04-value" id="s04-value-55">0</div>
           </div>
-          <div class="s04-bar"><div class="s04-fill" style="--w: 9.17%"></div></div>
+          <div class="s04-bar"><div class="s04-fill" id="s04-fill-55" style="--w: 9.17%"></div></div>
         </div>
         <div class="s04-group">
           <div class="s04-label-row">
             <div class="s04-label">RED DEAD REDEMPTION 2</div>
-            <div class="s04-value">300,000</div>
+            <div class="s04-value" id="s04-value-300">0</div>
           </div>
-          <div class="s04-bar"><div class="s04-fill" style="--w: 50%"></div></div>
+          <div class="s04-bar"><div class="s04-fill" id="s04-fill-300" style="--w: 50%"></div></div>
         </div>
         <div class="s04-group">
           <div class="s04-label-row">
             <div class="s04-label">GTA 6</div>
-            <div class="s04-value">600,000</div>
+            <div class="s04-value" id="s04-value-600">0</div>
           </div>
-          <div class="s04-bar"><div class="s04-fill s04-fill-accent" style="--w: 100%"></div></div>
+          <div class="s04-bar"><div class="s04-fill s04-fill-accent" id="s04-fill-600" style="--w: 100%"></div></div>
         </div>
       </div>
 
@@ -182,18 +187,37 @@
   <script>
     const tl = gsap.timeline({ paused: true });
 
+    tl.fromTo("#s04-plate", { scale: 1.02 }, { scale: 1.08, duration: 74.832, ease: "none" }, 0);
     tl.fromTo("#s04-inner", { scale: 1 }, { scale: 1.02, duration: 74.832, ease: "none" }, 0);
 
-    tl.fromTo("#s04-num", { opacity: 0, filter: "blur(10px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.9, ease: "power3.out" }, 0.2);
-    tl.fromTo("#s04-kicker", { opacity: 0, x: -10 }, { opacity: 1, x: 0, duration: 0.6, ease: "power2.out" }, 0.6);
-    tl.fromTo("#s04-note", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.6, ease: "power2.out" }, 0.9);
+    tl.fromTo(".s04-label", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 5.0);
 
-    tl.fromTo(".s04-fill", { scaleX: 0 }, { scaleX: 1, duration: 1.0, ease: "power3.out", stagger: 0.25 }, 0.8);
-    tl.fromTo(".s04-label", { opacity: 0 }, { opacity: 1, duration: 0.5, stagger: 0.2 }, 0.7);
-    tl.fromTo(".s04-value", { opacity: 0 }, { opacity: 1, duration: 0.5, stagger: 0.2 }, 0.9);
+    tl.fromTo("#s04-fill-600", { scaleX: 0 }, { scaleX: 1, duration: 2.6, ease: "power3.out" }, 17.4);
+    tl.fromTo("#s04-value-600", { opacity: 0 }, { opacity: 1, duration: 0.6, ease: "power2.out" }, 17.4);
+    const s04Num = { v: 0 };
+    const s04NumEl = document.querySelector("#s04-num");
+    const s04Val600El = document.querySelector("#s04-value-600");
+    tl.fromTo(s04Num, { v: 0 }, { v: 600000, duration: 2.6, ease: "power3.out", onUpdate: function () { const t = Math.round(s04Num.v).toLocaleString("en-US"); s04NumEl.textContent = t; s04Val600El.textContent = t; } }, 17.4);
+    tl.fromTo("#s04-num", { opacity: 0, filter: "blur(10px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.9, ease: "power3.out" }, 17.4);
+    tl.fromTo("#s04-kicker", { opacity: 0, x: -10 }, { opacity: 1, x: 0, duration: 0.6, ease: "power2.out" }, 20.2);
 
-    tl.fromTo("#s04-quote-band", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.8, ease: "power3.out" }, 2.2);
+    tl.fromTo("#s04-fill-300", { scaleX: 0 }, { scaleX: 1, duration: 2.2, ease: "power3.out" }, 22.6);
+    tl.fromTo("#s04-value-300", { opacity: 0 }, { opacity: 1, duration: 0.6, ease: "power2.out" }, 22.6);
+    const s04Val300 = { v: 0 };
+    const s04Val300El = document.querySelector("#s04-value-300");
+    tl.fromTo(s04Val300, { v: 0 }, { v: 300000, duration: 2.2, ease: "power3.out", onUpdate: function () { s04Val300El.textContent = Math.round(s04Val300.v).toLocaleString("en-US"); } }, 22.6);
 
+    tl.fromTo("#s04-fill-55", { scaleX: 0 }, { scaleX: 1, duration: 1.8, ease: "power3.out" }, 28.8);
+    tl.fromTo("#s04-value-55", { opacity: 0 }, { opacity: 1, duration: 0.6, ease: "power2.out" }, 28.8);
+    const s04Val55 = { v: 0 };
+    const s04Val55El = document.querySelector("#s04-value-55");
+    tl.fromTo(s04Val55, { v: 0 }, { v: 55000, duration: 1.8, ease: "power3.out", onUpdate: function () { s04Val55El.textContent = Math.round(s04Val55.v).toLocaleString("en-US"); } }, 28.8);
+
+    tl.fromTo("#s04-note", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.6, ease: "power2.out" }, 34.0);
+    tl.fromTo("#s04-quote-band", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.8, ease: "power3.out" }, 13.5);
+
+    tl.to("#s04-num", { scale: 1.03, duration: 1.2, ease: "power2.out" }, 51.0);
+    tl.to("#s04-num", { scale: 1, duration: 1.2, ease: "power2.inOut" }, 52.4);
     window.__timelines["s04"] = tl;
   </script>
 </template>

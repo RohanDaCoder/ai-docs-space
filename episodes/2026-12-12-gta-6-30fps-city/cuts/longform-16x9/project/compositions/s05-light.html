@@ -122,9 +122,15 @@
       text-transform: uppercase;
       color: var(--paper-muted);
     }
+#s05-plate{position:absolute;inset:-6%;overflow:hidden;}
+    #s05-plate img{width:100%;height:100%;object-fit:cover;filter:grayscale(40%) brightness(0.66) contrast(1.07) saturate(0.95);}
+    #s05-scrim{position:absolute;inset:0;background:linear-gradient(180deg, rgba(21,44,43,0.76), rgba(21,44,43,0.88) 72%, rgba(21,44,43,0.88));;}
+    .s05-beam{stroke-dasharray:100;stroke-dashoffset:100;}
   </style>
 
   <div id="root" data-composition-id="s05" data-width="1920" data-height="1080">
+    <div id="s05-plate" data-layout-ignore><img src="assets/img/slot4-gpu-chip.jpg" alt="" /></div>
+    <div id="s05-scrim" data-layout-ignore></div>
     <div id="s05-inner" data-hold>
       <div id="s05-left">
         <div id="s05-title">RAGE</div>
@@ -156,11 +162,12 @@
           <line x1="860" y1="110" x2="860" y2="140" stroke="#d2f87a" stroke-width="2"></line>
           <line x1="820" y1="110" x2="800" y2="130" stroke="#d2f87a" stroke-width="2"></line>
 
-          <path d="M820,90 Q760,130 710,175" fill="none" stroke="#d2f87a" stroke-width="2" marker-end="url(#s05-arrow)"></path>
-          <path d="M690,345 Q660,440 560,500" fill="none" stroke="#d2f87a" stroke-width="2" marker-end="url(#s05-arrow)"></path>
-          <path d="M270,295 Q200,340 140,340" fill="none" stroke="#e0a33e" stroke-width="2" marker-end="url(#s05-arrow)"></path>
-          <path d="M560,505 Q420,470 400,120" fill="none" stroke="#eeeae2" stroke-opacity="0.6" stroke-width="2" marker-end="url(#s05-arrow)"></path>
+          <path class="s05-beam" pathLength="100" d="M820,90 Q760,130 710,175" fill="none" stroke="#d2f87a" stroke-width="2" marker-end="url(#s05-arrow)"></path>
+          <path class="s05-beam" pathLength="100" d="M690,345 Q660,440 560,500" fill="none" stroke="#d2f87a" stroke-width="2" marker-end="url(#s05-arrow)"></path>
+          <path class="s05-beam" pathLength="100" d="M270,295 Q200,340 140,340" fill="none" stroke="#e0a33e" stroke-width="2" marker-end="url(#s05-arrow)"></path>
+          <path id="s05-bounce" class="s05-beam" pathLength="100" d="M560,505 Q420,470 400,120" fill="none" stroke="#eeeae2" stroke-opacity="0.6" stroke-width="2" marker-end="url(#s05-arrow)"></path>
 
+          <line id="s05-shimmer" x1="150" y1="496" x2="810" y2="496" stroke="#d2f87a" stroke-width="3" opacity="0.15"></line>
           <circle cx="560" cy="505" r="6" fill="#d2f87a"></circle>
           <circle cx="400" cy="120" r="6" fill="#eeeae2"></circle>
           <circle cx="140" cy="340" r="6" fill="#e0a33e"></circle>
@@ -169,8 +176,8 @@
       </div>
 
       <div id="s05-ladder">
-        <div class="s05-res">720p → 1080p <span class="s05-res-note">SERIES S, FSR 4</span></div>
-        <div class="s05-res">1440p → 4K <span class="s05-res-note">PS5 / PS5 PRO / SERIES X</span></div>
+        <div class="s05-res" id="s05-res-720">720p → 1080p <span class="s05-res-note">SERIES S, FSR 4</span></div>
+        <div class="s05-res" id="s05-res-1440">1440p → 4K <span class="s05-res-note">PS5 / PS5 PRO / SERIES X</span></div>
       </div>
     </div>
   </div>
@@ -178,19 +185,27 @@
   <script>
     const tl = gsap.timeline({ paused: true });
 
+    tl.fromTo("#s05-plate", { scale: 1.02 }, { scale: 1.08, duration: 119.856, ease: "none" }, 0);
     tl.fromTo("#s05-inner", { scale: 1 }, { scale: 1.02, duration: 119.856, ease: "none" }, 0);
 
-    tl.fromTo("#s05-title", { opacity: 0, filter: "blur(10px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.9, ease: "power3.out" }, 0.2);
-    tl.fromTo("#s05-sub", { opacity: 0, x: -12 }, { opacity: 1, x: 0, duration: 0.6, ease: "power2.out" }, 0.6);
-    tl.fromTo("#s05-rtgi", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" }, 1.0);
-    tl.fromTo("#s05-rtgi-sub", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 1.2);
-    tl.fromTo("#s05-pro", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 1.4);
+    tl.fromTo("#s05-title", { opacity: 0, filter: "blur(10px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.9, ease: "power3.out" }, 4.6);
+    tl.fromTo("#s05-sub", { opacity: 0, x: -12 }, { opacity: 1, x: 0, duration: 0.6, ease: "power2.out" }, 5.2);
+    tl.fromTo("#s05-svg", { opacity: 0, scale: 0.98 }, { opacity: 1, scale: 1, duration: 1.0, ease: "power2.out" }, 16.0);
+    tl.fromTo("#s05-rtgi", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" }, 16.0);
+    tl.fromTo("#s05-rtgi-sub", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 23.3);
 
-    tl.fromTo("#s05-svg", { opacity: 0, scale: 0.98 }, { opacity: 1, scale: 1, duration: 1.0, ease: "power2.out" }, 0.8);
-    tl.fromTo("#s05-schematic", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 1.6);
+    tl.fromTo(".s05-beam", { strokeDashoffset: 100 }, { strokeDashoffset: 0, duration: 2.4, ease: "power2.inOut", stagger: 6.5 }, 16.5);
+    tl.fromTo("#s05-bounce", { opacity: 0.35, x: 0 }, { opacity: 0.95, x: 5, duration: 30, ease: "none" }, 38.5);
+    tl.to("#s05-bounce", { opacity: 0.45, x: 0, duration: 30, ease: "none" }, 68.5);
+    tl.fromTo("#s05-shimmer", { opacity: 0.12 }, { opacity: 0.5, duration: 14, ease: "none" }, 45.0);
+    tl.to("#s05-shimmer", { opacity: 0.18, duration: 14, ease: "none" }, 59.0);
+    tl.to("#s05-shimmer", { opacity: 0.42, duration: 14, ease: "none" }, 92.0);
 
-    tl.fromTo(".s05-res", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.7, ease: "power3.out", stagger: 0.2 }, 1.8);
+    tl.fromTo("#s05-pro", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 45.5);
+    tl.fromTo("#s05-schematic", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 50.7);
 
+    tl.fromTo("#s05-res-720", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" }, 92.5);
+    tl.fromTo("#s05-res-1440", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" }, 71.5);
     window.__timelines["s05"] = tl;
   </script>
 </template>

@@ -125,15 +125,20 @@
       padding-top: 26px;
       max-width: 1500px;
     }
+#s02-plate{position:absolute;inset:-6%;overflow:hidden;}
+    #s02-plate img{width:100%;height:100%;object-fit:cover;filter:grayscale(45%) brightness(0.52) contrast(1.05) saturate(0.85);}
+    #s02-scrim{position:absolute;inset:0;background:linear-gradient(180deg, rgba(21,44,43,0.7), rgba(21,44,43,0.85) 72%, rgba(21,44,43,0.85));;}
   </style>
 
   <div id="root" data-composition-id="s02" data-width="1920" data-height="1080">
+    <div id="s02-plate" data-layout-ignore><img src="assets/img/slot7-coastal-aerial.jpg" alt="" /></div>
+    <div id="s02-scrim" data-layout-ignore></div>
     <div id="s02-inner">
       <div id="s02-left">
-        <div id="s02-num">32.5M</div>
+        <div id="s02-num">0.0M</div>
         <div id="s02-kicker">PRE-RELEASE</div>
         <div id="s02-99-row">
-          <div id="s02-99">99</div>
+          <div id="s02-99">0</div>
           <div id="s02-99-label">METACRITIC</div>
         </div>
       </div>
@@ -159,19 +164,27 @@
   <script>
     const tl = gsap.timeline({ paused: true });
 
+    tl.fromTo("#s02-plate", { scale: 1.02 }, { scale: 1.08, duration: 53.064, ease: "none" }, 0);
     tl.fromTo("#s02-inner", { scale: 1 }, { scale: 1.02, duration: 53.064, ease: "none" }, 0);
 
-    tl.fromTo("#s02-num", { opacity: 0, filter: "blur(10px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.8, ease: "power3.out" }, 0.2);
-    tl.fromTo("#s02-kicker", { opacity: 0, x: -12 }, { opacity: 1, x: 0, duration: 0.6, ease: "power2.out" }, 0.6);
-    tl.fromTo("#s02-99", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" }, 0.9);
-    tl.fromTo("#s02-99-label", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 1.1);
+    tl.fromTo("#s02-line", { scaleY: 0 }, { scaleY: 1, duration: 1.2, ease: "power2.out" }, 0.5);
+    tl.fromTo("#s02-item-1", { opacity: 0, x: 18 }, { opacity: 1, x: 0, duration: 0.7, ease: "power3.out" }, 0.8);
 
-    tl.fromTo("#s02-line", { scaleY: 0 }, { scaleY: 1, duration: 1.0, ease: "power2.out" }, 0.5);
-    tl.fromTo("#s02-item-1", { opacity: 0, x: 18 }, { opacity: 1, x: 0, duration: 0.7, ease: "power3.out" }, 0.9);
-    tl.fromTo("#s02-item-2", { opacity: 0, x: 18 }, { opacity: 1, x: 0, duration: 0.7, ease: "power3.out" }, 1.5);
+    tl.fromTo("#s02-num", { opacity: 0, filter: "blur(10px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.8, ease: "power3.out" }, 9.8);
+    const s02Num = { v: 0 };
+    const s02NumEl = document.querySelector("#s02-num");
+    tl.fromTo(s02Num, { v: 0 }, { v: 32.5, duration: 3.0, ease: "power2.out", onUpdate: function () { s02NumEl.textContent = s02Num.v.toFixed(1) + "M"; } }, 9.8);
+    tl.fromTo("#s02-kicker", { opacity: 0, x: -12 }, { opacity: 1, x: 0, duration: 0.6, ease: "power2.out" }, 12.9);
 
-    tl.fromTo("#s02-bottom", { opacity: 0, y: 22 }, { opacity: 1, y: 0, duration: 0.8, ease: "power3.out" }, 2.0);
+    tl.fromTo("#s02-item-2", { opacity: 0, x: 18 }, { opacity: 1, x: 0, duration: 0.7, ease: "power3.out" }, 21.8);
 
+    tl.fromTo("#s02-99", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" }, 27.3);
+    const s02Score = { v: 0 };
+    const s02ScoreEl = document.querySelector("#s02-99");
+    tl.fromTo(s02Score, { v: 0 }, { v: 99, duration: 2.0, ease: "power2.out", onUpdate: function () { s02ScoreEl.textContent = String(Math.round(s02Score.v)); } }, 27.3);
+    tl.fromTo("#s02-99-label", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 29.4);
+
+    tl.fromTo("#s02-bottom", { opacity: 0, y: 22 }, { opacity: 1, y: 0, duration: 0.8, ease: "power3.out" }, 40.0);
     window.__timelines["s02"] = tl;
   </script>
 </template>

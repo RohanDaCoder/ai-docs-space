@@ -118,9 +118,16 @@
       padding-top: 26px;
       max-width: 1500px;
     }
+#s03-plate{position:absolute;inset:-6%;overflow:hidden;}
+    #s03-plate img{width:100%;height:100%;object-fit:cover;filter:grayscale(75%) brightness(0.36) contrast(1.12);}
+    #s03-scrim{position:absolute;inset:0;background:linear-gradient(180deg, rgba(21,44,43,0.78), rgba(21,44,43,0.88) 72%, rgba(21,44,43,0.88));;}
+    .s03-tick{position:absolute;top:5px;width:2px;height:16px;background:var(--paper-muted);transform:translateX(-1px);}
+    .s03-tick:last-child{transform:translateX(-2px);}
   </style>
 
   <div id="root" data-composition-id="s03" data-width="1920" data-height="1080">
+    <div id="s03-plate" data-layout-ignore><img src="assets/img/slot2-controller.jpg" alt="" /></div>
+    <div id="s03-scrim" data-layout-ignore></div>
     <div id="s03-inner">
       <div id="s03-kicker">THE POLISH WINDOW</div>
 
@@ -139,6 +146,11 @@
         <div id="s03-line" data-layout-ignore></div>
         <div id="s03-progress" data-layout-ignore></div>
         <div id="s03-dot" data-layout-ignore></div>
+        <div class="s03-tick" style="left:0%" data-layout-ignore></div>
+        <div class="s03-tick" style="left:25%" data-layout-ignore></div>
+        <div class="s03-tick" style="left:50%" data-layout-ignore></div>
+        <div class="s03-tick" style="left:75%" data-layout-ignore></div>
+        <div class="s03-tick" style="left:100%" data-layout-ignore></div>
       </div>
       <div id="s03-gap">26 MAY TO 19 NOV — THE POLISH WINDOW</div>
 
@@ -149,16 +161,19 @@
   <script>
     const tl = gsap.timeline({ paused: true });
 
+    tl.fromTo("#s03-plate", { scale: 1.02 }, { scale: 1.08, duration: 52.416, ease: "none" }, 0);
     tl.fromTo("#s03-inner", { scale: 1 }, { scale: 1.02, duration: 52.416, ease: "none" }, 0);
 
     tl.fromTo("#s03-kicker", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.6, ease: "power2.out" }, 0.2);
-    tl.fromTo("#s03-date-left", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.8, ease: "power3.out" }, 0.5);
-    tl.fromTo("#s03-date-right", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.8, ease: "power3.out" }, 0.8);
-    tl.fromTo("#s03-progress", { scaleX: 0 }, { scaleX: 1, duration: 3.2, ease: "power2.inOut" }, 0.6);
-    tl.fromTo("#s03-dot", { x: 0 }, { x: 1582, duration: 3.2, ease: "power2.inOut" }, 0.6);
-    tl.fromTo("#s03-gap", { opacity: 0 }, { opacity: 1, duration: 0.6, ease: "power2.out" }, 2.2);
-    tl.fromTo("#s03-bottom", { opacity: 0, y: 22 }, { opacity: 1, y: 0, duration: 0.8, ease: "power3.out" }, 3.4);
-
+    tl.fromTo("#s03-date-left", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.8, ease: "power3.out" }, 3.8);
+    tl.fromTo("#s03-date-right", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.8, ease: "power3.out" }, 9.3);
+    tl.fromTo("#s03-progress", { scaleX: 0 }, { scaleX: 1, duration: 12, ease: "power2.inOut" }, 0.8);
+    tl.fromTo("#s03-dot", { x: 0 }, { x: 1582, duration: 12, ease: "power2.inOut" }, 0.8);
+    tl.fromTo(".s03-tick", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power2.out", stagger: 2.9 }, 0.8);
+    tl.fromTo("#s03-gap", { opacity: 0 }, { opacity: 1, duration: 0.6, ease: "power2.out" }, 13.2);
+    tl.to("#s03-date-right", { scale: 1.04, duration: 0.8, ease: "power2.out" }, 16.4);
+    tl.to("#s03-date-right", { scale: 1, duration: 0.8, ease: "power2.inOut" }, 17.4);
+    tl.fromTo("#s03-bottom", { opacity: 0, y: 22 }, { opacity: 1, y: 0, duration: 0.8, ease: "power3.out" }, 33.3);
     window.__timelines["s03"] = tl;
   </script>
 </template>

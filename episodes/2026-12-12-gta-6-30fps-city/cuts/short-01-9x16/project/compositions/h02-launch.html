@@ -75,16 +75,21 @@
       color: var(--accent);
       margin-top: 6px;
     }
+    #h02-plate{position:absolute;inset:-6%;overflow:hidden;}
+    #h02-plate img{width:100%;height:100%;object-fit:cover;filter:grayscale(70%) brightness(0.34) contrast(1.12);}
+    #h02-scrim{position:absolute;inset:0;background:linear-gradient(180deg, rgba(10,10,11,0.8), rgba(10,10,11,0.88) 72%, rgba(10,10,11,0.88));}
   </style>
 
   <div id="root" data-composition-id="h02" data-width="1080" data-height="1920">
+    <div id="h02-plate" data-layout-ignore><img src="assets/img/slot2-controller.jpg" alt="" /></div>
+    <div id="h02-scrim" data-layout-ignore></div>
     <div id="h02-inner">
       <div id="h02-stack">
         <div id="h02-kicker">BIGGEST LAUNCH EVER</div>
-        <div id="h02-32">32.5M</div>
+        <div id="h02-32">0.0M</div>
         <div class="h02-label">PRE-RELEASE</div>
         <div id="h02-99-row">
-          <div id="h02-99">99</div>
+          <div id="h02-99">0</div>
           <div class="h02-label">METACRITIC</div>
         </div>
         <div id="h02-30">30 FPS</div>
@@ -96,16 +101,22 @@
   <script>
     const tl = gsap.timeline({ paused: true });
 
+    tl.fromTo("#h02-plate", { scale: 1.02 }, { scale: 1.08, duration: 15.12, ease: "none" }, 0);
     tl.fromTo("#h02-inner", { scale: 1 }, { scale: 1.03, duration: 15.12, ease: "none" }, 0);
 
     tl.fromTo("#h02-kicker", { opacity: 0, x: -14 }, { opacity: 1, x: 0, duration: 0.5, ease: "power4.out" }, 0.1);
-    tl.fromTo("#h02-32", { opacity: 0, filter: "blur(10px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.6, ease: "power3.out" }, 0.3);
-    tl.fromTo("#h02-32 + .h02-label", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 0.5);
-    tl.fromTo("#h02-99", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 0.7);
-    tl.fromTo("#h02-99 + .h02-label", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 0.85);
-    tl.fromTo("#h02-30", { opacity: 0, filter: "blur(10px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.6, ease: "power3.out" }, 1.1);
-    tl.fromTo("#h02-30 + .h02-label", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 1.25);
-
+    tl.fromTo("#h02-32", { opacity: 0, filter: "blur(10px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.6, ease: "power3.out" }, 3.9);
+    const h02Num = { v: 0 };
+    const h02NumEl = document.querySelector("#h02-32");
+    tl.fromTo(h02Num, { v: 0 }, { v: 32.5, duration: 2.5, ease: "power2.out", onUpdate: function () { h02NumEl.textContent = h02Num.v.toFixed(1) + "M"; } }, 3.9);
+    tl.fromTo("#h02-32 + .h02-label", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 6.6);
+    tl.fromTo("#h02-99", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 7.0);
+    const h02Score = { v: 0 };
+    const h02ScoreEl = document.querySelector("#h02-99");
+    tl.fromTo(h02Score, { v: 0 }, { v: 99, duration: 1.8, ease: "power2.out", onUpdate: function () { h02ScoreEl.textContent = String(Math.round(h02Score.v)); } }, 7.0);
+    tl.fromTo("#h02-99 + .h02-label", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 9.0);
+    tl.fromTo("#h02-30", { opacity: 0, filter: "blur(10px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.6, ease: "power3.out" }, 12.4);
+    tl.fromTo("#h02-30 + .h02-label", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 12.7);
     window.__timelines["h02"] = tl;
   </script>
 </template>
