@@ -21,6 +21,7 @@
     "captions": "bun scripts/captions.ts",
     "tts": "bun scripts/tts.ts",
     "tts:speechify": "bun scripts/tts-speechify.ts",
+    "social": "bun scripts/social.ts",
     "lint": "bun scripts/playbook.ts lint",
     "typecheck": "bun check",
     "preview": "bunx hyperframes preview",

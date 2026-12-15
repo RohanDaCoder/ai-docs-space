@@ -37,6 +37,16 @@ describe("parseMetadata", () => {
   test("throws listing missing fields", () => {
     expect(() => parseMetadata("## Tags\nfps\n")).toThrow(/longformTitle/);
   });
+
+  test("throws when Description: header is missing", () => {
+    const noHeader = md.replace("Description:\nLine one.\nLine two.", "Line one.\nLine two.");
+    expect(() => parseMetadata(noHeader)).toThrow(/longformDescription/);
+  });
+
+  test("inline Description: text on same line counts", () => {
+    const inline = md.replace("Description:\nLine one.\nLine two.", "Description: foo");
+    expect(parseMetadata(inline).longformDescription).toBe("foo");
+  });
 });
 
 describe("parseSlides", () => {
@@ -61,5 +71,14 @@ describe("upsertEnvValue", () => {
     expect(upsertEnvValue("A=1\nB=2\n", "B", "9")).toBe("A=1\nB=9\n");
     expect(upsertEnvValue("A=1\n", "C", "3")).toBe("A=1\nC=3\n");
     expect(upsertEnvValue("", "C", "3")).toBe("C=3\n");
+  });
+
+  test("treats $ patterns in replacement value literally", () => {
+    expect(upsertEnvValue("A=1\nB=2\n", "B", "x$&y")).toBe("A=1\nB=x$&y\n");
+    expect(upsertEnvValue("A=1\nB=2\n", "B", "$'$$")).toBe("A=1\nB=$'$$\n");
+  });
+
+  test("escapes key for RegExp", () => {
+    expect(upsertEnvValue("A.B=1\nAXB=2\n", "A.B", "9")).toBe("A.B=9\nAXB=2\n");
   });
 });

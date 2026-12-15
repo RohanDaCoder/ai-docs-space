@@ -56,8 +56,13 @@ export function parseMetadata(markdown: string): EpisodeMetadata {
   const block = (heading: string): string => sectionBody(markdown, heading);
   const titleOf = (heading: string): string =>
     block(heading).match(/^Title:\s*(.+)$/m)?.[1]?.trim() ?? "";
-  const descriptionOf = (heading: string): string =>
-    block(heading).replace(/^[\s\S]*?^Description:\s*\n/m, "").trim();
+  const descriptionOf = (heading: string): string => {
+    const match = block(heading).match(/^Description:[ \t]*([^\n]*)\n?([\s\S]*)$/m);
+    if (!match) return "";
+    const first = (match[1] ?? "").trim();
+    const rest = match[2] ?? "";
+    return `${first ? `${first}\n` : ""}${rest}`.trim();
+  };
 
   const meta: EpisodeMetadata = {
     longformTitle: titleOf("YouTube long-form"),
@@ -96,8 +101,9 @@ export function parseSlides(markdown: string): Slide[] {
 
 export function upsertEnvValue(text: string, key: string, value: string): string {
   const line = `${key}=${value}`;
-  const pattern = new RegExp(`^${key}=.*$`, "m");
-  if (pattern.test(text)) return text.replace(pattern, line);
+  const escaped = key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const pattern = new RegExp(`^${escaped}=.*$`, "m");
+  if (pattern.test(text)) return text.replace(pattern, () => line);
   return text.endsWith("\n") || text === "" ? `${text}${line}\n` : `${text}\n${line}\n`;
 }
 
@@ -193,14 +199,29 @@ export async function prepareEpisode(episode: string, flags: Flags): Promise<voi
   await ensureDir(socialDir);
 
   const missing: string[] = [];
+  const longformFlag = flags["video-longform"];
   const longformVideo =
-    (flags["video-longform"] as string | undefined) ??
-    (await latestRender(episode, "longform-16x9"));
+    typeof longformFlag === "string"
+      ? longformFlag
+      : longformFlag === undefined
+        ? await latestRender(episode, "longform-16x9")
+        : null;
+  const shortFlag = flags["video-short"];
   const shortVideo =
-    (flags["video-short"] as string | undefined) ??
-    (await latestRender(episode, "short-01-9x16"));
-  if (!longformVideo || !(await exists(longformVideo))) missing.push("long-form MP4 (renders/ or --video-longform)");
-  if (!shortVideo || !(await exists(shortVideo))) missing.push("short MP4 (renders/ or --video-short)");
+    typeof shortFlag === "string"
+      ? shortFlag
+      : shortFlag === undefined
+        ? await latestRender(episode, "short-01-9x16")
+        : null;
+  if (!longformVideo || typeof longformVideo !== "string" || !(await exists(longformVideo))) missing.push("long-form MP4 (renders/ or --video-longform)");
+  if (!shortVideo || typeof shortVideo !== "string" || !(await exists(shortVideo))) missing.push("short MP4 (renders/ or --video-short)");
+
+  for (const name of ["research.md", "credits.md", "retro.md"] as const) {
+    if (!(await exists(joinPath(epDir, name)))) missing.push(name);
+  }
+  const scriptsDir = joinPath(epDir, "scripts");
+  const scriptFiles = (await exists(scriptsDir)) ? listFiles(scriptsDir, "*.md") : [];
+  if (!scriptFiles.length) missing.push("scripts/*.md (at least one script)");
 
   const longCut = joinPath(epDir, "cuts", "longform-16x9");
   const shortCut = joinPath(epDir, "cuts", "short-01-9x16");
