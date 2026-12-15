@@ -1,0 +1,63 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: var(--ground); }
+    #s01-inner { position: absolute; inset: 0; padding: 100px 140px 180px; transform-origin: center center; display: flex; flex-direction: column; }
+    #s01-eyebrow { font-family: var(--mono); font-size: 28px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent); }
+    #s01-head { font-family: var(--display); font-size: 84px; line-height: 1.02; letter-spacing: -0.03em; color: var(--paper); margin-top: 22px; max-width: 1300px; }
+    #s01-main { margin-top: 54px; display: grid; grid-template-columns: 1fr 360px; gap: 80px; align-items: start; }
+    .s01-rowlabel { font-family: var(--mono); font-size: 21px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--paper-muted); display: flex; justify-content: space-between; margin-bottom: 12px; }
+    .s01-track { height: 34px; background: rgba(238,234,226,0.1); margin-bottom: 30px; }
+    .s01-fill { height: 100%; width: 100%; background: var(--accent); transform-origin: left center; transform: scaleX(0); }
+    #s01-fill2 { background: var(--accent-secondary); }
+    #s01-fill3 { background: var(--evidence); }
+    #s01-counterbox { border-top: 2px solid rgba(210,248,122,0.4); padding-top: 22px; }
+    #s01-count { font-family: var(--display); font-size: 110px; line-height: 1; color: var(--paper); letter-spacing: -0.03em; }
+    #s01-countlabel { font-family: var(--mono); font-size: 19px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--paper-muted); margin-top: 14px; line-height: 1.6; }
+    #s01-once { margin-top: 8px; font-family: var(--display); font-size: 52px; line-height: 1.1; color: var(--accent); opacity: 0; visibility: hidden; max-width: 1200px; }
+    #s01-result { margin-top: 34px; opacity: 0; visibility: hidden; }
+    #s01-numeral { font-family: var(--display); font-size: 150px; line-height: 1; letter-spacing: -0.03em; color: var(--paper); }
+    #s01-num { color: var(--accent); }
+    #s01-srclabel { font-family: var(--mono); font-size: 21px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--paper-muted); margin-top: 18px; line-height: 1.7; }
+  </style>
+  <div id="root" data-composition-id="s01" data-width="1920" data-height="1080">
+    <div id="s01-inner">
+      <div id="s01-eyebrow">Cold open</div>
+      <div id="s01-head">Every launch pays the same tax.</div>
+      <div id="s01-main">
+        <div id="s01-bars">
+          <div><div class="s01-rowlabel"><span>Parse</span><span>every launch</span></div><div class="s01-track"><div class="s01-fill" id="s01-fill1"></div></div></div>
+          <div><div class="s01-rowlabel"><span>Bytecode</span><span>every launch</span></div><div class="s01-track"><div class="s01-fill" id="s01-fill2"></div></div></div>
+          <div><div class="s01-rowlabel"><span>JIT tier-up</span><span>every launch</span></div><div class="s01-track"><div class="s01-fill" id="s01-fill3"></div></div></div>
+          <div id="s01-once">Compiled once — at build time. No JIT warm-up.</div>
+        </div>
+        <div id="s01-counterbox">
+          <div id="s01-count">1</div>
+          <div id="s01-countlabel">Launch<br />Then exit — the work is thrown away</div>
+        </div>
+      </div>
+      <div id="s01-result">
+        <div id="s01-numeral"><span id="s01-num">0.34 s</span> &rarr; <span id="s01-num2">0.16 s</span></div>
+        <div id="s01-srclabel">Claude Code welcome screen — The New Stack, Linux test</div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s01-inner", { scale: 1 }, { scale: 1.02, duration: 42.312, ease: "none" }, 0);
+    tl.fromTo("#s01-head", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" }, 0.1);
+    tl.fromTo("#s01-fill1", { scaleX: 0 }, { scaleX: 1, duration: 5, ease: "power2.out" }, 0.6);
+    tl.fromTo("#s01-fill2", { scaleX: 0 }, { scaleX: 1, duration: 4, ease: "power2.out" }, 5.496);
+    tl.fromTo("#s01-fill3", { scaleX: 0 }, { scaleX: 1, duration: 4, ease: "power2.out" }, 13.464);
+    const s01c = { v: 1 }; const s01cEl = document.querySelector("#s01-count");
+    tl.fromTo(s01c, { v: 1 }, { v: 4, duration: 12, ease: "none", onUpdate: function () { s01cEl.textContent = String(Math.round(s01c.v)); } }, 5.496);
+    tl.to(".s01-rowlabel, .s01-track", { opacity: 0.3, duration: 0.8, ease: "power2.inOut" }, 13.464);
+    tl.to("#s01-counterbox", { opacity: 0.35, duration: 0.8, ease: "power2.inOut" }, 13.464);
+    tl.to("#s01-once", { autoAlpha: 1, duration: 0.7, ease: "power3.out" }, 17.784);
+    tl.to("#s01-once", { autoAlpha: 0, duration: 0.5, ease: "power2.in" }, 29.8);
+    tl.to(".s01-rowlabel, .s01-track", { opacity: 0.12, duration: 0.6 }, 29.8);
+    tl.to("#s01-result", { autoAlpha: 1, duration: 0.7, ease: "power3.out" }, 30.624);
+    const s01n = { v: 0.34 }; const s01nEl = document.querySelector("#s01-num2");
+    tl.fromTo(s01n, { v: 0.34 }, { v: 0.16, duration: 3.5, ease: "power2.inOut", immediateRender: false, onUpdate: function () { s01nEl.textContent = s01n.v.toFixed(2) + " s"; } }, 37);
+    window.__timelines["s01"] = tl;
+  </script>
+</template>

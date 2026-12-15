@@ -1,0 +1,17 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: var(--ground); }
+    #s08-inner { position: absolute; inset: 0; transform-origin: center center; display: flex; align-items: center; justify-content: center; }
+    #s08-line { font-family: var(--display); font-size: 88px; line-height: 1.06; letter-spacing: -0.03em; color: var(--paper); text-align: center; max-width: 1350px; }
+    #s08-line span { color: var(--accent); }
+  </style>
+  <div id="root" data-composition-id="s08" data-width="1920" data-height="1080">
+    <div id="s08-inner"><div id="s08-line">Compile once.<br /><span>Launch instantly.</span></div></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s08-inner", { scale: 1 }, { scale: 1.015, duration: 4, ease: "none" }, 0);
+    tl.fromTo("#s08-line", { opacity: 0.55 }, { opacity: 1, duration: 2.5, ease: "none" }, 0);
+    window.__timelines["s08"] = tl;
+  </script>
+</template>

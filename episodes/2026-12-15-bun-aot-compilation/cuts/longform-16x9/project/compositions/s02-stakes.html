@@ -1,0 +1,76 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: var(--ground); }
+    #s02-inner { position: absolute; inset: 0; padding: 100px 140px 180px; transform-origin: center center; display: flex; flex-direction: column; }
+    #s02-eyebrow { font-family: var(--mono); font-size: 28px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent); }
+    #s02-head { font-family: var(--display); font-size: 76px; line-height: 1.04; letter-spacing: -0.03em; color: var(--paper); margin-top: 22px; max-width: 1400px; }
+    #s02-main { margin-top: 48px; display: grid; grid-template-columns: 640px 1fr; gap: 90px; align-items: start; }
+    .s02-card { border: 1px solid rgba(238,234,226,0.22); padding: 22px 26px; margin-bottom: 18px; font-family: var(--mono); font-size: 24px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--paper); opacity: 0; visibility: hidden; }
+    .s02-card span { color: var(--paper-muted); font-size: 19px; display: block; margin-top: 8px; letter-spacing: 0.12em; }
+    #s02-stage { position: relative; height: 430px; }
+    .s02-panel { position: absolute; inset: 0; opacity: 0; visibility: hidden; display: flex; flex-direction: column; justify-content: center; }
+    #s02-donutwrap { display: flex; align-items: center; gap: 44px; }
+    #s02-donutlabel { font-family: var(--display); font-size: 56px; line-height: 1.12; color: var(--paper); }
+    #s02-donutsub { font-family: var(--mono); font-size: 20px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--accent-secondary); margin-top: 20px; line-height: 1.7; }
+    #s02-stamp { font-family: var(--mono); font-size: 30px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--paper); border: 2px solid var(--accent); padding: 28px 32px; line-height: 1.6; max-width: 760px; }
+    #s02-stamp span { color: var(--paper-muted); font-size: 21px; display: block; margin-top: 10px; }
+    #s02-badge { font-family: var(--display); font-size: 64px; line-height: 1.08; color: var(--paper); }
+    #s02-badge span { color: var(--evidence); }
+    #s02-q { font-family: var(--display); font-size: 72px; line-height: 1.08; letter-spacing: -0.02em; color: var(--accent); }
+    #s02-qsub { font-family: var(--mono); font-size: 21px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--paper-muted); margin-top: 22px; line-height: 1.7; }
+  </style>
+  <div id="root" data-composition-id="s02" data-width="1920" data-height="1080">
+    <div id="s02-inner">
+      <div id="s02-eyebrow">Stakes</div>
+      <div id="s02-head">Every fresh session pays it again.</div>
+      <div id="s02-main">
+        <div id="s02-cards">
+          <div class="s02-card" id="s02-card1">Scripts<span>fresh process &middot; fresh tax</span></div>
+          <div class="s02-card" id="s02-card2">Terminals<span>fresh process &middot; fresh tax</span></div>
+          <div class="s02-card" id="s02-card3">Coding agents<span>fresh process &middot; fresh tax</span></div>
+        </div>
+        <div id="s02-stage">
+          <div class="s02-panel" id="s02-panel-donut">
+            <div id="s02-donutwrap">
+              <svg width="300" height="300" viewBox="0 0 300 300" data-layout-ignore>
+                <circle cx="150" cy="150" r="118" fill="none" stroke="rgba(238,234,226,0.15)" stroke-width="34"></circle>
+                <circle id="s02-arc" cx="150" cy="150" r="118" fill="none" stroke="#e0a33e" stroke-width="34" stroke-dasharray="371 742" transform="rotate(-90 150 150)"></circle>
+                <text x="150" y="168" text-anchor="middle" font-family="JetBrains Mono" font-size="54" fill="#eeeae2">&asymp;&frac12;</text>
+              </svg>
+              <div><div id="s02-donutlabel">CPU time compiling on demand</div><div id="s02-donutsub">Sumner talk claim — his workload, not a universal law</div></div>
+            </div>
+          </div>
+          <div class="s02-panel" id="s02-panel-stamp">
+            <div id="s02-stamp">Dec 2026 preview<span>Claude Code — AOT binaries on every platform</span></div>
+          </div>
+          <div class="s02-panel" id="s02-panel-badge">
+            <div id="s02-badge">Still <span>experimental.</span></div>
+            <div style="font-family:var(--mono);font-size:20px;letter-spacing:0.16em;text-transform:uppercase;color:var(--paper-muted);margin-top:20px;line-height:1.7">Canary / preview builds — not in a stable release</div>
+          </div>
+          <div class="s02-panel" id="s02-panel-q">
+            <div id="s02-q">How Bun stopped JIT-compiling your app on every launch.</div>
+            <div id="s02-qsub">Compiling it once, ahead of time — the question is when paying pays off</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s02-inner", { scale: 1 }, { scale: 1.02, duration: 50.592, ease: "none" }, 0);
+    tl.fromTo("#s02-head", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" }, 0.1);
+    tl.to("#s02-card1", { autoAlpha: 1, duration: 0.6, ease: "power3.out" }, 0.4);
+    tl.to("#s02-card2", { autoAlpha: 1, duration: 0.6, ease: "power3.out" }, 1.8);
+    tl.to("#s02-card3", { autoAlpha: 1, duration: 0.6, ease: "power3.out" }, 3.2);
+    tl.to("#s02-panel-donut", { autoAlpha: 1, duration: 0.8, ease: "power3.out" }, 6.624);
+    tl.fromTo("#s02-arc", { strokeDasharray: "0 742" }, { strokeDasharray: "371 742", duration: 2.5, ease: "power2.out" }, 6.8);
+    tl.to("#s02-cards", { opacity: 0.35, duration: 0.8 }, 15.744);
+    tl.to("#s02-panel-donut", { autoAlpha: 0, duration: 0.6, ease: "power2.in" }, 20.9);
+    tl.to("#s02-panel-stamp", { autoAlpha: 1, duration: 0.7, ease: "power3.out" }, 21.504);
+    tl.to("#s02-panel-stamp", { autoAlpha: 0, duration: 0.6, ease: "power2.in" }, 30.0);
+    tl.to("#s02-panel-badge", { autoAlpha: 1, duration: 0.7, ease: "power3.out" }, 30.6);
+    tl.to("#s02-panel-badge", { autoAlpha: 0, duration: 0.6, ease: "power2.in" }, 38.3);
+    tl.to("#s02-panel-q", { autoAlpha: 1, duration: 0.8, ease: "power3.out" }, 38.904);
+    window.__timelines["s02"] = tl;
+  </script>
+</template>
