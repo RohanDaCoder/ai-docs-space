@@ -42,7 +42,7 @@ A tech explainer built as a short documentary. The film follows the frame budget
 - Long-form: 1920x1080, 24 fps, 16:9, 6-12 minutes. Short: 1080x1920, 30 fps, 9:16, 60-90 seconds.
 - Viewer language: English for narration, on-screen text, captions, titles, and thumbnail alt text. All repository prose stays English.
 - Text-driven draft: the English voice is not selected in the voice registry, so the agent drafts the cue sheet and the operator converts it. The draft render carries the story with on-screen text and an original synthesized score.
-- No external images or footage. All visuals are original CSS, SVG, and type. No fabricated screenshots, logos, or likenesses.
+- Compositions use original CSS, SVG, and type plus licensed photographic plates from the shared assets pool (PD/CC0/CC-BY; see `credits.md`). No game footage, fabricated screenshots, logos, or likenesses in compositions; thumbnails use operator-supplied GTA VI reference imagery.
 - Keep text out of the lower third on long-form and outside the top/bottom platform safe areas on short. No held text overlap.
 - Music is original and synthesized locally; no third-party samples.
 

@@ -83,7 +83,7 @@ Rules:
 | Frame-budget bars at 33.3ms and 16.7ms | Original CSS bars; arithmetic from 30/60fps | original | n/a |
 | Score | Original synthesized audio; no third-party samples | original | n/a |
 
-No external images, footage, logos, or screenshots are used. All diagrams are labeled as schematics where they could be mistaken for real captures.
+Compositions use original CSS/SVG diagrams and type plus licensed photographic plates from the shared assets pool (PD/CC0/CC-BY — see `credits.md`); no game footage, logos, screenshots, or artwork appear in compositions. All diagrams are labeled as schematics where they could be mistaken for real captures. Thumbnails (never shown in-video) use operator-supplied GTA VI reference imagery.
 
 ## Open questions
 

@@ -21,7 +21,7 @@ Chapters
 
 Sources: Take-Two Interactive, Digital Foundry, 80.lv, TechRadar, Wccftech, IGN, and Wikipedia. Full research and credits are recorded with the episode.
 
-No third-party footage or images. All visuals are original type, diagrams, and rules; the score is original and synthesized locally. Fonts are SIL Open Font License 1.1.
+No third-party game footage or artwork in-video. Visuals combine original type, diagrams, and rules with licensed photographic plates (PD/CC0/CC-BY; see `credits.md`); thumbnails use operator-supplied GTA VI reference imagery. The score is original and synthesized locally. Fonts are SIL Open Font License 1.1.
 
 ## YouTube Short
 
@@ -51,10 +51,11 @@ Decision framework per `PLAYBOOK.md` section 9, rule 7, filled for this episode.
 Recorded 2026-12-15; the Studio AI-use field is set by the operator at publish.
 
 - Realistic AI imagery of a real person/event? No. The film uses original type,
-  diagrams, and rules only (`credits.md`: no external footage or images, no
-  likenesses); diagrams that could be mistaken for a capture are labeled
-  "schematic". Nothing depicts a real person saying or doing something they
-  did not, and no real event or place is altered.
+  diagrams, and rules plus licensed photographic plates (PD/CC0/CC-BY pool
+  imagery; see `credits.md`: no game footage, screenshots, logos, artwork, or
+  likenesses in compositions); diagrams that could be mistaken for a capture are
+  labeled "schematic". Nothing depicts a real person saying or doing something
+  they did not, and no real event or place is altered.
 - AI narration? Yes. Narration voices are AI-generated TTS voices (generated
   cue audio wired into both cuts; see `retro.md` addendum, 2026-12-14). They
   are not a real person's voice and do not imitate a named real person.
