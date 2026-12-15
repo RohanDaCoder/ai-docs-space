@@ -1,5 +1,14 @@
 import { describe, expect, test } from "bun:test";
-import { injectSlidesJson, parseMetadata, parseSlides, upsertEnvValue } from "../scripts/social.ts";
+import {
+  buildAuthUrl,
+  buildVideoBody,
+  findThumbnailFile,
+  injectSlidesJson,
+  parseMetadata,
+  parseSlides,
+  sniffThumbnailMimeType,
+  upsertEnvValue,
+} from "../scripts/social.ts";
 
 describe("parseMetadata", () => {
   const md = [
@@ -91,5 +100,46 @@ describe("upsertEnvValue", () => {
 
   test("escapes key for RegExp", () => {
     expect(upsertEnvValue("A.B=1\nAXB=2\n", "A.B", "9")).toBe("A.B=9\nAXB=2\n");
+  });
+});
+
+describe("buildAuthUrl", () => {
+  test("requests offline youtube.upload scope", () => {
+    const url = buildAuthUrl("cid123");
+    expect(url).toContain("accounts.google.com/o/oauth2/v2/auth");
+    expect(url).toContain("client_id=cid123");
+    expect(url).toContain(encodeURIComponent("https://www.googleapis.com/auth/youtube.upload"));
+    expect(url).toContain("access_type=offline");
+    expect(url).toContain("prompt=consent");
+  });
+});
+
+describe("buildVideoBody", () => {
+  test("builds snippet+status with category 28", () => {
+    const body = buildVideoBody({ title: "T", description: "D", tags: ["a", "b"] }, "unlisted") as {
+      snippet: { title: string; categoryId: string; defaultLanguage: string };
+      status: { privacyStatus: string; madeForKids: boolean };
+    };
+    expect(body.snippet.title).toBe("T");
+    expect(body.snippet.categoryId).toBe("28");
+    expect(body.snippet.defaultLanguage).toBe("en");
+    expect(body.status.privacyStatus).toBe("unlisted");
+    expect(body.status.madeForKids).toBe(false);
+  });
+});
+
+describe("thumbnail helpers", () => {
+  test("finds a thumbnail by prefix regardless of extension", () => {
+    expect(findThumbnailFile(["thumbnail-longform.png", "youtube-longform.mp4"], "thumbnail-longform")).toBe(
+      "thumbnail-longform.png",
+    );
+    expect(findThumbnailFile(["thumbnail-short.jpg"], "thumbnail-longform")).toBeNull();
+    expect(findThumbnailFile([], "thumbnail-longform")).toBeNull();
+  });
+
+  test("sniffs JPEG and PNG magic bytes", () => {
+    expect(sniffThumbnailMimeType(new Uint8Array([0xff, 0xd8, 0xff, 0xe0]))).toBe("image/jpeg");
+    expect(sniffThumbnailMimeType(new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d]))).toBe("image/png");
+    expect(sniffThumbnailMimeType(new Uint8Array([0x00, 0x01]))).toBe("application/octet-stream");
   });
 });

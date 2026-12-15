@@ -1,5 +1,6 @@
 import {
   ROOT,
+  baseName,
   capture,
   cliVersion,
   copyFile,
@@ -383,6 +384,334 @@ export async function carouselEpisode(episode: string): Promise<void> {
   log(`carousel ${episode}  ${names.length} slide(s) -> ${relativeToRoot(outDir)}`);
 }
 
+const TOKEN_URL = "https://oauth2.googleapis.com/token";
+const UPLOAD_URL = "https://www.googleapis.com/upload/youtube/v3/videos";
+const REDIRECT_URI = "http://127.0.0.1:8765";
+
+export function buildAuthUrl(clientId: string): string {
+  const params = new URLSearchParams({
+    client_id: clientId,
+    redirect_uri: REDIRECT_URI,
+    response_type: "code",
+    scope: "https://www.googleapis.com/auth/youtube.upload",
+    access_type: "offline",
+    prompt: "consent",
+  });
+  return `https://accounts.google.com/o/oauth2/v2/auth?${params}`;
+}
+
+export function buildVideoBody(
+  meta: { title: string; description: string; tags: string[] },
+  privacy: string,
+): unknown {
+  return {
+    snippet: {
+      title: meta.title,
+      description: meta.description,
+      tags: meta.tags,
+      categoryId: "28",
+      defaultLanguage: "en",
+      defaultAudioLanguage: "en",
+    },
+    // madeForKids:false is the load-bearing status field. selfDeclaredMadeForKids
+    // is omitted: its insert semantics are API-derived/uncertain, and sending it
+    // risks a rejected insert for no benefit.
+    status: { privacyStatus: privacy, madeForKids: false },
+  };
+}
+
+export function findThumbnailFile(files: readonly string[], prefix: string): string | null {
+  const stem = `${prefix}.`;
+  const matches = files.filter((file) => file.startsWith(stem)).sort();
+  return matches[0] ?? null;
+}
+
+export function sniffThumbnailMimeType(bytes: Uint8Array): string {
+  if (bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) return "image/jpeg";
+  if (bytes.length >= 4 && bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47) return "image/png";
+  return "application/octet-stream";
+}
+
+async function resolveThumbnail(kit: string, prefix: string): Promise<string | null> {
+  if (!(await exists(kit))) return null;
+  const name = findThumbnailFile(listFiles(kit, `${prefix}.*`), prefix);
+  return name ? joinPath(kit, name) : null;
+}
+
+function requireEnv(name: string): string {
+  const value = process.env[name];
+  if (!value) die(`${name} is not set (add it to .env; see docs/social.md)`);
+  return value;
+}
+
+interface TokenResponse {
+  access_token?: string;
+  refresh_token?: string;
+  error?: string;
+  error_description?: string;
+}
+
+async function tokenRequest(body: Record<string, string>): Promise<{ access_token: string; refresh_token?: string }> {
+  const response = await fetch(TOKEN_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams(body),
+  });
+  let data: TokenResponse;
+  try {
+    data = (await response.json()) as TokenResponse;
+  } catch {
+    die(`token request failed (${response.status}): invalid JSON response`);
+  }
+  if (!response.ok || !data.access_token) {
+    die(`token request failed (${response.status}): ${data.error_description ?? data.error ?? "no access_token"}`);
+  }
+  return { access_token: data.access_token, refresh_token: data.refresh_token };
+}
+
+async function readOneLineFromStdin(): Promise<string> {
+  const decoder = new TextDecoder();
+  let text = "";
+  const reader = Bun.stdin.stream().getReader();
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (value) text += decoder.decode(value, { stream: true });
+      if (text.includes("\n")) break;
+    }
+  } catch {
+    // Fall through with whatever was decoded before EOF/error.
+  }
+  text += decoder.decode();
+  await reader.cancel().catch(() => undefined);
+  return (text.split("\n")[0] ?? "").trim();
+}
+
+export async function authCommand(): Promise<void> {
+  const clientId = requireEnv("YOUTUBE_CLIENT_ID");
+  const clientSecret = requireEnv("YOUTUBE_CLIENT_SECRET");
+  log("Open this URL, approve access, then paste the code (or full redirect URL) from the browser address bar:");
+  log(buildAuthUrl(clientId));
+  process.stdout.write("code: ");
+  const answer = await readOneLineFromStdin();
+  const pasted = answer.match(/[?&]code=([^&\s]+)/)?.[1] ?? answer;
+  if (!pasted) die("no authorization code received");
+  let code = pasted;
+  try {
+    code = decodeURIComponent(pasted);
+  } catch {
+    // Keep the pasted value as-is if it is not valid percent-encoding.
+  }
+  const tokens = await tokenRequest({
+    client_id: clientId,
+    client_secret: clientSecret,
+    code,
+    grant_type: "authorization_code",
+    redirect_uri: REDIRECT_URI,
+  });
+  if (!tokens.refresh_token) die("Google returned no refresh_token (force prompt=consent and retry)");
+  const envPath = joinPath(ROOT, ".env");
+  const current = (await exists(envPath)) ? await readText(envPath) : "";
+  await writeText(envPath, upsertEnvValue(current, "YOUTUBE_REFRESH_TOKEN", tokens.refresh_token));
+  log("saved    YOUTUBE_REFRESH_TOKEN to .env (value not shown)");
+}
+
+async function freshAccessToken(): Promise<string> {
+  const data = await tokenRequest({
+    client_id: requireEnv("YOUTUBE_CLIENT_ID"),
+    client_secret: requireEnv("YOUTUBE_CLIENT_SECRET"),
+    refresh_token: requireEnv("YOUTUBE_REFRESH_TOKEN"),
+    grant_type: "refresh_token",
+  });
+  return data.access_token;
+}
+
+async function resumableUpload(accessToken: string, filePath: string, body: unknown): Promise<string> {
+  const size = Bun.file(filePath).size;
+  const init = await fetch(`${UPLOAD_URL}?uploadType=resumable&part=snippet,status`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+      "Content-Type": "application/json",
+      "X-Upload-Content-Type": "video/mp4",
+      "X-Upload-Content-Length": String(size),
+    },
+    body: JSON.stringify(body),
+  });
+  const location = init.headers.get("location");
+  if (!init.ok || !location) throw new Error(`upload init failed (${init.status}): ${await init.text()}`);
+  const put = await fetch(location, {
+    method: "PUT",
+    headers: { "Content-Type": "video/mp4", "Content-Length": String(size) },
+    body: Bun.file(filePath),
+  });
+  let data: { id?: string; error?: { message?: string } };
+  try {
+    data = (await put.json()) as { id?: string; error?: { message?: string } };
+  } catch {
+    throw new Error(`upload failed (${put.status}): invalid JSON response`);
+  }
+  if (!put.ok || !data.id) throw new Error(`upload failed (${put.status}): ${data.error?.message ?? "no video id"}`);
+  return data.id;
+}
+
+async function setThumbnail(accessToken: string, videoId: string, thumbPath: string): Promise<void> {
+  const buffer = await Bun.file(thumbPath).arrayBuffer();
+  const mime = sniffThumbnailMimeType(new Uint8Array(buffer));
+  if (mime === "application/octet-stream") {
+    throw new Error(`thumbnail ${relativeToRoot(thumbPath)} is not JPEG or PNG (magic bytes unrecognised)`);
+  }
+  const form = new FormData();
+  form.append("file", new Blob([buffer], { type: mime }), baseName(thumbPath));
+  const response = await fetch(
+    `https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId=${encodeURIComponent(videoId)}`,
+    { method: "POST", headers: { Authorization: `Bearer ${accessToken}` }, body: form },
+  );
+  if (!response.ok) throw new Error(`thumbnail upload failed for ${videoId} (${response.status})`);
+}
+
+function flagTrue(flags: Flags, key: string): boolean {
+  return flags[key] === true || flags[key] === "true";
+}
+
+export async function uploadYouTube(episode: string, flags: Flags): Promise<void> {
+  const epDir = await episodeDir(episode);
+  const socialDir = socialDirOf(epDir);
+  const metadataPath = joinPath(socialDir, "metadata.md");
+  const manifestPath = joinPath(socialDir, "manifest.json");
+  const privacy = flagTrue(flags, "private") ? "private" : flagTrue(flags, "public") ? "public" : "unlisted";
+  const dryRun = flagTrue(flags, "dry-run");
+  const force = flagTrue(flags, "force");
+  const kit = kitDir(episode);
+
+  let meta: EpisodeMetadata | null = null;
+  let metaError: string | null = null;
+  if (!(await exists(metadataPath))) {
+    metaError = `missing ${metadataPath} (run prepare first)`;
+  } else {
+    try {
+      meta = parseMetadata(await readText(metadataPath));
+    } catch (error) {
+      metaError = error instanceof Error ? error.message : String(error);
+    }
+  }
+  if (metaError && !dryRun) die(metaError);
+  if (metaError) warn(metaError);
+
+  const storedManifest = await readJson<SocialManifest | null>(manifestPath, null);
+  const manifestMissing = storedManifest === null;
+  if (manifestMissing && !dryRun) die(`missing ${manifestPath} (run prepare first)`);
+  if (manifestMissing) {
+    warn(`missing manifest ${relativeToRoot(manifestPath)} (run prepare first); dry-run assumes no prior uploads`);
+  }
+  const manifest: SocialManifest = storedManifest ?? {
+    episode,
+    preparedAt: "",
+    youtubeLongform: { file: "youtube-longform.mp4", videoId: null, url: null, privacy: null },
+    youtubeShort: { file: "youtube-short.mp4", videoId: null, url: null, privacy: null },
+    instagramReel: { file: "instagram-reel.mp4", postedUrl: null },
+    carousel: { files: [], postedUrl: null },
+  };
+
+  const jobs = [
+    {
+      entry: manifest.youtubeLongform,
+      label: "long-form",
+      title: meta?.longformTitle ?? "(missing metadata)",
+      description: meta?.longformDescription ?? "",
+      thumbPrefix: "thumbnail-longform",
+    },
+    {
+      entry: manifest.youtubeShort,
+      label: "short",
+      title: meta?.shortTitle ?? "(missing metadata)",
+      description: meta?.shortDescription ?? "",
+      thumbPrefix: "thumbnail-short",
+    },
+  ];
+  const planned = [];
+  for (const job of jobs) {
+    const videoPath = joinPath(kit, job.entry.file);
+    planned.push({
+      ...job,
+      videoPath,
+      videoPresent: await exists(videoPath),
+      thumbPath: await resolveThumbnail(kit, job.thumbPrefix),
+    });
+  }
+
+  if (dryRun) {
+    let uploads = 0;
+    for (const job of planned) {
+      const alreadyUploaded = Boolean(job.entry.videoId) && !force;
+      if (!alreadyUploaded) uploads += 1;
+      const action = alreadyUploaded ? "skip (already uploaded)" : "upload";
+      const videoState = job.videoPresent ? relativeToRoot(job.videoPath) : `missing (${relativeToRoot(job.videoPath)})`;
+      const thumbState = job.thumbPath
+        ? relativeToRoot(job.thumbPath)
+        : `missing (${job.thumbPrefix}.* in ${relativeToRoot(kit)})`;
+      log(`${action} ${job.entry.file}  privacy=${privacy}  title="${job.title}"  video=${videoState}  thumbnail=${thumbState}`);
+      if (job.entry.videoId) log(`  already on YouTube: ${job.entry.url ?? job.entry.videoId}`);
+    }
+    log(`dry-run quota estimate: ${uploads * 1650} units (${uploads} video(s) x (1600 insert + 50 thumbnail))`);
+    log("dry-run no network calls were made and no YouTube env vars were required");
+    return;
+  }
+
+  if (!meta) die(metaError ?? `missing ${metadataPath} (run prepare first)`);
+
+  // Fail closed before any network/token work: both the video and a
+  // prefix-resolved thumbnail must exist for every job we will upload.
+  const missing: string[] = [];
+  if (!(await exists(kit))) missing.push(`kit dir ${relativeToRoot(kit)} (run prepare first)`);
+  for (const job of planned) {
+    if (job.entry.videoId && !force) continue;
+    if (!job.videoPresent) missing.push(`video ${relativeToRoot(job.videoPath)} (run prepare first)`);
+    if (!job.thumbPath) missing.push(`thumbnail ${job.thumbPrefix}.* in ${relativeToRoot(kit)} (run prepare first)`);
+  }
+  if (missing.length) {
+    for (const item of missing) warn(`missing: ${item}`);
+    die(`cannot upload ${episode}: ${missing.length} asset(s) missing`);
+  }
+
+  const accessToken = await freshAccessToken();
+  for (let index = 0; index < planned.length; index += 1) {
+    const job = planned[index]!;
+    if (job.entry.videoId && !force) {
+      log(`skip    ${job.entry.file} already on YouTube (${job.entry.url})`);
+      continue;
+    }
+    let uploadedId: string | null = null;
+    try {
+      const body = buildVideoBody({ title: job.title, description: job.description, tags: meta.tags }, privacy);
+      uploadedId = await resumableUpload(accessToken, job.videoPath, body);
+      // Record the id before the thumbnail step so a thumbnail/quota failure
+      // is resume-safe and never re-uploads a duplicate video.
+      job.entry.videoId = uploadedId;
+      job.entry.url = `https://youtu.be/${uploadedId}`;
+      job.entry.privacy = privacy;
+      await writeJson(manifestPath, manifest);
+      await setThumbnail(accessToken, uploadedId, job.thumbPath!);
+      log(`uploaded ${job.entry.file} -> ${job.entry.url} (${privacy})`);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      const remaining = planned.filter((candidate, candidateIndex) => {
+        if (candidateIndex < index) return false;
+        if (candidateIndex === index) return !uploadedId;
+        return !(candidate.entry.videoId && !force);
+      }).length;
+      warn(`stopping: ${message}`);
+      warn(`remaining: ${remaining} video(s); manifest holds completed uploads — re-run resumes the rest`);
+      if (uploadedId) {
+        warn(`uploaded but thumbnail step did not finish: https://youtu.be/${uploadedId} (recorded in manifest; set the thumbnail in Studio or re-run with valid kit assets)`);
+      }
+      process.exit(1);
+    }
+  }
+  log("done    publish from YouTube Studio when ready (uploads are unlisted by default)");
+}
+
 async function main(): Promise<void> {
   const { positional, flags } = parseArgs(process.argv.slice(2));
   const command = positional[0];
@@ -397,7 +726,16 @@ async function main(): Promise<void> {
     await carouselEpisode(episode);
     return;
   }
-  die("usage: bun run social -- prepare|carousel|auth|upload-youtube (auth/upload-youtube arrive in later tasks)");
+  if (command === "auth") {
+    await authCommand();
+    return;
+  }
+  if (command === "upload-youtube") {
+    if (!episode) die("usage: bun run social -- upload-youtube <episode-id> [--dry-run] [--private|--public|--unlisted]");
+    await uploadYouTube(episode, flags);
+    return;
+  }
+  die("usage: bun run social -- prepare|carousel|auth|upload-youtube");
 }
 
 if (import.meta.main) {
