@@ -66,7 +66,7 @@ default; A/B is an optional publish-time overlay on top of it.
   watch-time share (Winner / Performed Same / Inconclusive), not CTR alone. Changing a
   title or thumbnail mid-test stops it.
 - **Record:** write the outcome (variant, variable changed, result) in the episode
-  retro Experiments table.
+  retro Audience results table.
 
 ## Agent workflow
 

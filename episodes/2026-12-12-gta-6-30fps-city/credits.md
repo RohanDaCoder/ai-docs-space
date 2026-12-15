@@ -14,14 +14,14 @@ Every asset used in any cut, recorded at download time. A missing row means the 
 | Localized weather grid | `project/compositions/` | Original CSS grid | original | AI Docs Space | license / watermark / fact / resolution |
 | Frame-budget bars | `project/compositions/` | Original CSS bars; arithmetic from 30/60fps | original | AI Docs Space | license / watermark / fact / resolution |
 
-No external images, footage, logos, screenshots, or likenesses are used. Diagrams that could be mistaken for a capture are labeled "schematic" in the composition.
+No external images, footage, logos, screenshots, or likenesses are used in compositions. Thumbnails (release assets, never shown in-video) are operator-generated from `thumbnail.md` prompts using operator-supplied GTA VI reference imagery — see the Thumbnail row below. Diagrams that could be mistaken for a capture are labeled "schematic" in the composition.
 
 ## Audio
 
 | Asset | File | Source | License | Notes |
 |---|---|---|---|---|
-| Narration | `tts/cues.md` | TTS cue sheet, operator conversion pending | generated | English voice not selected in the voice registry; this draft ships text-driven |
-| Thumbnail | `assets/img/thumbnail.jpg` | generated from `thumbnail.md` by the operator | operator-owned | not generated yet |
+| Narration | `project/assets/vo/` (per cut) | Generated from `tts/cues.md`: Speechify `simba-3.5` voice `geffen_32` (94 cues, `scripts/tts-speechify.ts`) + Google Gemini TTS `Alnilam` (12 cues, quota-limited first batch) | generated | Wired into both cuts (see `retro.md` VO addendum); cue sheets remain `status: draft` pending ASR verification |
+| Thumbnail | `assets/img/thumbnail.png` (both cuts) | Operator-generated from `thumbnail.md` prompts using operator-supplied GTA VI reference images (long-form includes the GTA 6 logo and both protagonists from those references) | operator-owned (includes operator-supplied third-party game artwork) | Generated 2026-12-15, `status: ready`; hook text baked in by the generator |
 | Music bed (long-form) | `assets/audio/score-longform.mp3` | Original synthesized score, generated locally with numpy and FFmpeg | original | no third-party samples |
 | Music bed (short) | `assets/audio/score-short.mp3` | Original synthesized score, generated locally with numpy and FFmpeg | original | no third-party samples |
 
@@ -45,4 +45,4 @@ All fonts are SIL Open Font License 1.1, shipped from `brand/fonts/`. See `brand
 
 ## Release copy
 
-GTA 6 just had the biggest launch in entertainment history: $3.79 billion in a day, 32.5 million pre-orders, and a 99 on Metacritic. It also runs at 30 frames per second on every console. This short documentary follows the frame budget instead of the feature list, through the hand-built NPCs, the ray-traced light, and the localized weather that make Leonida feel alive. Text-driven with an original synthesized score. Sources: Take-Two Interactive, Digital Foundry, 80.lv, TechRadar, Wccftech, and IGN. No third-party footage or images.
+GTA 6 just had the biggest launch in entertainment history: $3.79 billion in a day, 32.5 million pre-orders, and a 99 on Metacritic. It also runs at 30 frames per second on every console. This short documentary follows the frame budget instead of the feature list, through the hand-built NPCs, the ray-traced light, and the localized weather that make Leonida feel alive. Narrated, with an original synthesized score. Sources: Take-Two Interactive, Digital Foundry, 80.lv, TechRadar, Wccftech, and IGN. No third-party footage or images in-video.
