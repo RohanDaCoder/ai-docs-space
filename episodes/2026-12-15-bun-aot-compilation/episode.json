@@ -1,0 +1,19 @@
+{
+  "id": "2026-12-15-bun-aot-compilation",
+  "title": "Bun AOT: Compile Once, Launch Instantly",
+  "createdAt": "2026-12-15T10:06:06.687Z",
+  "language": "en",
+  "preset": "botanical-archive",
+  "cuts": [
+    {
+      "id": "longform-16x9",
+      "type": "longform",
+      "preset": "botanical-archive"
+    },
+    {
+      "id": "short-01-9x16",
+      "type": "short",
+      "preset": "signal-dark"
+    }
+  ]
+}
