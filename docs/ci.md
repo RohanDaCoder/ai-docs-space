@@ -6,10 +6,16 @@ Public repository, GitHub-hosted runners, free minutes. CI is the render farm an
 
 | Workflow | Trigger | Job |
 |---|---|---|
-| `validate.yml` | PR | language lint, playbook lint, required files, snapshots, PR comment |
-| `render.yml` | PR | full draft render of changed cuts, FFprobe check, artifact |
-| `release.yml` | tag `release/**` | delivery render, FFprobe + loudness check, GitHub Release |
-| `metrics.yml` | push to `main` + weekly | append run metrics, flag regressions |
+| `validate.yml` | PR | 🧭 changed cuts → 🔎 lint, 📁 required files, 📸 check + snapshots → 🧪 Validate Bot report |
+| `render.yml` | PR | 🧭 changed cuts → 🎬 full draft render, 🔎 FFprobe, 📦 artifact → 🍿 Render Bot report |
+| `release.yml` | tag `release/**` | 🚀 delivery render, 🔎 FFprobe + 🔊 loudness, GitHub Release (🚀 Release Bot) |
+| `metrics.yml` | push to `main` + weekly | 📊 append run metrics to the step summary, flag regressions (📊 Metrics Bot) |
+
+Job and step names carry emojis so the Checks list scans at a glance
+(🧭 📌 🥟 💾 🎞️ 🛠️ 🔍 📸 📁 🎬 📤 💬). Action majors are pinned to Node 24
+runtimes (`actions/checkout@v7`, `actions/cache@v6`,
+`actions/upload-artifact@v7`); a "Node.js 20 is deprecated" annotation means
+a pin slipped back to a Node 20 major — upgrade it deliberately.
 
 ## PR behaviour
 
@@ -17,6 +23,32 @@ Public repository, GitHub-hosted runners, free minutes. CI is the render farm an
 - Only changed cuts render. `bun run ci -- changed-cuts` builds the matrix.
 - Draft quality only. Delivery quality is reserved for release tags.
 - Artifacts are retained for 7 days.
+- 🧪 Validate Bot and 🍿 Render Bot each maintain **one** upserted comment per
+  PR (hidden marker in the body). Pushes edit the existing comment instead of
+  posting duplicates.
+
+## Bot personas
+
+All automation posts as `github-actions[bot]` — that is GitHub's Actions
+identity, and it cannot be split per job without separate bot accounts. The
+persona is therefore carried in the message itself, so a reader always knows
+which part of the system spoke:
+
+| Persona | Marker | Posts to | What it says |
+|---|---|---|---|
+| 🧪 Validate Bot | `<!-- ai-docs:validate-bot -->` | PR comment (upsert) + step summary | lint / files / check & snapshot results |
+| 🍿 Render Bot | `<!-- ai-docs:render-bot -->` | PR comment (upsert) + step summary | draft render result, cuts, artifact names |
+| 🚀 Release Bot | — (release notes footer) | GitHub Release + step summary | episode, cut, version, MP4 and thumbnail |
+| 📊 Metrics Bot | — (`::error::` annotations) | step summary only | recorded runs, regressions |
+
+Rules:
+
+- A bot only ever edits **its own** comment: the upsert search matches the
+  bot author (`github-actions[bot]`) **and** the persona marker.
+- Comments by the operator account (`RohanDaCoder`) are the human speaking.
+  Bots never edit, reply to, or speak over them.
+- Report jobs add nothing else: `pull-requests: write` exists only on the two
+  report jobs, and both skip fork PRs (their token is read-only).
 
 ## Release behaviour
 
@@ -29,6 +61,8 @@ Public repository, GitHub-hosted runners, free minutes. CI is the render farm an
 - PR workflows run with `permissions: contents: read` and no secrets.
 - Never use `pull_request_target`.
 - Release workflows run only on protected tags with `contents: write`.
+- The only `pull-requests: write` grants are the Validate Bot and Render Bot
+  report jobs; they edit only their own marked comments.
 - Do not run PR code on a self-hosted runner.
 - First-time contributors may need manual approval; keep that setting on.
 
