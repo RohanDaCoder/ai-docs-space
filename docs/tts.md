@@ -231,102 +231,17 @@ bun run tts:speechify -- <episode-id> <cut> --force         # regenerate existin
   round-trip per `docs/voices.md` first, then set `status: ready` and run
   `bun run tts -- check <episode> <cut> --release`.
 
-## Browser generation (Gemini web UI)
+## Browser Gemini generation (parked 2026-12-15)
 
-`scripts/tts-browser.ts` drives the Google AI Studio web UI
-(`https://aistudio.google.com/generate-speech?model=gemini-3.8-flash-tts`)
-with Playwright — no Gemini API key, the operator's signed-in browser
-session is the credential. The chosen voice is the separate
-`CHOSEN_VOICE` variable at the top of that file (`Alnilam`); override per
-run with `--voice`.
-
-```bash
-bun run tts:browser -- <episode-id> <cut>                  # all missing cues (headed)
-bun run tts:browser -- <episode-id> <cut> --dry-run        # print the plan, launch nothing
-bun run tts:browser -- <episode-id> <cut> --only s001      # one cue
-bun run tts:browser -- <episode-id> <cut> --limit 5        # first five selected cues
-bun run tts:browser -- <episode-id> <cut> --force          # regenerate existing files
-bun run tts:browser -- --probe                             # launch, open editor, screenshot, dump controls, close
-```
-
-One-time setup and quirks:
-
-- **Browser binary: Brave yes, main Brave profile no.** By default the
-  tool launches the operator's Brave binary
-  (`Brave-Browser\Application\brave.exe` under `Program Files`, then
-  `Program Files (x86)`) via Playwright's `executablePath`, falling back
-  to Playwright's bundled Chromium with a warning when Brave is absent
-  (`--browser brave|chromium` overrides; the bundled fallback needs
-  `bunx playwright install chromium`). It always runs against a
-  **separate persistent automation profile**
-  (`C:/Users/User/AppData/Local/Temp/opencode/gta-tts-browser-profile`,
-  override with `--profile`) — never the operator's main Brave
-  user-data dir, which the singleton lock of a running Brave would block
-  and concurrent automation could corrupt. Sign in once inside the
-  automation window on the first headed run; the session persists in
-  that profile.
-- **Login is manual.** Headed is the default because sign-in/CAPTCHA may
-  need the operator. On the login gate the tool logs "Browser opened —
-  sign in to Google AI Studio, then press Enter here" and waits; it never
-  automates credential entry. `--headless` exists but a logged-out
-  headless profile cannot sign in by itself.
-- **Live editor flow (verified by snapshot, 2026-12-15).** The landing
-  page has no transcript/voice controls — the tool clicks **Create new
-  dialog** (by accessible name) to open the speech-block editor, then
-  reuses that one dialog for every cue (transcript text replaced per
-  cue). Inside the editor: the speaker chip button
-  (`Speaker 1 - <voice>`) opens a voice panel with a **Search voices**
-  textbox — the chosen voice is selected by exact button name and read
-  back from the chip; `Alnilam` is present in the live picker via that
-  search. The **Style** button opens a menu whose prebuilt menuitems
-  match the voice-style table above (selected by label); `custom:`
-  instructions go into its **Describe the voice style** textbox. The
-  transcript is the **Speech block text** textbox and carries the cue
-  text alone when a style was applied. Generation is the **Run Ctrl**
-  button (enabled once text is present).
-- **Prompt format.** If the UI exposes no separate style field, each
-  cue is sent as
-  `## Style direction:\n<resolved instruction>\n\n## Transcript:\n<cue text>`
-  — the same format the deleted Gemini API generator used. Inline
-  `<expression>` tags stay in the transcript. A readable voice
-  mismatch — or a selection whose voice text cannot be read back and
-  verified as the chosen voice — fails the cue instead of silently
-  generating with the wrong or an unverified voice.
-- **Output.** Audio lands in `project/assets/vo/` under the cue filename
-  with the extension realized from the download (magic-byte sniffed:
-  mp3/wav/ogg, else the download's suggested filename); bytes that
-  neither sniff nor the suggested filename identify as mp3/wav/ogg are
-  rejected — the cue fails, no file is written, and word-timings are
-  left untouched. `cues.md` audio names are updated when the extension
-  differs. Existing files are skipped unless `--force`. Generation does
-  **not** set `status: ready`: listen to samples, verify, then set it and
-  run `bun run tts -- check <episode> <cut> --release`.
-- **Word timings are invalidated on browser regeneration.** Deleting a
-  cue's entry from `tts/word-timings.json` marks it stale: karaoke falls
-  back to plain captions for that cue until speech marks are recaptured
-  via Speechify (`bun run tts:speechify`).
-- **Failures screenshot themselves** to
-  `C:/Users/User/AppData/Local/Temp/opencode/gta-tts-browser-debug/<cue>.png`
-  and the run continues; the exit code is 1 when any cue failed.
-- **Caveats, operator-owned:** the AI Studio UI is brittle — selectors
-  break when Google redesigns the page (re-run `--probe` after UI
-  changes and expect to patch `scripts/tts-browser.ts`). On the account
-  used for the 2026-12-15 live check, generation was refused in the UI
-  itself ("Failed to generate content: permission denied"; the API-key
-  panel likewise failed to list keys and offered to link a **paid** API
-  key with billing set up). Browser generation therefore needs an API
-  key with billing linked in AI Studio before it can succeed — that
-  step is the operator's, never automated here. The tool surfaces such
-  a refusal toast as the cue's failure (screenshot saved) instead of
-  timing out. Because no generation has succeeded on that account yet,
-  the post-generation download shape is **not yet verified live**; the
-  generic download/audio capture (with the stale-result signature
-  guard) is retained until a successful run confirms it. Use is subject
-  to Google's Terms of Service and AI Studio rate limits; staying within
-  them, and judging whether web-UI automation is acceptable for the
-  account in use, is the operator's responsibility. As a manual
-  alternative (not implemented in v1), launch Brave yourself with
-  `--remote-debugging-port` and attach Playwright via `connectOverCDP`.
+A Playwright-driven AI Studio generator (`tts:browser`, Brave automation profile, operator
+manual sign-in) was built, hardened, and wired to the live dialog flow
+(Create new dialog → voice chip → style → Run), then **parked by revert**: AI Studio refuses
+generation on the free account (`permission denied`) and requires a linked paid/billing-enabled
+API key — operator-owned, never automated. Speechify is the engine of record. Original commits:
+`d1808a6` (generator), `d2fcf5e` (capture guards), `90111c0` (live wiring), all spec-approved
+in review. To revive: revert the parking revert (or cherry-pick those hashes), link a paid key
+manually in AI Studio, then run one trial cue — the post-generation download shape remains
+unverified live until a generation succeeds.
 
 ## Quality gate
 
