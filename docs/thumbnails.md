@@ -104,6 +104,26 @@ Editorial short-form cover for "Plassey 1757", 9:16. A weathered Bengali ledger 
 The vertical crop changes the composition, not the story: the page moves low, the title space
 moves high, and the thread gives the eye a vertical path that survives the platform interface.
 
+## Paste page (local server)
+
+```bash
+bun run thumbnail -- serve <episode-id>            # http://localhost:4178 (--port, --no-open)
+```
+
+A local Bun server page for the operator's image generator loop:
+
+1. Copy a cut's prompt from the page (or `bun run thumbnail -- prompt`).
+2. Generate the image externally; copy it to the clipboard.
+3. Back in the page: **Paste Image** (or Ctrl+V), preview, then **Confirm Save**.
+   The server writes the image under the cut's `project/assets/img/`, updates
+   `thumbnail.md` (`image:` extension follows the real format, `status: ready`),
+   and serves the saved file back for preview.
+4. Optionally edit the prompt text before saving and/or add feedback — a changed
+   prompt or any feedback is appended to `episodes/<id>/social/thumbnail-feedback.md`
+   for the next generation round. The stored `thumbnail.md` prompt is not rewritten.
+
+Binds to 127.0.0.1 only; the episode is fixed at startup and cuts are allowlisted.
+
 ## Validation
 
 `bun run thumbnail -- check` enforces:
