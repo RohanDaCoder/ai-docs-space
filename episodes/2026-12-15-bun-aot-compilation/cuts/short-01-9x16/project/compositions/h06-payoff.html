@@ -1,0 +1,30 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: var(--ground); }
+    #h06-inner { position: absolute; inset: 0; padding: 340px 200px 700px 140px; transform-origin: center center; display: flex; flex-direction: column; }
+    #h06-eyebrow { font-family: var(--mono); font-size: 28px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); }
+    #h06-head { font-family: var(--display); font-size: 66px; line-height: 1.1; letter-spacing: -0.03em; color: var(--ink); margin-top: 22px; }
+    #h06-num { margin-top: 48px; font-family: var(--display); font-size: 118px; line-height: 1; letter-spacing: -0.04em; color: var(--ink); white-space: nowrap; }
+    #h06-num .to { color: var(--accent); }
+    #h06-src { font-family: var(--mono); font-size: 28px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-muted); margin-top: 28px; line-height: 1.6; }
+    #h06-src span { color: var(--accent); }
+  </style>
+  <div id="root" data-composition-id="h06" data-width="1080" data-height="1920">
+    <div id="h06-inner">
+      <div id="h06-eyebrow">Payoff — measured</div>
+      <div id="h06-head">The delta is real, in independent Linux testing.</div>
+      <div id="h06-num"><span id="h06-from">0.34 s</span> <span class="to">&rarr;</span> <span id="h06-to">0.16 s</span></div>
+      <div id="h06-src">Welcome screen &middot; <span>The New Stack — Linux test</span></div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#h06-inner", { scale: 1 }, { scale: 1.03, duration: 13.248, ease: "none" }, 0);
+    tl.fromTo("#h06-head", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, 0.1);
+    tl.fromTo("#h06-num", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" }, 0.7);
+    const h06o = { v: 0.34 }; const h06El = document.querySelector("#h06-to");
+    tl.fromTo(h06o, { v: 0.34 }, { v: 0.16, duration: 3.2, ease: "power2.inOut", immediateRender: false, onUpdate: function () { h06El.textContent = h06o.v.toFixed(2) + " s"; } }, 5.544);
+    tl.to("#h06-src", { opacity: 1, duration: 0.7, ease: "power3.out" }, 0.9);
+    window.__timelines["h06"] = tl;
+  </script>
+</template>

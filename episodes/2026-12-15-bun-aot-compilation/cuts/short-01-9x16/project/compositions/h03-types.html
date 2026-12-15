@@ -1,0 +1,35 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: var(--ground); }
+    #h03-inner { position: absolute; inset: 0; padding: 340px 200px 700px 140px; transform-origin: center center; display: flex; flex-direction: column; }
+    #h03-eyebrow { font-family: var(--mono); font-size: 28px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); }
+    #h03-head { font-family: var(--display); font-size: 66px; line-height: 1.1; letter-spacing: -0.03em; color: var(--ink); margin-top: 22px; }
+    #h03-head span { color: var(--accent); }
+    .h03-row { margin-top: 22px; border-top: 3px solid rgba(245,242,234,0.25); padding-top: 16px; opacity: 0.3; }
+    .h03-row h3 { font-family: var(--display); font-size: 46px; font-weight: 400; margin: 0 0 6px; color: var(--ink); line-height: 1.1; }
+    .h03-row p { font-family: var(--body); font-size: 28px; line-height: 1.4; color: var(--ink-muted); margin: 0; }
+    #h03-row1 { border-top-color: var(--accent); }
+    #h03-row3 { border-top-color: #f2c94c; }
+  </style>
+  <div id="root" data-composition-id="h03" data-width="1080" data-height="1920">
+    <div id="h03-inner">
+      <div id="h03-eyebrow">Types suggest</div>
+      <div id="h03-head">Proofs remove <span>each check.</span></div>
+      <div class="h03-row" id="h03-row1"><h3>Proven</h3><p>One load — like a struct field.</p></div>
+      <div class="h03-row" id="h03-row2"><h3>Expected</h3><p>Guard, then the fast path.</p></div>
+      <div class="h03-row" id="h03-row3"><h3>Unknown</h3><p>Stub call — untyped code can run slower.</p></div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#h03-inner", { scale: 1 }, { scale: 1.03, duration: 15.744, ease: "none" }, 0);
+    tl.fromTo("#h03-head", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, 0.1);
+    tl.to("#h03-row1", { opacity: 1, duration: 0.7, ease: "power3.out" }, 0.6);
+    tl.fromTo("#h03-row3", { opacity: 0.3 }, { opacity: 0.55, duration: 1.5, ease: "power2.out" }, 5.952);
+    tl.to("#h03-row2", { opacity: 1, duration: 0.7, ease: "power3.out" }, 6.4);
+    tl.to("#h03-row3", { opacity: 0.75, duration: 1.2, ease: "power2.out" }, 10.248);
+    tl.to("#h03-row1", { opacity: 0.55, duration: 0.8 }, 10.248);
+    tl.to("#h03-row2", { opacity: 0.55, duration: 0.8 }, 10.248);
+    window.__timelines["h03"] = tl;
+  </script>
+</template>

@@ -1,0 +1,37 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: var(--ground); }
+    #h07-inner { position: absolute; inset: 0; padding: 340px 200px 700px 140px; transform-origin: center center; display: flex; flex-direction: column; }
+    #h07-eyebrow { font-family: var(--mono); font-size: 28px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); line-height: 1.5; }
+    #h07-term { margin-top: 24px; background: #141416; border: 1px solid rgba(245,242,234,0.2); padding: 22px 26px; font-family: var(--mono); font-size: 28px; line-height: 1.55; color: var(--ink); }
+    #h07-term .dim { color: var(--ink-muted); }
+    #h07-chipwrap { margin-top: 28px; display: flex; justify-content: center; }
+    #h07-big { margin-top: 30px; font-family: var(--display); font-size: 68px; line-height: 1.08; letter-spacing: -0.03em; color: var(--ink); }
+    #h07-big span { color: var(--accent); }
+    #h07-sub { margin-top: 24px; font-family: var(--mono); font-size: 28px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-muted); line-height: 1.6; opacity: 0; visibility: hidden; }
+  </style>
+  <div id="root" data-composition-id="h07" data-width="1080" data-height="1920">
+    <div id="h07-inner">
+      <div id="h07-eyebrow">Compile once &middot; launch instantly</div>
+      <div id="h07-term">$ bun compile --aot<br /><span class="dim">native code &middot; no JIT warm-up</span></div>
+      <div id="h07-chipwrap">
+        <svg width="250" height="250" viewBox="0 0 430 430" data-layout-ignore>
+          <polygon points="215,22 385,120 385,310 215,408 45,310 45,120" fill="none" stroke="rgba(245,242,234,0.35)" stroke-width="6"></polygon>
+          <polyline id="h07-wave" points="70,215 360,215" fill="none" stroke="#ff4d3d" stroke-width="9" stroke-linecap="round"></polyline>
+        </svg>
+      </div>
+      <div id="h07-big">Compile once.<br /><span>Launch faster.</span></div>
+      <div id="h07-sub">No warm-up left to pay</div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#h07-inner", { scale: 1 }, { scale: 1.03, duration: 7.776, ease: "none" }, 0);
+    tl.fromTo("#h07-eyebrow", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 0.1);
+    tl.fromTo("#h07-term", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, 0.25);
+    tl.fromTo("#h07-wave", { scaleY: 3, transformOrigin: "center center" }, { scaleY: 1, duration: 4.5, ease: "power2.out" }, 0.8);
+    tl.fromTo("#h07-big", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" }, 1.2);
+    tl.to("#h07-sub", { autoAlpha: 1, duration: 0.6, ease: "power3.out" }, 4.2);
+    window.__timelines["h07"] = tl;
+  </script>
+</template>
