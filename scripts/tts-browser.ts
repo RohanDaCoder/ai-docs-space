@@ -13,6 +13,20 @@
  * entered by this script: if the login gate is up it waits for the
  * operator to press Enter in the terminal.
  *
+ * Live UI flow (verified by snapshot, 2026-12-15): the landing page has
+ * no transcript/voice controls — clicking "Create new dialog" opens the
+ * speech-block editor. Inside it: a speaker chip button
+ * ("Speaker 1 - <voice>") opens a voice panel with a "Search voices"
+ * textbox (exact-name voice buttons; "Close panel" dismisses), a
+ * "Style" button opens a style menu (preset menuitems plus a
+ * "Describe the voice style" textbox for custom instructions), the
+ * transcript is the "Speech block text" textbox, and generation is the
+ * "Run Ctrl" button (enabled once text is present). One dialog/block is
+ * reused across cues: voice and style are re-applied (and the voice
+ * re-verified) per cue, and the transcript text is replaced. Live
+ * selectors are tried first; the generic fallbacks below them remain
+ * for other UI builds.
+ *
  * Per cue it fills the transcript (style direction + transcript when the
  * UI has no separate style field, matching the deleted Gemini API
  * generator's `cuePrompt`), selects the voice, clicks Generate, waits
@@ -52,7 +66,7 @@ import {
   writeJson,
   writeText,
 } from "./lib.ts";
-import { styleInstruction } from "./spec.ts";
+import { styleInstruction, VOICE_STYLES } from "./spec.ts";
 import { parseCues, type Cue } from "./tts.ts";
 
 /** Chosen voice for this workspace. Override per run with `--voice`. */
@@ -170,6 +184,9 @@ async function fillField(locator: Locator, text: string): Promise<void> {
 
 function styleFieldCandidates(page: Page): Locator[] {
   return [
+    // Live editor: free-text style box inside the "Style" menu.
+    page.getByRole("textbox", { name: /describe the voice style/i }),
+    page.getByLabel(/describe the voice style/i),
     page.getByLabel(/style instruction/i),
     page.getByLabel(/style direction/i),
     page.getByPlaceholder(/style instruction/i),
@@ -181,6 +198,9 @@ function styleFieldCandidates(page: Page): Locator[] {
 
 function transcriptCandidates(page: Page): Locator[] {
   return [
+    // Live editor (verified by snapshot): textbox named "Speech block text".
+    page.getByRole("textbox", { name: /speech block text/i }),
+    page.getByLabel(/speech block text/i),
     page.getByLabel(/transcript/i),
     page.getByPlaceholder(/transcript/i),
     page.getByLabel(/type here/i),
@@ -190,8 +210,24 @@ function transcriptCandidates(page: Page): Locator[] {
   ];
 }
 
+function createDialogCandidates(page: Page): Locator[] {
+  return [
+    // Live landing page entry into the editor (accessible name, not refs).
+    page.getByRole("button", { name: /create new dialog/i }),
+  ];
+}
+
+function speakerChipCandidates(page: Page): Locator[] {
+  return [
+    // Live editor: speaker chip button, e.g. "Speaker 1 - Alnilam".
+    page.getByRole("button", { name: /^speaker \d+ - /i }),
+  ];
+}
+
 function generateCandidates(page: Page): Locator[] {
   return [
+    // Live editor: "Run Ctrl" (accessible name includes the shortcut hint).
+    page.getByRole("button", { name: /^run ctrl\b/i }),
     page.getByRole("button", { name: /^\s*(run|generate)\b/i }),
     page.getByRole("button", { name: /run|generate/i }),
     page.locator('button[aria-label*="generate" i], button[aria-label*="run" i]'),
@@ -231,7 +267,94 @@ async function controlsPresent(page: Page): Promise<boolean> {
   if (page.url().includes("accounts.google.com")) return false;
   if (await firstVisible(generateCandidates(page))) return true;
   if (await firstVisible(transcriptCandidates(page))) return true;
+  // Signed-in landing page: no editor controls until "Create new dialog"
+  // is clicked, but its presence means the login gate is already passed.
+  if (await firstVisible(createDialogCandidates(page))) return true;
   return false;
+}
+
+/**
+ * Open the speech-block editor if it is not already open (live flow:
+ * "Create new dialog" on the landing page). Reuses the open dialog/block
+ * when present so cues can be generated back-to-back in one editor.
+ */
+async function ensureEditor(page: Page): Promise<void> {
+  if (await firstVisible(transcriptCandidates(page))) return;
+  const create = await firstVisible(createDialogCandidates(page));
+  if (!create) return;
+  await create.click({ timeout: 10_000 });
+  await Bun.sleep(2_000);
+}
+
+/**
+ * Apply a cue's style in the live editor's "Style" menu. The menu lists
+ * the prebuilt presets as menuitems ("<Label> <instruction>", matching
+ * VOICE_STYLES) plus a "Describe the voice style" textbox for custom
+ * instructions. Returns true when a style control was applied (the
+ * transcript then carries the cue text alone); false when the UI has
+ * no style button (caller folds the direction into the transcript).
+ */
+async function applyStyle(page: Page, cue: Cue): Promise<boolean> {
+  const instruction = styleInstruction(cue.style) || cue.style;
+  const styleButton = await firstVisible([
+    page.getByRole("button", { name: /^style$/i }),
+    page.getByRole("button", { name: /style/i }).first(),
+  ]);
+  if (!styleButton) return false;
+  await styleButton.click({ timeout: 5_000 });
+  await Bun.sleep(800);
+  const preset = VOICE_STYLES.find((style) => style.id === cue.style.trim().toLowerCase());
+  if (preset) {
+    const item = await firstVisible([
+      page.getByRole("menuitem", { name: new RegExp(`^${preset.label}\\b`, "i") }),
+      page.getByRole("menuitem", { name: new RegExp(preset.instruction.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i") }),
+    ]);
+    if (item) {
+      await item.click({ timeout: 5_000 });
+      await Bun.sleep(600);
+      // The chip's visible text becomes the preset label (its accessible
+      // name stays "Style"); warn on mismatch, never fail the cue on it.
+      const chip = (await styleButton.innerText({ timeout: 3_000 }).catch(() => "")).replace(/\s+/g, " ").trim();
+      if (chip && !chip.toLowerCase().includes(preset.label.toLowerCase())) {
+        warn(`${cue.id} style chip reads "${chip}" after selecting ${preset.label} (continuing)`);
+      }
+      return true;
+    }
+    warn(`${cue.id} style preset "${preset.label}" not found in the Style menu; falling back to the description box`);
+  }
+  const describe = await firstVisible(styleFieldCandidates(page));
+  if (!describe) {
+    // Close the menu again so it cannot shadow the transcript field.
+    await styleButton.click({ timeout: 5_000 }).catch(() => undefined);
+    return false;
+  }
+  await fillField(describe, instruction);
+  await describe.press("Enter").catch(() => undefined);
+  await Bun.sleep(600);
+  await styleButton.click({ timeout: 5_000 }).catch(() => undefined);
+  await Bun.sleep(400);
+  return true;
+}
+
+/**
+ * Text of a visible generation-failure toast ("Failed to generate
+ * content: …"), or null. Lets a refused generation (e.g. permission
+ * denied on an account without a linked paid API key) fail the cue
+ * immediately with the UI's own message instead of timing out.
+ */
+async function generationFailureText(page: Page): Promise<string | null> {
+  const toast = await firstVisible([page.getByText(/failed to generate/i)]);
+  if (!toast) return null;
+  const text = (await toast.innerText({ timeout: 3_000 }).catch(() => "")).replace(/\s+/g, " ").trim();
+  return text.slice(0, 200) || null;
+}
+
+/** Dismiss a leftover failure toast so its text cannot mask the next cue's own failure. */
+async function dismissFailureToast(page: Page): Promise<void> {
+  if (!(await generationFailureText(page))) return;
+  const dismiss = await firstVisible([page.getByRole("button", { name: /^dismiss$/i })]);
+  if (dismiss) await dismiss.click({ timeout: 5_000 }).catch(() => undefined);
+  await Bun.sleep(300);
 }
 
 function waitForEnter(): Promise<void> {
@@ -262,7 +385,54 @@ function waitForEnter(): Promise<void> {
  * appears) — a failed click must never be reported as a successful
  * selection.
  */
+function escapeRegExp(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
 async function selectVoice(page: Page, voice: string): Promise<string | null> {
+  // Live editor (verified by snapshot): the speaker chip button
+  // ("Speaker 1 - <voice>") opens a voice panel with a "Search voices"
+  // textbox; the chosen voice is an exact-name button in the results
+  // (neighbouring buttons are "Favorite <voice>" / "Remix <voice>" /
+  // "Play voice sample", so exact matching matters). The panel closes
+  // via "Close panel". Readback is the chip's text after selection.
+  const speakerChip = await firstVisible(speakerChipCandidates(page));
+  if (speakerChip) {
+    const readChip = async (): Promise<string | null> => {
+      const fresh = await firstVisible(speakerChipCandidates(page));
+      if (!fresh) return null;
+      const text = (await fresh.innerText({ timeout: 3_000 }).catch(() => null)) ?? "";
+      const cleaned = text.replace(/\s+/g, " ").trim();
+      return cleaned || null;
+    };
+    const current = await readChip();
+    if (current && current.toLowerCase().includes(voice.toLowerCase())) return current;
+    await speakerChip.click({ timeout: 5_000 });
+    await Bun.sleep(800);
+    const search = await firstVisible([
+      page.getByRole("textbox", { name: /search voices/i }),
+      page.getByLabel(/search voices/i),
+      page.getByPlaceholder(/search voices/i),
+    ]);
+    if (search) {
+      await fillField(search, voice);
+      await Bun.sleep(800);
+    }
+    const choice = await firstVisible([
+      page.getByRole("button", { name: voice, exact: true }),
+      page.getByRole("button", { name: new RegExp(`^${escapeRegExp(voice)}(\\s|\\()`, "i") }),
+    ]);
+    if (!choice) {
+      throw new Error(`voice option "${voice}" not found after opening the voice picker${search ? ` (searched "${voice}")` : ""}`);
+    }
+    await choice.click({ timeout: 5_000 });
+    await Bun.sleep(600);
+    const closePanel = await firstVisible([page.getByRole("button", { name: /close panel/i })]);
+    if (closePanel) await closePanel.click({ timeout: 5_000 }).catch(() => undefined);
+    await Bun.sleep(400);
+    return readChip();
+  }
+
   // Native <select> voice picker.
   const select = await firstVisible([
     page.locator('select[aria-label*="voice" i]'),
@@ -363,10 +533,17 @@ async function generationSignature(page: Page): Promise<string> {
  * transition observed while waiting — so an already-enabled previous
  * cue's download control does not satisfy the wait and capture stale audio.
  */
-async function waitForGeneration(page: Page, baseline: string): Promise<Locator> {
+async function waitForGeneration(page: Page, baseline: string, baselineFailure: string | null = null): Promise<Locator> {
   const deadline = Date.now() + GENERATE_TIMEOUT_MS;
   let sawChange = false;
   while (Date.now() < deadline) {
+    if (page.isClosed()) throw new Error("browser page closed during generation");
+    // A new failure toast (e.g. "permission denied") ends the wait at
+    // once; a toast already present before this cue's click is ignored.
+    const failure = await generationFailureText(page);
+    if (failure && failure !== baselineFailure) {
+      throw new Error(`generation failed in AI Studio UI: ${failure}`);
+    }
     const signature = await generationSignature(page);
     if (signature && signature !== baseline) sawChange = true;
     const download = await firstVisible(downloadCandidates(page));
@@ -503,6 +680,19 @@ async function cmdProbe(options: LaunchOptions): Promise<void> {
       warn(`navigation error: ${error instanceof Error ? error.message : String(error)}`);
     }
     await Bun.sleep(4_000);
+    // The landing page exposes no editor controls; open the dialog so
+    // the probe dumps the speech-block editor selectors, not the cards.
+    let editorOpened = false;
+    if (!(await firstVisible(transcriptCandidates(page)))) {
+      const create = await firstVisible(createDialogCandidates(page));
+      if (create) {
+        await create.click({ timeout: 10_000 }).catch(() => undefined);
+        await Bun.sleep(2_000);
+        editorOpened = Boolean(await firstVisible(transcriptCandidates(page)));
+      }
+    } else {
+      editorOpened = true;
+    }
     const shot = await screenshot(page, "probe.png");
     const scan = (await page.evaluate(PROBE_SCAN_SCRIPT).catch(() => null)) as {
       buttons?: Array<{ tag: string; text: string; aria: string }>;
@@ -513,6 +703,7 @@ async function cmdProbe(options: LaunchOptions): Promise<void> {
     log(`probe   title=${await page.title().catch(() => "(unreadable)")}`);
     log(`probe   screenshot=${shot}`);
     log(`probe   controls_present=${await controlsPresent(page)}`);
+    log(`probe   editor_opened=${editorOpened}`);
     for (const button of scan?.buttons ?? []) {
       log(`probe   button ${button.tag} text="${button.text}" aria="${button.aria}"`);
     }
@@ -658,12 +849,11 @@ async function main(): Promise<void> {
       throw new Error(`generate controls not found after ${attempts} login attempt(s); see ${shot} (selectors may have changed)`);
     }
 
-    // Discover once whether the UI exposes a separate style field. If it
-    // does, the style instruction goes there (resolved instruction for
-    // both prebuilt and custom styles) and the transcript is cue text
-    // only; otherwise the transcript carries the style direction.
-    const hasStyleField = Boolean(await firstVisible(styleFieldCandidates(page)));
-    log(`ui      separate style field: ${hasStyleField ? "yes" : "no (style direction folded into transcript)"}`);
+    // The live editor opens via "Create new dialog" and is reused for
+    // every cue (text replaced per cue). The style is applied through
+    // the editor's Style menu when available; otherwise the style
+    // direction is folded into the transcript (see applyStyle).
+    await ensureEditor(page);
 
     for (const cue of selected) {
       const existing = existingFor(cue);
@@ -674,11 +864,10 @@ async function main(): Promise<void> {
       }
 
       try {
-        const instruction = styleInstruction(cue.style) || cue.style;
-        const styleField = hasStyleField ? await firstVisible(styleFieldCandidates(page)) : null;
-        if (styleField) await fillField(styleField, instruction);
+        await ensureEditor(page);
+        const styled = await applyStyle(page, cue);
 
-        const transcriptField = await findTranscriptField(page, styleField);
+        const transcriptField = await findTranscriptField(page, null);
         if (!transcriptField) throw new Error("transcript field not found (selectors may have changed)");
 
         // Voice: select the chosen voice and verify it by re-reading the
@@ -692,16 +881,18 @@ async function main(): Promise<void> {
           throw new Error(`voice mismatch: selected "${selectedVoice}", expected "${voice}" — refusing to generate with the wrong voice`);
         }
 
-        await fillField(transcriptField, styleField ? cue.text : cuePrompt(cue));
+        await fillField(transcriptField, styled ? cue.text : cuePrompt(cue));
 
         const generateButton = await firstVisible(generateCandidates(page));
         if (!generateButton) throw new Error("generate/run button not found (selectors may have changed)");
         // Baseline before clicking Generate: a previous cue's already-
         // enabled download must not satisfy this cue's wait (stale result).
         const baselineSignature = await generationSignature(page);
+        await dismissFailureToast(page);
+        const baselineFailure = await generationFailureText(page);
         await generateButton.click({ timeout: 10_000 });
 
-        const downloadButton = await waitForGeneration(page, baselineSignature);
+        const downloadButton = await waitForGeneration(page, baselineSignature, baselineFailure);
         const captured = await captureAudio(page, downloadButton, cue.id);
         const bytes = captured.bytes;
         if (!bytes.length) throw new Error("downloaded audio is empty");

@@ -246,7 +246,7 @@ bun run tts:browser -- <episode-id> <cut> --dry-run        # print the plan, lau
 bun run tts:browser -- <episode-id> <cut> --only s001      # one cue
 bun run tts:browser -- <episode-id> <cut> --limit 5        # first five selected cues
 bun run tts:browser -- <episode-id> <cut> --force          # regenerate existing files
-bun run tts:browser -- --probe                             # launch, screenshot, dump controls, close
+bun run tts:browser -- --probe                             # launch, open editor, screenshot, dump controls, close
 ```
 
 One-time setup and quirks:
@@ -270,13 +270,25 @@ One-time setup and quirks:
   sign in to Google AI Studio, then press Enter here" and waits; it never
   automates credential entry. `--headless` exists but a logged-out
   headless profile cannot sign in by itself.
-- **Prompt format.** If the UI exposes no separate style field (the v1
-  assumption), each cue is sent as
+- **Live editor flow (verified by snapshot, 2026-12-15).** The landing
+  page has no transcript/voice controls — the tool clicks **Create new
+  dialog** (by accessible name) to open the speech-block editor, then
+  reuses that one dialog for every cue (transcript text replaced per
+  cue). Inside the editor: the speaker chip button
+  (`Speaker 1 - <voice>`) opens a voice panel with a **Search voices**
+  textbox — the chosen voice is selected by exact button name and read
+  back from the chip; `Alnilam` is present in the live picker via that
+  search. The **Style** button opens a menu whose prebuilt menuitems
+  match the voice-style table above (selected by label); `custom:`
+  instructions go into its **Describe the voice style** textbox. The
+  transcript is the **Speech block text** textbox and carries the cue
+  text alone when a style was applied. Generation is the **Run Ctrl**
+  button (enabled once text is present).
+- **Prompt format.** If the UI exposes no separate style field, each
+  cue is sent as
   `## Style direction:\n<resolved instruction>\n\n## Transcript:\n<cue text>`
-  — the same format the deleted Gemini API generator used. If a distinct
-  style field is present, the resolved style instruction (verbatim for
-  `custom:` styles) goes there and the transcript is the cue text alone.
-  Inline `<expression>` tags stay in the transcript. A readable voice
+  — the same format the deleted Gemini API generator used. Inline
+  `<expression>` tags stay in the transcript. A readable voice
   mismatch — or a selection whose voice text cannot be read back and
   verified as the chosen voice — fails the cue instead of silently
   generating with the wrong or an unverified voice.
@@ -298,7 +310,18 @@ One-time setup and quirks:
   and the run continues; the exit code is 1 when any cue failed.
 - **Caveats, operator-owned:** the AI Studio UI is brittle — selectors
   break when Google redesigns the page (re-run `--probe` after UI
-  changes and expect to patch `scripts/tts-browser.ts`). Use is subject
+  changes and expect to patch `scripts/tts-browser.ts`). On the account
+  used for the 2026-12-15 live check, generation was refused in the UI
+  itself ("Failed to generate content: permission denied"; the API-key
+  panel likewise failed to list keys and offered to link a **paid** API
+  key with billing set up). Browser generation therefore needs an API
+  key with billing linked in AI Studio before it can succeed — that
+  step is the operator's, never automated here. The tool surfaces such
+  a refusal toast as the cue's failure (screenshot saved) instead of
+  timing out. Because no generation has succeeded on that account yet,
+  the post-generation download shape is **not yet verified live**; the
+  generic download/audio capture (with the stale-result signature
+  guard) is retained until a successful run confirms it. Use is subject
   to Google's Terms of Service and AI Studio rate limits; staying within
   them, and judging whether web-UI automation is acceptable for the
   account in use, is the operator's responsibility. As a manual
