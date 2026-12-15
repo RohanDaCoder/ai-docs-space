@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { parseMetadata, parseSlides, upsertEnvValue } from "../scripts/social.ts";
+import { injectSlidesJson, parseMetadata, parseSlides, upsertEnvValue } from "../scripts/social.ts";
 
 describe("parseMetadata", () => {
   const md = [
@@ -63,6 +63,17 @@ describe("parseSlides", () => {
     expect(() => parseSlides("## Slide 1\nHeadline: Only\n")).toThrow(/4-8/);
     const bad = [1, 2, 3, 4].map((n) => `## Slide ${n}\nBody: no headline\n`).join("\n");
     expect(() => parseSlides(bad)).toThrow(/Headline/);
+  });
+});
+
+describe("injectSlidesJson", () => {
+  test("treats $ patterns in slide JSON literally", () => {
+    const slides = [{ headline: "cost $& and $$ today", body: "a $& b", visual: "note" }];
+    const json = JSON.stringify(slides);
+    const out = injectSlidesJson("const slides = __SLIDES_JSON__;", json);
+    expect(out).toBe(`const slides = ${json};`);
+    expect(out).toContain("$&");
+    expect(out).not.toContain("__SLIDES_JSON__");
   });
 });
 

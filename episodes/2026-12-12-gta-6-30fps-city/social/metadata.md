@@ -10,14 +10,14 @@ This short documentary follows the frame budget instead of the feature list: the
 
 Chapters
 0:00 Cold open — $3.79B in a day, 30fps everywhere
-0:25 The launch — 32.5M pre-release, 99 on Metacritic
-1:17 The delay — the polish window, May to November
-2:05 The people — 600,000 hand-built NPC animations
-3:17 The light — ray-traced illumination on every console
-5:11 The weather — one state, many skies
-6:11 The budget — 33.3ms at 30fps vs 16.7ms at 60fps
-7:21 Payoff — a living city is a budget
-7:54 End card
+0:19 The launch — 32.5M pre-release, 99 on Metacritic
+0:59 The delay — the polish window, May to November
+1:36 The people — 600,000 hand-built NPC animations
+2:31 The light — ray-traced illumination on every console
+3:59 The weather — one state, many skies
+4:46 The budget — 33.3ms at 30fps vs 16.7ms at 60fps
+5:39 Payoff — a living city is a budget
+6:04 End card
 
 Sources: Take-Two Interactive, Digital Foundry, 80.lv, TechRadar, Wccftech, IGN, and Wikipedia. Full research and credits are recorded with the episode.
 

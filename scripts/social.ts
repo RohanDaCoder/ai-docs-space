@@ -102,6 +102,10 @@ export function parseSlides(markdown: string): Slide[] {
   return slides.map(({ headline, body, visual }) => ({ headline, body, visual }));
 }
 
+export function injectSlidesJson(template: string, json: string): string {
+  return template.replace("__SLIDES_JSON__", () => json);
+}
+
 export function upsertEnvValue(text: string, key: string, value: string): string {
   const line = `${key}=${value}`;
   const escaped = key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -336,7 +340,11 @@ export async function carouselEpisode(episode: string): Promise<void> {
     await copyFile(joinPath(templateDir, file), joinPath(buildDir, file));
   }
   const json = JSON.stringify(slides).replace(/</g, "\\u003c");
-  await writeText(joinPath(buildDir, "index.html"), template.replace("__SLIDES_JSON__", json));
+  await writeText(joinPath(buildDir, "index.html"), injectSlidesJson(template, json));
+
+  for (const stale of listFiles(outDir, "*.png")) {
+    await removePath(joinPath(outDir, stale));
+  }
 
   const version = await cliVersion();
   const times = slides.map((_, i) => i * 2 + 1).join(",");
@@ -365,7 +373,11 @@ export async function carouselEpisode(episode: string): Promise<void> {
 
   const manifestPath = joinPath(socialDirOf(epDir), "manifest.json");
   const manifest = await readJson<SocialManifest | null>(manifestPath, null);
-  if (!manifest) die(`missing ${manifestPath} (run prepare first)`);
+  if (!manifest) {
+    warn("carousel rendered without manifest; run prepare to create one");
+    log(`carousel ${episode}  ${names.length} slide(s) -> ${relativeToRoot(outDir)}`);
+    return;
+  }
   manifest.carousel.files = names;
   await writeJson(manifestPath, manifest);
   log(`carousel ${episode}  ${names.length} slide(s) -> ${relativeToRoot(outDir)}`);
