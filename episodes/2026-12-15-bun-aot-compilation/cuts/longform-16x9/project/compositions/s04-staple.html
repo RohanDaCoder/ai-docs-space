@@ -1,0 +1,106 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: var(--ground); }
+    #s04-inner { position: absolute; inset: 0; padding: 96px 140px 180px; transform-origin: center center; display: flex; flex-direction: column; }
+    #s04-eyebrow { font-family: var(--mono); font-size: 28px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent); }
+    #s04-head { font-family: var(--display); font-size: 72px; line-height: 1.04; letter-spacing: -0.03em; color: var(--paper); margin-top: 20px; }
+    #s04-stage { position: relative; margin-top: 40px; height: 520px; }
+    .s04-panel { position: absolute; inset: 0; opacity: 0; visibility: hidden; display: flex; flex-direction: column; justify-content: center; }
+    #s04-slabwrap { display: flex; align-items: center; gap: 40px; }
+    .s04-slab { flex: 1; padding: 34px 30px; font-family: var(--mono); font-size: 26px; letter-spacing: 0.12em; text-transform: uppercase; line-height: 1.6; }
+    #s04-slab-runtime { background: var(--accent); color: #11150c; }
+    #s04-slab-code { background: rgba(238,234,226,0.08); color: var(--paper); border: 1px solid rgba(238,234,226,0.3); }
+    #s04-tag { font-family: var(--mono); font-size: 21px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--accent-secondary); margin-top: 28px; line-height: 1.7; }
+    #s04-chips { display: flex; flex-wrap: wrap; gap: 16px; max-width: 1500px; }
+    .s04-chip { font-family: var(--mono); font-size: 24px; letter-spacing: 0.06em; color: var(--paper-muted); border: 1px solid rgba(238,234,226,0.28); padding: 18px 24px; opacity: 0.35; }
+    .s04-chip.lit { color: #11150c; background: var(--accent); border-color: var(--accent); opacity: 1; }
+    .s04-term { background: #0d2220; border: 1px solid rgba(238,234,226,0.18); padding: 36px 40px; max-width: 1400px; }
+    .s04-term .s04-line { font-family: var(--mono); font-size: 30px; line-height: 1.7; color: var(--paper); opacity: 0; visibility: hidden; }
+    .s04-term .s04-dim { color: var(--paper-muted); font-size: 22px; letter-spacing: 0.08em; }
+    #s04-recipebars { margin-top: 26px; }
+    .s04-barrow { display: flex; align-items: center; gap: 24px; margin-bottom: 16px; font-family: var(--mono); font-size: 21px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--paper-muted); }
+    .s04-track { flex: 1; height: 26px; background: rgba(238,234,226,0.1); }
+    .s04-fill { height: 100%; width: 100%; background: var(--accent); transform-origin: left center; }
+    #s04-final { font-family: var(--display); font-size: 92px; line-height: 1.04; letter-spacing: -0.03em; color: var(--paper); }
+    #s04-final span { color: var(--evidence); }
+    #s04-arrowline { font-family: var(--mono); font-size: 24px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--paper-muted); margin-top: 30px; line-height: 1.8; }
+    #s04-q { font-family: var(--display); font-size: 54px; color: var(--accent); margin-top: 34px; }
+  </style>
+  <div id="root" data-composition-id="s04" data-width="1920" data-height="1080">
+    <div id="s04-inner">
+      <div id="s04-eyebrow">Chapter 2 — Staple the runtime on</div>
+      <div id="s04-head">First, the runtime was stapled on.</div>
+      <div id="s04-stage">
+        <div class="s04-panel" id="s04-panel-a">
+          <div id="s04-slabwrap">
+            <div class="s04-slab" id="s04-slab-runtime">Runtime<br />one copy of Bun</div>
+            <div class="s04-slab" id="s04-slab-code">Your bundled<br />code inside</div>
+          </div>
+          <div id="s04-tag">May 2023 — v0.6.0 &middot; standalone executables</div>
+        </div>
+        <div class="s04-panel" id="s04-panel-b">
+          <div id="s04-chips">
+            <span class="s04-chip" id="s04-chip1">bun-linux-x64</span><span class="s04-chip" id="s04-chip2">bun-linux-arm64</span>
+            <span class="s04-chip" id="s04-chip3">bun-windows-x64</span><span class="s04-chip" id="s04-chip4">bun-darwin-arm64</span>
+            <span class="s04-chip" id="s04-chip5">musl variants</span><span class="s04-chip" id="s04-chip6">8 targets, one build system</span>
+          </div>
+          <div id="s04-tag">--target: Linux &middot; Windows &middot; macOS — x64 + ARM64 (+ musl, for Alpine)</div>
+        </div>
+        <div class="s04-panel" id="s04-panel-c">
+          <div class="s04-term">
+            <div class="s04-line" id="s04-line1">$ bun build --compile --compile-exec-argv="--smol"</div>
+            <div class="s04-line" id="s04-line2"><span class="s04-dim">bakes in a memory cap + user-agent, before your code runs</span></div>
+            <div class="s04-line" id="s04-line3"><span class="s04-dim">the executable launches already configured</span></div>
+          </div>
+        </div>
+        <div class="s04-panel" id="s04-panel-d">
+          <div class="s04-term">
+            <div class="s04-line" id="s04-line4">$ bun build --compile --minify --sourcemap</div>
+            <div id="s04-recipebars">
+              <div class="s04-barrow"><span style="width:210px">Minify</span><div class="s04-track"><div class="s04-fill" id="s04-minfill"></div></div><span>shrinks bundle</span></div>
+              <div class="s04-barrow"><span style="width:210px">Sourcemap</span><div class="s04-track"><div class="s04-fill" id="s04-mapfill" style="background:var(--accent-secondary)"></div></div><span>zstd &middot; traces point home</span></div>
+            </div>
+            <div class="s04-line" id="s04-line5"><span class="s04-dim">--define inlines constants — dead branches vanish</span></div>
+          </div>
+        </div>
+        <div class="s04-panel" id="s04-panel-e">
+          <div id="s04-final">Still text <span>inside</span> the binary.</div>
+          <div id="s04-arrowline">embedded JS &rarr; parse &rarr; bytecode &rarr; LLInt &rarr; JIT tiers — every launch</div>
+          <div id="s04-q">Bytecode promises to remove the parse. What remains?</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s04-inner", { scale: 1 }, { scale: 1.02, duration: 99.696, ease: "none" }, 0);
+    tl.fromTo("#s04-head", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" }, 0.1);
+    tl.to("#s04-panel-a", { autoAlpha: 1, duration: 0.8, ease: "power3.out" }, 0.2);
+    tl.fromTo("#s04-slab-runtime", { x: -60, opacity: 0 }, { x: 0, opacity: 1, duration: 0.9, ease: "power3.out" }, 0.3);
+    tl.fromTo("#s04-slab-code", { x: 60, opacity: 0 }, { x: 0, opacity: 1, duration: 0.9, ease: "power3.out" }, 0.8);
+    tl.to("#s04-panel-a", { autoAlpha: 0, duration: 0.6, ease: "power2.in" }, 11.0);
+    tl.to("#s04-panel-b", { autoAlpha: 1, duration: 0.7, ease: "power3.out" }, 11.352);
+    tl.set("#s04-chip1", { backgroundColor: "#d2f87a", color: "#11150c", borderColor: "#d2f87a", opacity: 1 }, 21.912);
+    tl.set("#s04-chip2", { backgroundColor: "#d2f87a", color: "#11150c", borderColor: "#d2f87a", opacity: 1 }, 22.6);
+    tl.set("#s04-chip3", { backgroundColor: "#d2f87a", color: "#11150c", borderColor: "#d2f87a", opacity: 1 }, 23.3);
+    tl.set("#s04-chip4", { backgroundColor: "#d2f87a", color: "#11150c", borderColor: "#d2f87a", opacity: 1 }, 24.0);
+    tl.set("#s04-chip5", { backgroundColor: "#d2f87a", color: "#11150c", borderColor: "#d2f87a", opacity: 1 }, 30.36);
+    tl.set("#s04-chip6", { backgroundColor: "#d2f87a", color: "#11150c", borderColor: "#d2f87a", opacity: 1 }, 31.4);
+    tl.to("#s04-panel-b", { autoAlpha: 0, duration: 0.6, ease: "power2.in" }, 35.7);
+    tl.to("#s04-panel-c", { autoAlpha: 1, duration: 0.7, ease: "power3.out" }, 36.264);
+    tl.to("#s04-line1", { autoAlpha: 1, duration: 0.6, ease: "power3.out" }, 36.5);
+    tl.to("#s04-line3", { autoAlpha: 1, duration: 0.6, ease: "power3.out" }, 37.5);
+    tl.to("#s04-line2", { autoAlpha: 1, duration: 0.6, ease: "power3.out" }, 42.624);
+    tl.to("#s04-panel-c", { autoAlpha: 0, duration: 0.6, ease: "power2.in" }, 49.3);
+    tl.to("#s04-panel-d", { autoAlpha: 1, duration: 0.7, ease: "power3.out" }, 49.896);
+    tl.to("#s04-line4", { autoAlpha: 1, duration: 0.6, ease: "power3.out" }, 50.1);
+    tl.fromTo("#s04-minfill", { scaleX: 1 }, { scaleX: 0.45, duration: 3, ease: "power2.out" }, 50.5);
+    tl.fromTo("#s04-mapfill", { scaleX: 1 }, { scaleX: 0.3, duration: 3, ease: "power2.out" }, 57.984);
+    tl.to("#s04-line5", { autoAlpha: 1, duration: 0.6, ease: "power3.out" }, 63.912);
+    tl.to("#s04-panel-d", { autoAlpha: 0, duration: 0.6, ease: "power2.in" }, 76.4);
+    tl.to("#s04-panel-e", { autoAlpha: 1, duration: 0.8, ease: "power3.out" }, 77.016);
+    tl.fromTo("#s04-arrowline", { opacity: 0.3 }, { opacity: 1, duration: 1.5, ease: "power2.out" }, 77.5);
+    tl.fromTo("#s04-q", { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: 0.7, ease: "power3.out" }, 94.92);
+    window.__timelines["s04"] = tl;
+  </script>
+</template>

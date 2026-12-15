@@ -1,0 +1,82 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: var(--ground); }
+    #s03-inner { position: absolute; inset: 0; padding: 96px 140px 180px; transform-origin: center center; display: flex; flex-direction: column; }
+    #s03-eyebrow { font-family: var(--mono); font-size: 28px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent); }
+    #s03-head { font-family: var(--display); font-size: 72px; line-height: 1.04; letter-spacing: -0.03em; color: var(--paper); margin-top: 20px; }
+    #s03-pipe { margin-top: 46px; display: flex; flex-direction: column; gap: 22px; }
+    .s03-row { display: flex; align-items: center; gap: 16px; flex-wrap: nowrap; }
+    .s03-chip { font-family: var(--mono); font-size: 23px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--paper-muted); border: 1px solid rgba(238,234,226,0.25); padding: 16px 20px; white-space: nowrap; opacity: 0.32; }
+    .s03-chip.lit { color: #11150c; background: var(--accent); border-color: var(--accent); opacity: 1; }
+    .s03-chip.lit2 { color: #11150c; background: var(--accent-secondary); border-color: var(--accent-secondary); opacity: 1; }
+    .s03-arrow { color: var(--paper-muted); font-size: 26px; flex: none; }
+    #s03-cards { margin-top: 40px; display: grid; grid-template-columns: 1fr 1fr; gap: 36px; }
+    .s03-card { border-top: 2px solid rgba(210,248,122,0.4); padding-top: 18px; opacity: 0; visibility: hidden; }
+    .s03-card h3 { font-family: var(--mono); font-size: 22px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--accent); margin: 0 0 12px; font-weight: 500; }
+    .s03-card p { font-family: var(--body); font-size: 27px; line-height: 1.45; color: var(--paper-muted); margin: 0; }
+    #s03-gauge { height: 18px; background: rgba(238,234,226,0.12); margin-top: 18px; }
+    #s03-gaugefill { height: 100%; width: 100%; background: var(--accent); transform-origin: left center; transform: scaleX(0); }
+    #s03-verdict { margin-top: 44px; font-family: var(--display); font-size: 68px; line-height: 1.08; letter-spacing: -0.02em; color: var(--paper); min-height: 150px; }
+    #s03-verdict2 { color: var(--evidence); }
+    #s03-v1, #s03-v2, #s03-v3 { position: absolute; inset: 0; opacity: 0; visibility: hidden; }
+    #s03-verdictwrap { position: relative; margin-top: 44px; min-height: 160px; }
+  </style>
+  <div id="root" data-composition-id="s03" data-width="1920" data-height="1080">
+    <div id="s03-inner">
+      <div id="s03-eyebrow">Chapter 1 — The old tax</div>
+      <div id="s03-head">Transpile once. Parse, interpret, tier — every launch.</div>
+      <div id="s03-pipe">
+        <div class="s03-row">
+          <span class="s03-chip" id="s03-c-ts">.ts file</span><span class="s03-arrow">&rarr;</span>
+          <span class="s03-chip" id="s03-c-trans">Transpile</span><span class="s03-arrow">&rarr;</span>
+          <span class="s03-chip" id="s03-c-pile">.pile cache</span><span class="s03-arrow">&rarr;</span>
+          <span class="s03-chip" id="s03-c-parse">JSC parse</span><span class="s03-arrow">&rarr;</span>
+          <span class="s03-chip" id="s03-c-bc">Bytecode</span>
+        </div>
+        <div class="s03-row">
+          <span class="s03-chip" id="s03-c-ll">LLInt</span><span class="s03-arrow">&rarr;</span>
+          <span class="s03-chip" id="s03-c-base">Baseline</span><span class="s03-arrow">&rarr;</span>
+          <span class="s03-chip" id="s03-c-dfg">DFG</span><span class="s03-arrow">&rarr;</span>
+          <span class="s03-chip" id="s03-c-ftl">FTL</span>
+          <span class="s03-chip" id="s03-c-bail">Bail out</span>
+        </div>
+      </div>
+      <div id="s03-cards">
+        <div class="s03-card" id="s03-hashcard"><h3>Same bytes in = same entry out</h3><p>Global, content-addressed cache. Identical bytes reuse one entry.</p></div>
+        <div class="s03-card" id="s03-gaugecard"><h3>Files over 4 KB are cached</h3><p>Later launches skip transpiling.</p><div id="s03-gauge"><div id="s03-gaugefill"></div></div></div>
+      </div>
+      <div id="s03-verdictwrap">
+        <div id="s03-v1"><div id="s03-verdict">The cache bought this: it skipped transpiling, nothing more.</div></div>
+        <div id="s03-v2"><div id="s03-verdict" style="color:var(--paper-muted)">Parsing, interpreting, profiling and tiering still happen on every launch.</div></div>
+        <div id="s03-v3"><div id="s03-verdict" style="color:var(--evidence)">But stand-alone executables still pay it — why?</div></div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s03-inner", { scale: 1 }, { scale: 1.02, duration: 62.784, ease: "none" }, 0);
+    tl.fromTo("#s03-head", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" }, 0.1);
+    tl.set("#s03-c-ts", { opacity: 1, color: "#eeeae2" }, 0.3);
+    tl.set("#s03-c-trans", { backgroundColor: "#d2f87a", color: "#11150c", borderColor: "#d2f87a", opacity: 1 }, 0.6);
+    tl.to("#s03-gaugecard", { autoAlpha: 1, duration: 0.7, ease: "power3.out" }, 5.448);
+    tl.fromTo("#s03-gaugefill", { scaleX: 0 }, { scaleX: 1, duration: 2.2, ease: "power2.out" }, 5.7);
+    tl.to("#s03-hashcard", { autoAlpha: 1, duration: 0.7, ease: "power3.out" }, 11.448);
+    tl.set("#s03-c-pile", { backgroundColor: "#d2f87a", color: "#11150c", borderColor: "#d2f87a", opacity: 1 }, 11.6);
+    tl.set("#s03-c-parse", { backgroundColor: "#d2f87a", color: "#11150c", borderColor: "#d2f87a", opacity: 1 }, 19.68);
+    tl.set("#s03-c-bc", { backgroundColor: "#d2f87a", color: "#11150c", borderColor: "#d2f87a", opacity: 1 }, 20.4);
+    tl.set("#s03-c-ll", { backgroundColor: "#e0a33e", color: "#11150c", borderColor: "#e0a33e", opacity: 1 }, 25.368);
+    tl.set("#s03-c-base", { backgroundColor: "#d2f87a", color: "#11150c", borderColor: "#d2f87a", opacity: 1 }, 30.6);
+    tl.set("#s03-c-dfg", { backgroundColor: "#d2f87a", color: "#11150c", borderColor: "#d2f87a", opacity: 1 }, 31.3);
+    tl.set("#s03-c-ftl", { backgroundColor: "#d2f87a", color: "#11150c", borderColor: "#d2f87a", opacity: 1 }, 32.0);
+    tl.set("#s03-c-bail", { backgroundColor: "#e0a33e", color: "#11150c", borderColor: "#e0a33e", opacity: 1 }, 38.784);
+    tl.to("#s03-hashcard", { opacity: 0.55, duration: 0.8 }, 45.456);
+    tl.to("#s03-gaugecard", { opacity: 0.55, duration: 0.8 }, 45.456);
+    tl.to("#s03-v1", { autoAlpha: 1, duration: 0.7, ease: "power3.out" }, 45.456);
+    tl.to("#s03-v1", { autoAlpha: 0, duration: 0.5, ease: "power2.in" }, 50.7);
+    tl.to("#s03-v2", { autoAlpha: 1, duration: 0.7, ease: "power3.out" }, 51.216);
+    tl.to("#s03-pipe", { opacity: 0.6, duration: 0.8 }, 51.216);
+    tl.to("#s03-v2", { autoAlpha: 0, duration: 0.5, ease: "power2.in" }, 57.5);
+    tl.to("#s03-v3", { autoAlpha: 1, duration: 0.7, ease: "power3.out" }, 58.008);
+    window.__timelines["s03"] = tl;
+  </script>
+</template>
