@@ -1,0 +1,50 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: var(--ground); }
+    #h01-inner { position: absolute; inset: 0; padding: 340px 200px 700px 140px; transform-origin: center center; display: flex; flex-direction: column; }
+    #h01-eyebrow { font-family: var(--mono); font-size: 28px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); line-height: 1.5; }
+    #h01-term { margin-top: 24px; background: #141416; border: 1px solid rgba(245,242,234,0.2); padding: 22px 26px; font-family: var(--mono); font-size: 28px; line-height: 1.55; color: var(--ink); }
+    #h01-term .dim { color: var(--ink-muted); }
+    #h01-cursor { display: inline-block; width: 14px; height: 26px; background: var(--accent); vertical-align: middle; margin-left: 6px; }
+    #h01-chipwrap { margin-top: 26px; display: flex; justify-content: center; }
+    #h01-stage { position: relative; margin-top: 26px; }
+    .h01-line { font-family: var(--display); font-size: 64px; line-height: 1.08; letter-spacing: -0.03em; color: var(--ink); }
+    .h01-line span { color: var(--accent); }
+    #h01-line1 { position: absolute; inset: 0; opacity: 0; visibility: hidden; }
+    #h01-line2 { color: var(--accent); opacity: 0; visibility: hidden; }
+  </style>
+  <div id="root" data-composition-id="h01" data-width="1080" data-height="1920">
+    <div id="h01-inner">
+      <div id="h01-eyebrow">Rewrite the app — or the compiler?</div>
+      <div id="h01-term">$ bun compile --aot<span id="h01-cursor" data-layout-ignore></span><br /><span class="dim">native code &middot; no JIT warm-up</span></div>
+      <div id="h01-chipwrap">
+        <svg width="250" height="250" viewBox="0 0 430 430" data-layout-ignore>
+          <polygon points="215,22 385,120 385,310 215,408 45,310 45,120" fill="none" stroke="rgba(245,242,234,0.35)" stroke-width="6"></polygon>
+          <polyline id="h01-wave" points="70,215 130,215 160,130 200,300 240,170 280,215 360,215" fill="none" stroke="#ff4d3d" stroke-width="9" stroke-linejoin="round"></polyline>
+        </svg>
+      </div>
+      <div id="h01-stage">
+        <div id="h01-line2" class="h01-line">It rewrote the compiler instead.</div>
+        <div id="h01-line1" class="h01-line">Anthropic almost rewrote Claude Code <span>in Rust.</span></div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#h01-inner", { scale: 1 }, { scale: 1.03, duration: 13.56, ease: "none" }, 0);
+    tl.fromTo("#h01-eyebrow", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 0.1);
+    tl.fromTo("#h01-term", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, 0.3);
+    tl.fromTo("#h01-wave", { strokeDasharray: "900 900", strokeDashoffset: 900 }, { strokeDashoffset: 0, duration: 5, ease: "power2.out" }, 0.8);
+    tl.to("#h01-line1", { autoAlpha: 1, duration: 0.6, ease: "power3.out" }, 0.5);
+    tl.to("#h01-cursor", { opacity: 0, duration: 0.01 }, 0.9);
+    tl.to("#h01-cursor", { opacity: 1, duration: 0.01 }, 1.7);
+    tl.to("#h01-cursor", { opacity: 0, duration: 0.01 }, 2.5);
+    tl.to("#h01-cursor", { opacity: 1, duration: 0.01 }, 3.3);
+    tl.to("#h01-cursor", { opacity: 0, duration: 0.01 }, 4.1);
+    tl.to("#h01-cursor", { opacity: 1, duration: 0.01 }, 4.9);
+    tl.to("#h01-line1", { autoAlpha: 0, duration: 0.5, ease: "power2.in" }, 5.3);
+    tl.to("#h01-line2", { autoAlpha: 1, duration: 0.6, ease: "power3.out" }, 5.496);
+    tl.to("#h01-wave", { opacity: 0.25, duration: 1.2, ease: "power2.out" }, 9);
+    window.__timelines["h01"] = tl;
+  </script>
+</template>

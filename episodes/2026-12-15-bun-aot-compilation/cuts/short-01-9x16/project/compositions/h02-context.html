@@ -1,0 +1,42 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: var(--ground); }
+    #h02-inner { position: absolute; inset: 0; padding: 340px 200px 700px 140px; transform-origin: center center; display: flex; flex-direction: column; }
+    #h02-eyebrow { font-family: var(--mono); font-size: 28px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); }
+    #h02-head { font-family: var(--display); font-size: 66px; line-height: 1.1; letter-spacing: -0.03em; color: var(--ink); margin-top: 22px; }
+    .h02-row { margin-top: 30px; }
+    .h02-label { font-family: var(--mono); font-size: 28px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-muted); margin-bottom: 12px; display: flex; justify-content: space-between; }
+    .h02-track { height: 34px; background: rgba(245,242,234,0.12); }
+    .h02-fill { height: 100%; width: 100%; transform-origin: left center; transform: scaleX(0); }
+    #h02-slab { margin-top: 36px; background: var(--accent); color: #ffffff; padding: 26px 28px; opacity: 0; visibility: hidden; }
+    #h02-slab .big { font-family: var(--display); font-size: 50px; line-height: 1.12; }
+    #h02-slab .sub { font-family: var(--mono); font-size: 28px; letter-spacing: 0.08em; text-transform: uppercase; margin-top: 14px; line-height: 1.55; }
+  </style>
+  <div id="root" data-composition-id="h02" data-width="1080" data-height="1920">
+    <div id="h02-inner">
+      <div id="h02-eyebrow">Every launch re-paid the tax</div>
+      <div id="h02-head">Parse. Interpret. Compile the hot parts.</div>
+      <div class="h02-row"><div class="h02-label"><span>Parse</span><span>every launch</span></div><div class="h02-track"><div class="h02-fill" id="h02-fill1" style="background:#f2c94c"></div></div></div>
+      <div class="h02-row"><div class="h02-label"><span>Interpret</span><span>every launch</span></div><div class="h02-track"><div class="h02-fill" id="h02-fill2" style="background:#f2c94c"></div></div></div>
+      <div class="h02-row"><div class="h02-label"><span>Compile hot</span><span>JIT warm-up</span></div><div class="h02-track"><div class="h02-fill" id="h02-fill3" style="background:#ff4d3d"></div></div></div>
+      <div id="h02-slab"><div class="big">AOT: compiled once.</div><div class="sub">Bytecode skipped the parse only — AOT ships native code, no JIT</div></div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#h02-inner", { scale: 1 }, { scale: 1.03, duration: 21.408, ease: "none" }, 0);
+    tl.fromTo("#h02-head", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, 0.1);
+    tl.set("#h02-fill1", { scaleX: 0 }, 0);
+    tl.set("#h02-fill2", { scaleX: 0 }, 0);
+    tl.set("#h02-fill3", { scaleX: 0 }, 0);
+    tl.fromTo("#h02-fill1", { scaleX: 0 }, { scaleX: 1, duration: 2.4, ease: "power2.out" }, 0.4);
+    tl.fromTo("#h02-fill2", { scaleX: 0 }, { scaleX: 1, duration: 2.4, ease: "power2.out" }, 1.6);
+    tl.fromTo("#h02-fill3", { scaleX: 0 }, { scaleX: 1, duration: 2.4, ease: "power2.out" }, 2.8);
+    tl.to(".h02-row", { opacity: 0.3, duration: 0.8 }, 8.664);
+    tl.to("#h02-slab", { autoAlpha: 1, duration: 0.7, ease: "power3.out" }, 14.664);
+    tl.fromTo("#h02-fill1", { scaleX: 1 }, { scaleX: 0.06, duration: 1.6, ease: "power2.inOut" }, 14.8);
+    tl.fromTo("#h02-fill2", { scaleX: 1 }, { scaleX: 0.06, duration: 1.6, ease: "power2.inOut" }, 15.0);
+    tl.fromTo("#h02-fill3", { scaleX: 1 }, { scaleX: 0.06, duration: 1.6, ease: "power2.inOut" }, 15.2);
+    window.__timelines["h02"] = tl;
+  </script>
+</template>
