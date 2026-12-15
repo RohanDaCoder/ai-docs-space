@@ -69,6 +69,8 @@ Each release includes a package:
 - thumbnail
 - language and audience
 
+Upload preparation and YouTube publishing live in `docs/social.md` (`bun run social`).
+
 ## Verification
 
 ```bash
