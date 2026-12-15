@@ -1,0 +1,33 @@
+{
+  "episode": "2026-12-12-gta-6-30fps-city",
+  "preparedAt": "2026-12-15T04:34:29.455Z",
+  "youtubeLongform": {
+    "file": "youtube-longform.mp4",
+    "videoId": null,
+    "url": null,
+    "privacy": null,
+    "thumbnailSet": false
+  },
+  "youtubeShort": {
+    "file": "youtube-short.mp4",
+    "videoId": null,
+    "url": null,
+    "privacy": null,
+    "thumbnailSet": false
+  },
+  "instagramReel": {
+    "file": "instagram-reel.mp4",
+    "postedUrl": null
+  },
+  "carousel": {
+    "files": [
+      "01.png",
+      "02.png",
+      "03.png",
+      "04.png",
+      "05.png",
+      "06.png"
+    ],
+    "postedUrl": null
+  }
+}

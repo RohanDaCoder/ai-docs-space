@@ -4,8 +4,8 @@ cut: "short-01-9x16"
 ratio: "9:16"
 size: "1080x1920"
 title: "GTA 6: The 30fps City"
-image: "assets/img/thumbnail.jpg"
-status: draft
+image: "assets/img/thumbnail.png"
+status: ready
 ---
 
 # Thumbnail — GTA 6: The 30fps City (short)
