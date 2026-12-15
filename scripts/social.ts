@@ -9,6 +9,7 @@ import {
   episodeDir,
   exists,
   joinPath,
+  listDir,
   listFiles,
   log,
   nowIso,
@@ -45,6 +46,7 @@ export interface ManifestEntry {
   videoId: string | null;
   url: string | null;
   privacy: string | null;
+  thumbnailSet?: boolean;
 }
 
 export interface SocialManifest {
@@ -262,8 +264,8 @@ export async function prepareEpisode(episode: string, flags: Flags): Promise<voi
   const manifest: SocialManifest = {
     episode,
     preparedAt: nowIso(),
-    youtubeLongform: previous?.youtubeLongform ?? { file: "youtube-longform.mp4", videoId: null, url: null, privacy: null },
-    youtubeShort: previous?.youtubeShort ?? { file: "youtube-short.mp4", videoId: null, url: null, privacy: null },
+    youtubeLongform: previous?.youtubeLongform ?? { file: "youtube-longform.mp4", videoId: null, url: null, privacy: null, thumbnailSet: false },
+    youtubeShort: previous?.youtubeShort ?? { file: "youtube-short.mp4", videoId: null, url: null, privacy: null, thumbnailSet: false },
     instagramReel: previous?.instagramReel ?? { file: "instagram-reel.mp4", postedUrl: null },
     carousel: previous?.carousel ?? { files: [], postedUrl: null },
   };
@@ -420,21 +422,36 @@ export function buildVideoBody(
   };
 }
 
-export function findThumbnailFile(files: readonly string[], prefix: string): string | null {
+export function findThumbnailFile(files: readonly string[], prefix: string, dir?: string): string | null {
   const stem = `${prefix}.`;
-  const matches = files.filter((file) => file.startsWith(stem)).sort();
-  return matches[0] ?? null;
+  const matches = files.filter((file) => file.startsWith(stem));
+  if (!matches.length) return null;
+  if (!dir) return [...matches].sort()[0] ?? null;
+  let newest: string | null = null;
+  let newestMtime = -Infinity;
+  for (const file of matches) {
+    const mtime = Bun.file(joinPath(dir, file)).lastModified;
+    if (mtime > newestMtime || (mtime === newestMtime && newest !== null && file < newest)) {
+      newest = file;
+      newestMtime = mtime;
+    }
+  }
+  return newest;
+}
+
+export function sniffImageMime(bytes: Uint8Array): string | null {
+  if (bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) return "image/jpeg";
+  if (bytes.length >= 4 && bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47) return "image/png";
+  return null;
 }
 
 export function sniffThumbnailMimeType(bytes: Uint8Array): string {
-  if (bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) return "image/jpeg";
-  if (bytes.length >= 4 && bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47) return "image/png";
-  return "application/octet-stream";
+  return sniffImageMime(bytes) ?? "application/octet-stream";
 }
 
 async function resolveThumbnail(kit: string, prefix: string): Promise<string | null> {
   if (!(await exists(kit))) return null;
-  const name = findThumbnailFile(listFiles(kit, `${prefix}.*`), prefix);
+  const name = findThumbnailFile(listDir(kit), prefix, kit);
   return name ? joinPath(kit, name) : null;
 }
 
@@ -558,8 +575,8 @@ async function resumableUpload(accessToken: string, filePath: string, body: unkn
 
 async function setThumbnail(accessToken: string, videoId: string, thumbPath: string): Promise<void> {
   const buffer = await Bun.file(thumbPath).arrayBuffer();
-  const mime = sniffThumbnailMimeType(new Uint8Array(buffer));
-  if (mime === "application/octet-stream") {
+  const mime = sniffImageMime(new Uint8Array(buffer));
+  if (!mime) {
     throw new Error(`thumbnail ${relativeToRoot(thumbPath)} is not JPEG or PNG (magic bytes unrecognised)`);
   }
   const form = new FormData();
@@ -568,7 +585,10 @@ async function setThumbnail(accessToken: string, videoId: string, thumbPath: str
     `https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId=${encodeURIComponent(videoId)}`,
     { method: "POST", headers: { Authorization: `Bearer ${accessToken}` }, body: form },
   );
-  if (!response.ok) throw new Error(`thumbnail upload failed for ${videoId} (${response.status})`);
+  if (!response.ok) {
+    const detail = (await response.text()).trim().slice(0, 500);
+    throw new Error(`thumbnail upload failed for ${videoId} (${response.status})${detail ? `: ${detail}` : ""}`);
+  }
 }
 
 function flagTrue(flags: Flags, key: string): boolean {
@@ -608,8 +628,8 @@ export async function uploadYouTube(episode: string, flags: Flags): Promise<void
   const manifest: SocialManifest = storedManifest ?? {
     episode,
     preparedAt: "",
-    youtubeLongform: { file: "youtube-longform.mp4", videoId: null, url: null, privacy: null },
-    youtubeShort: { file: "youtube-short.mp4", videoId: null, url: null, privacy: null },
+    youtubeLongform: { file: "youtube-longform.mp4", videoId: null, url: null, privacy: null, thumbnailSet: false },
+    youtubeShort: { file: "youtube-short.mp4", videoId: null, url: null, privacy: null, thumbnailSet: false },
     instagramReel: { file: "instagram-reel.mp4", postedUrl: null },
     carousel: { files: [], postedUrl: null },
   };
@@ -643,10 +663,17 @@ export async function uploadYouTube(episode: string, flags: Flags): Promise<void
 
   if (dryRun) {
     let uploads = 0;
+    let thumbnailRetries = 0;
     for (const job of planned) {
       const alreadyUploaded = Boolean(job.entry.videoId) && !force;
+      const needsThumbnailRetry = alreadyUploaded && job.entry.thumbnailSet !== true && Boolean(job.thumbPath);
       if (!alreadyUploaded) uploads += 1;
-      const action = alreadyUploaded ? "skip (already uploaded)" : "upload";
+      if (needsThumbnailRetry) thumbnailRetries += 1;
+      const action = alreadyUploaded
+        ? needsThumbnailRetry
+          ? "thumbnail retry (already uploaded)"
+          : "skip (already uploaded)"
+        : "upload";
       const videoState = job.videoPresent ? relativeToRoot(job.videoPath) : `missing (${relativeToRoot(job.videoPath)})`;
       const thumbState = job.thumbPath
         ? relativeToRoot(job.thumbPath)
@@ -654,7 +681,13 @@ export async function uploadYouTube(episode: string, flags: Flags): Promise<void
       log(`${action} ${job.entry.file}  privacy=${privacy}  title="${job.title}"  video=${videoState}  thumbnail=${thumbState}`);
       if (job.entry.videoId) log(`  already on YouTube: ${job.entry.url ?? job.entry.videoId}`);
     }
-    log(`dry-run quota estimate: ${uploads * 1650} units (${uploads} video(s) x (1600 insert + 50 thumbnail))`);
+    if (thumbnailRetries > 0) {
+      log(
+        `dry-run quota estimate: ${uploads * 1650 + thumbnailRetries * 50} units (${uploads} video(s) x (1600 insert + 50 thumbnail) + ${thumbnailRetries} thumbnail-only retry(ies) x 50)`,
+      );
+    } else {
+      log(`dry-run quota estimate: ${uploads * 1650} units (${uploads} video(s) x (1600 insert + 50 thumbnail))`);
+    }
     log("dry-run no network calls were made and no YouTube env vars were required");
     return;
   }
@@ -675,15 +708,45 @@ export async function uploadYouTube(episode: string, flags: Flags): Promise<void
     die(`cannot upload ${episode}: ${missing.length} asset(s) missing`);
   }
 
-  const accessToken = await freshAccessToken();
+  // Preflight: sniff every thumbnail we are about to use before any token or
+  // insert call, so an unrecognised format burns no quota.
+  const unrecognised: string[] = [];
+  for (const job of planned) {
+    const needsThumbnail =
+      !job.entry.videoId || force || (job.entry.thumbnailSet !== true && Boolean(job.thumbPath));
+    if (!needsThumbnail || !job.thumbPath) continue;
+    const bytes = new Uint8Array(await Bun.file(job.thumbPath).arrayBuffer());
+    if (!sniffImageMime(bytes)) unrecognised.push(relativeToRoot(job.thumbPath));
+  }
+  if (unrecognised.length) {
+    die(
+      `thumbnail format not recognised (expected JPEG or PNG magic bytes): ${unrecognised.join(", ")}`,
+    );
+  }
+
   for (let index = 0; index < planned.length; index += 1) {
     const job = planned[index]!;
     if (job.entry.videoId && !force) {
+      if (job.entry.thumbnailSet !== true && job.thumbPath) {
+        try {
+          const accessToken = await freshAccessToken();
+          await setThumbnail(accessToken, job.entry.videoId, job.thumbPath);
+          job.entry.thumbnailSet = true;
+          await writeJson(manifestPath, manifest);
+          log(`thumbnail set for ${job.entry.videoId}`);
+        } catch (error) {
+          const message = error instanceof Error ? error.message : String(error);
+          warn(`THUMBNAIL RETRY FAILED for ${job.entry.videoId}: ${message}`);
+          warn(`continuing without re-uploading ${job.entry.file}; re-run retries the thumbnail only`);
+        }
+        continue;
+      }
       log(`skip    ${job.entry.file} already on YouTube (${job.entry.url})`);
       continue;
     }
     let uploadedId: string | null = null;
     try {
+      const accessToken = await freshAccessToken();
       const body = buildVideoBody({ title: job.title, description: job.description, tags: meta.tags }, privacy);
       uploadedId = await resumableUpload(accessToken, job.videoPath, body);
       // Record the id before the thumbnail step so a thumbnail/quota failure
@@ -691,8 +754,11 @@ export async function uploadYouTube(episode: string, flags: Flags): Promise<void
       job.entry.videoId = uploadedId;
       job.entry.url = `https://youtu.be/${uploadedId}`;
       job.entry.privacy = privacy;
+      job.entry.thumbnailSet = false;
       await writeJson(manifestPath, manifest);
       await setThumbnail(accessToken, uploadedId, job.thumbPath!);
+      job.entry.thumbnailSet = true;
+      await writeJson(manifestPath, manifest);
       log(`uploaded ${job.entry.file} -> ${job.entry.url} (${privacy})`);
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
@@ -704,7 +770,7 @@ export async function uploadYouTube(episode: string, flags: Flags): Promise<void
       warn(`stopping: ${message}`);
       warn(`remaining: ${remaining} video(s); manifest holds completed uploads — re-run resumes the rest`);
       if (uploadedId) {
-        warn(`uploaded but thumbnail step did not finish: https://youtu.be/${uploadedId} (recorded in manifest; set the thumbnail in Studio or re-run with valid kit assets)`);
+        warn(`uploaded but thumbnail step did not finish: https://youtu.be/${uploadedId} (recorded in manifest; re-run retries the thumbnail only — the video will not be re-uploaded)`);
       }
       process.exit(1);
     }

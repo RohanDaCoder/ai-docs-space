@@ -6,6 +6,7 @@ import {
   injectSlidesJson,
   parseMetadata,
   parseSlides,
+  sniffImageMime,
   sniffThumbnailMimeType,
   upsertEnvValue,
 } from "../scripts/social.ts";
@@ -141,5 +142,29 @@ describe("thumbnail helpers", () => {
     expect(sniffThumbnailMimeType(new Uint8Array([0xff, 0xd8, 0xff, 0xe0]))).toBe("image/jpeg");
     expect(sniffThumbnailMimeType(new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d]))).toBe("image/png");
     expect(sniffThumbnailMimeType(new Uint8Array([0x00, 0x01]))).toBe("application/octet-stream");
+  });
+
+  test("sniffImageMime returns jpeg/png mime or null for unknown bytes", () => {
+    expect(sniffImageMime(new Uint8Array([0xff, 0xd8, 0xff, 0xe0]))).toBe("image/jpeg");
+    expect(sniffImageMime(new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d]))).toBe("image/png");
+    expect(sniffImageMime(new Uint8Array([0x00, 0x01, 0x02]))).toBeNull();
+    expect(sniffImageMime(new Uint8Array([]))).toBeNull();
+  });
+
+  test("findThumbnailFile picks the newest by mtime when given a dir", async () => {
+    const { mkdtempSync, rmSync, utimesSync } = await import("node:fs");
+    const { tmpdir } = await import("node:os");
+    const dir = mkdtempSync(`${tmpdir()}/social-thumb-`);
+    try {
+      await Bun.write(`${dir}/thumbnail-longform.jpg`, new Uint8Array([0xff, 0xd8, 0xff]));
+      await Bun.write(`${dir}/thumbnail-longform.png`, new Uint8Array([0x89, 0x50, 0x4e, 0x47]));
+      utimesSync(`${dir}/thumbnail-longform.jpg`, new Date("2020-01-01T00:00:00Z"), new Date("2020-01-01T00:00:00Z"));
+      utimesSync(`${dir}/thumbnail-longform.png`, new Date("2024-01-01T00:00:00Z"), new Date("2024-01-01T00:00:00Z"));
+      expect(findThumbnailFile(["thumbnail-longform.jpg", "thumbnail-longform.png"], "thumbnail-longform", dir)).toBe(
+        "thumbnail-longform.png",
+      );
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });
