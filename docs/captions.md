@@ -26,9 +26,22 @@ bun run captions -- <episode-id> <cut> --dry-run  # count only
 Caption display text converts spelled-out numbers to digits ("thirty-two
 point five million" reads as "32.5 million", "one day" as "1 day"); million
 and billion stay as words after their segment, thousand folds in
-("600,000"). This is display-only: scripts, cue text, and audio keep the
-spoken words unchanged. In the karaoke path a merged numeral is a single
-span timed from its first constituent word's start to its last word's end.
+("600,000"). Chained-point versions join each integer segment with a dot
+and no commas or zero-padding beyond the segment's own digits ("one point
+four point three" reads as "1.4.3", "zero point six point zero" as "0.6.0",
+"one point one point thirty" as "1.1.30"); a chained run with an
+unparseable segment stays fully spelled rather than converting partially.
+Single-point decimals keep digit concatenation ("zero point three four"
+reads as "0.34"). Years spoken via the thousand scale in 1000-2099 print
+without a comma ("two thousand twenty-six" reads as "2026"), as do
+split-form years ("twenty twenty-six"); larger magnitudes keep comma
+grouping ("six hundred thousand" reads as "600,000"). Ordinals are the
+deliberate exception and stay spelled ("November nineteenth",
+"May twenty-sixth"). This is display-only: scripts, cue text, and audio
+keep the spoken words unchanged. In the karaoke path a merged numeral —
+versions included — is a single span timed from its first constituent
+word's start to its last word's end, and the plain-text fallback converts
+identically.
 
 ## Word-level highlight
 
