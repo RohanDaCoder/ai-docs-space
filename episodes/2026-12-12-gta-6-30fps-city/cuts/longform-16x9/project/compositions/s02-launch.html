@@ -87,7 +87,9 @@
 
     .s02-dot {
       position: absolute;
-      left: 0;
+      /* Centered on #s02-line (left: 8px): the GSAP-transformed item is the
+         containing block, and its content starts 46px into the timeline. */
+      left: -46px;
       top: 14px;
       width: 18px;
       height: 18px;
@@ -95,6 +97,7 @@
     }
 
     .s02-date {
+      margin-left: 34px;
       font-family: var(--display);
       font-weight: 400;
       font-size: 52px;
@@ -111,6 +114,7 @@
       text-transform: uppercase;
       color: var(--paper-muted);
       margin-top: 10px;
+      margin-left: 34px;
     }
 
     #s02-bottom {
