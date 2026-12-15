@@ -5,6 +5,27 @@ packages. Spec: `docs/superpowers/specs/2026-12-15-social-upload-design.md`.
 
 ## One-time YouTube setup
 
+### 0. Create the channel as a Brand Account
+
+The channel lives on a fresh **Brand Account** under your Google login — its own
+name/handle and clean monetization history, separate from any personal channel:
+
+1. Go to myaccount.google.com/brandaccounts → **Create** → name it (working
+   title is fine; the channel name/handle can be changed later in Studio).
+2. On youtube.com, open the account switcher (avatar, top right) → select the
+   new Brand Account → if prompted, create/confirm the channel there.
+3. Optional now, required before monetization thresholds matter: set an `@`
+   handle, profile picture and banner in YouTube Studio → Customization.
+
+Brand Accounts have no separate password: you sign in with the manager Google
+account and pick the brand identity in the account switcher. During
+`bun run social -- auth`, make sure the Google account/identity you approve
+with is the one that owns the Brand Account, and after the first unlisted
+upload confirm in Studio that the video landed on the brand channel (not a
+personal one) before publishing anything.
+
+### 1. Google Cloud OAuth (API access)
+
 1. Create/select a project at console.cloud.google.com.
 2. Enable **YouTube Data API v3**.
 3. OAuth consent screen: External, scopes `youtube.upload`; add your Google
