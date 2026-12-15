@@ -1,5 +1,7 @@
 import {
   ROOT,
+  capture,
+  cliVersion,
   copyFile,
   die,
   ensureDir,
@@ -13,6 +15,7 @@ import {
   readJson,
   readText,
   relativeToRoot,
+  removePath,
   warn,
   writeJson,
   writeText,
@@ -309,6 +312,65 @@ function extOf(path: string): string {
   return match?.[0] ?? ".jpg";
 }
 
+export async function carouselEpisode(episode: string): Promise<void> {
+  const epDir = await episodeDir(episode);
+  const slidesPath = joinPath(socialDirOf(epDir), "slides.md");
+  if (!(await exists(slidesPath))) die(`missing ${slidesPath} (run prepare first)`);
+  const slides = parseSlides(await readText(slidesPath));
+
+  const templateDir = joinPath(ROOT, "templates", "carousel");
+  const template = await readText(joinPath(templateDir, "index.html"));
+  if (!template || !template.includes("__SLIDES_JSON__")) die("templates/carousel/index.html missing __SLIDES_JSON__ placeholder");
+
+  const kit = kitDir(episode);
+  const buildDir = joinPath(kit, "carousel-build");
+  const outDir = joinPath(kit, "carousel");
+  await ensureDir(joinPath(buildDir, "assets", "fonts"));
+  await ensureDir(outDir);
+
+  const fontDir = joinPath(ROOT, "brand", "fonts");
+  for (const file of ["Inter-Variable.ttf", "SourceSerif4-Variable.ttf", "JetBrainsMono-Variable.ttf"]) {
+    await copyFile(joinPath(fontDir, file), joinPath(buildDir, "assets", "fonts", file));
+  }
+  for (const file of ["hyperframes.json", "meta.json"]) {
+    await copyFile(joinPath(templateDir, file), joinPath(buildDir, file));
+  }
+  const json = JSON.stringify(slides).replace(/</g, "\\u003c");
+  await writeText(joinPath(buildDir, "index.html"), template.replace("__SLIDES_JSON__", json));
+
+  const version = await cliVersion();
+  const times = slides.map((_, i) => i * 2 + 1).join(",");
+  const result = capture("bunx", [
+    `hyperframes@${version}`, "snapshot", buildDir,
+    "--at", times, "--no-end", "-o", outDir,
+  ]);
+  if (result.code !== 0) {
+    process.stderr.write(result.stderr);
+    die(`carousel snapshot failed (exit ${result.code})`);
+  }
+
+  const frames = listFiles(outDir, "*.png").sort();
+  if (frames.length !== slides.length) {
+    die(`expected ${slides.length} slide PNGs, found ${frames.length} in ${outDir}`);
+  }
+  const names: string[] = [];
+  for (let i = 0; i < frames.length; i += 1) {
+    const name = `${String(i + 1).padStart(2, "0")}.png`;
+    const from = joinPath(outDir, frames[i]!);
+    const to = joinPath(outDir, name);
+    if (from !== to) await copyFile(from, to);
+    names.push(name);
+    if (from !== to) await removePath(from);
+  }
+
+  const manifestPath = joinPath(socialDirOf(epDir), "manifest.json");
+  const manifest = await readJson<SocialManifest | null>(manifestPath, null);
+  if (!manifest) die(`missing ${manifestPath} (run prepare first)`);
+  manifest.carousel.files = names;
+  await writeJson(manifestPath, manifest);
+  log(`carousel ${episode}  ${names.length} slide(s) -> ${relativeToRoot(outDir)}`);
+}
+
 async function main(): Promise<void> {
   const { positional, flags } = parseArgs(process.argv.slice(2));
   const command = positional[0];
@@ -318,7 +380,12 @@ async function main(): Promise<void> {
     await prepareEpisode(episode, flags);
     return;
   }
-  die("usage: bun run social -- prepare|carousel|auth|upload-youtube (carousel/auth/upload-youtube arrive in later tasks)");
+  if (command === "carousel") {
+    if (!episode) die("usage: bun run social -- carousel <episode-id>");
+    await carouselEpisode(episode);
+    return;
+  }
+  die("usage: bun run social -- prepare|carousel|auth|upload-youtube (auth/upload-youtube arrive in later tasks)");
 }
 
 if (import.meta.main) {
