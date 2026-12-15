@@ -231,6 +231,18 @@ bun run tts:speechify -- <episode-id> <cut> --force         # regenerate existin
   round-trip per `docs/voices.md` first, then set `status: ready` and run
   `bun run tts -- check <episode> <cut> --release`.
 
+## Browser Gemini generation (parked 2026-12-15)
+
+A Playwright-driven AI Studio generator (`tts:browser`, Brave automation profile, operator
+manual sign-in) was built, hardened, and wired to the live dialog flow
+(Create new dialog → voice chip → style → Run), then **parked**: AI Studio refuses
+generation on the free account (`permission denied`) and requires a linked paid/billing-enabled
+API key — operator-owned, never automated. Speechify is the engine of record. The parked
+implementation (`d1808a6`, `d2fcf5e`, `90111c0`, parking revert `ad56073`) is preserved on
+branch `archive/gemini-browser-tts-2026-12-15`. To revive: cherry-pick the generator from that
+branch (without the revert), link a paid key manually in AI Studio, then run one trial cue —
+the post-generation download shape remains unverified live until a generation succeeds.
+
 ## Quality gate
 
 `bun run tts -- check` fails when:
