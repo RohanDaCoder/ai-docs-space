@@ -1,7 +1,7 @@
 # Lesson — motion, karaoke captions, mix levels, and artifact provenance
 
 Date: 2026-12-15
-Version: 0.4 (no playbook bump yet — proposed rules below await operator approval)
+Version: 0.5 (thumbnail-exception bump landed via Bun E2; motion/karaoke/mix rules below still proposed)
 
 ## Observation
 
@@ -70,10 +70,37 @@ Applied on the GTA episode branch (each step reviewed separately):
   ("dollars") pill-highlighted; word timings monotonic, 0 empty, max
   end-deviation 0.073s across 106 cues (`61a1421`).
 - Mix: speech segment −16.6 dB mean vs score-only −24.8 dB at volume 0.25;
-  source score −13.3 dB mean. Post-fix verification via new CI artifacts
-  pending at time of writing.
+  source score −13.3 dB mean. Post-fix (0.08) on the final CI artifact:
+  score-only −34.7 dB vs speech −19.6 dB — a ~15 dB bed-to-voice gap,
+  verified by `volumedetect` on the downloaded render (run 49513121912).
 - Artifact provenance: `git merge-base --is-ancestor 66a94a9 2266982` exit 1;
   kit long-form frame at 30s shows no caption pill, short frame at 10s does.
+
+## Addendum — post-review verification (2026-12-15)
+
+- All four enhancement steps passed independent review (spec ✅ / Approved):
+  A1 speech marks (`61a1421`, ms-units proven empirically — max deviation
+  0.073 s over 106 cues), A2 imagery (`4f72f53`, slots 3/6 generic-metaphor
+  caveats held, slot 5 swapped to the source 4000×6000 original), B retime +
+  motion (`6170e32` + `9f51ac0`, counter math reproduced from tween curves),
+  C karaoke (`71b900b` + `fc4a467`, reviewer re-extracted the sped 2.722s
+  frame: exactly "dollars" highlighted).
+- Long-form cooked karaoke is now also verified: kit refreshed from run
+  49513121912 (393.625 s after the 1.3× pass); frame at 30s shows the Miami
+  plate, duotone scrim, and "release," pill-highlighted mid-sentence.
+- Process: two subagents returned while their background shells (TTS
+  regeneration, short render) were still running; both completed orphaned
+  and were verified by process/file state, not by the return message.
+  Controller rule: never commit on a subagent's word alone when it spawned
+  background work — check process completion, artifacts, and gates first.
+- Worktree tooling: the native `worktree_create` tool forks a detached HEAD
+  from the main checkout (`b2e1817` at probe time) with no base-branch
+  parameter, so it cannot target the episode branch (also locked by the
+  existing manual worktree). Manual `git worktree` on the episode branch
+  remains the correct fallback; the native probe worktree was removed.
+- Social kit refreshed from final artifacts (LF 393.625 s / 58.0 MB,
+  SH 89.5 s / 16.4 MB) after the mix fix; the earlier wrong-artifact upload
+  (finding 3) is superseded by these files.
 
 ## Rules affected (proposed — adopt via PLAYBOOK changelog process)
 
