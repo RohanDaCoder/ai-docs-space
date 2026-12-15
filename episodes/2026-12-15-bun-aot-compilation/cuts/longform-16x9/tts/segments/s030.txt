@@ -1,0 +1,1 @@
+Bun's example bakes in a memory cap and a user-agent, before your code even runs.

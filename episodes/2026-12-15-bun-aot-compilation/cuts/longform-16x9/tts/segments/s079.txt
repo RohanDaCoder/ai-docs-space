@@ -1,0 +1,1 @@
+Untyped hot code can run slower than the JIT it replaced.

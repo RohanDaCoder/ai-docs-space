@@ -1,0 +1,1 @@
+Bytecode caching attacks the next step: parse once at bundle time.

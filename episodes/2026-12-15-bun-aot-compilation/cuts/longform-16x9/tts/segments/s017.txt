@@ -1,0 +1,1 @@
+Then JavaScriptCore parses the code into bytecode and runs it in its interpreter.

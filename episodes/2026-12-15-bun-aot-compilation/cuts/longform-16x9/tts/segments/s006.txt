@@ -1,0 +1,1 @@
+Claude Code now reaches its welcome screen faster, <short pause> zero point three four seconds down to zero point one six, in independent Linux testing.

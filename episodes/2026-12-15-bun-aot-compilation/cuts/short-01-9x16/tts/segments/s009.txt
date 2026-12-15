@@ -1,0 +1,1 @@
+Built-ins freeze with it: reassigning array push throws a TypeError.

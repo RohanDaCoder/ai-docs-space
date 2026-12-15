@@ -1,0 +1,1 @@
+Tiny programs gain nothing measurable in testing.

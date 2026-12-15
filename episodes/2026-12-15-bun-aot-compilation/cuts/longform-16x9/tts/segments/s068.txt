@@ -1,0 +1,1 @@
+JavaScriptCore still underpins values, garbage collection, and the interpreter.

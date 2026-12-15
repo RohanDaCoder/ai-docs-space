@@ -1,0 +1,1 @@
+Then the process exits, and the work is thrown away.

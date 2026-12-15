@@ -1,0 +1,1 @@
+The runtime re-reads thousands of modules, re-parses them, and re-compiles the hot parts.

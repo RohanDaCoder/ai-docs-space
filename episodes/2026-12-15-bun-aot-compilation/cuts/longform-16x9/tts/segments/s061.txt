@@ -1,0 +1,1 @@
+Compiling run-once startup code often never pays back.

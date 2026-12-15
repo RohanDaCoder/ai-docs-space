@@ -1,0 +1,1 @@
+The interpreter tier, LLInt, costs nothing to start.

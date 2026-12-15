@@ -1,0 +1,1 @@
+Run the explain report first, <short pause> and let it name every slow path.

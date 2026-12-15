@@ -1,0 +1,1 @@
+It ships native machine code instead, <long pause> with no JIT warm-up at all.

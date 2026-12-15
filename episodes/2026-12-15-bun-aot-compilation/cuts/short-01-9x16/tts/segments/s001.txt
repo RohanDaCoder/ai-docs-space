@@ -1,0 +1,1 @@
+Anthropic almost rewrote Claude Code in Rust for speed.

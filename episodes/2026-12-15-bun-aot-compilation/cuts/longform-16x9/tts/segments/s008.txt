@@ -1,0 +1,1 @@
+In a conference talk, Bun lead Jarred Sumner says roughly half of CPU time goes to compiling code on demand.

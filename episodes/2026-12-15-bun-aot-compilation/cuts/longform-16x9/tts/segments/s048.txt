@@ -1,0 +1,1 @@
+Module builds also embed the import graph, so the engine skips parsing entirely.
