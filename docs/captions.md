@@ -1,7 +1,8 @@
 # Captions
 
-Burned-in, cue-level pill captions generated from the VO timing already in each
-composition. Spec: `docs/superpowers/specs/2026-12-15-burned-in-captions-design.md`.
+Burned-in pill captions generated from the VO timing already in each
+composition, with a word-level highlight when word timings are available.
+Spec: `docs/superpowers/specs/2026-12-15-burned-in-captions-design.md`.
 
 ```bash
 bun run captions -- <episode-id> <cut>            # (re)generate caption track
@@ -19,6 +20,24 @@ bun run captions -- <episode-id> <cut> --dry-run  # count only
   overlap findings — never per-cue.
 - Hard cuts only (no entrance animation in v1). The 1.3x speed pass in
   `render.ts` needs no caption changes.
+
+## Word-level highlight
+
+When a cut has `tts/word-timings.json` (Speechify speech marks captured by the
+TTS regen: per-cue `words: [{text, start, end}]` in cue-relative seconds), the
+pill text becomes per-word spans (`<span class="w" id="w-<cueid>-<i>">`) inside
+a generated script region (`<!-- captions-script:start/end -->`, inserted
+immediately after the root `main` timeline script block). The script seeks the
+root `main` timeline and, per word, tweens the span to the accent at
+`clip data-start + word.start` and reverts it (transparent background, white
+text) at the next word start or clip end — seek-safe tweens only, no class
+toggles. Accents: landscape `#d2f87a` background / `#11150c` text; portrait
+`#ff4d3d` / `#ffffff`. No speed math: word times are timeline seconds and the
+1.3x pass is post-render. Cues whose timing entry is missing or has no words
+(e.g. skipped by a quota-limited regen) keep the plain-text pill; with no
+timings file at all, generation is cue-level exactly as before. Roots without
+a `main` timeline script (the short) get one created and registered by the
+generated script. Re-run `bun run captions` after any word-timing regen.
 - After generating or retiming audio, re-run this command, then `bun run qa`.
 - The generated style declares `@font-face` for the Bengali fallback families
   in the pill font stack. Copy `NotoSansBengali-Variable.ttf` and
