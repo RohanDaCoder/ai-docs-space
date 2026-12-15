@@ -1,0 +1,19 @@
+{
+  "id": "2026-12-15-bun-aot",
+  "title": "Bun Goes AOT: JavaScript Without the JIT",
+  "createdAt": "2026-12-15T09:52:55.685Z",
+  "language": "bn",
+  "preset": "botanical-archive",
+  "cuts": [
+    {
+      "id": "longform-16x9",
+      "type": "longform",
+      "preset": "botanical-archive"
+    },
+    {
+      "id": "short-01-9x16",
+      "type": "short",
+      "preset": "signal-dark"
+    }
+  ]
+}
