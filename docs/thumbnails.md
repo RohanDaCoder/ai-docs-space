@@ -51,6 +51,23 @@ HDR halos.
   inspects the output.
 - **Alt text is required.** Describe what is visible, not the episode's argument.
 
+## A/B variants
+
+For the long-form cut, YouTube Studio can test up to 3 titles and/or thumbnails (desktop
+only; Shorts are excluded by YouTube). The single-thumbnail workflow above stays the
+default; A/B is an optional publish-time overlay on top of it.
+
+- **Variants:** control plus challengers, each changing exactly one variable: subject
+  crop, accent colour, or title wording (use the 3–5 title options already required in
+  `docs/platform-specs.md`). Too-similar variants run longer and often end inconclusive.
+- **Export size:** upload at least 1920 px wide, preferably a 3840x2160 master. Never
+  upload below 1280 wide: YouTube downscales all variants to 480p in that case.
+- **Run and judge:** run the test in desktop Studio for the full ~2 weeks and judge by
+  watch-time share (Winner / Performed Same / Inconclusive), not CTR alone. Changing a
+  title or thumbnail mid-test stops it.
+- **Record:** write the outcome (variant, variable changed, result) in the episode
+  retro Experiments table.
+
 ## Agent workflow
 
 ```bash

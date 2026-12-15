@@ -28,6 +28,18 @@ If no change: say "none" and why the existing rules held.
 |---|---|---|---|
 |  |  |  |  |
 
+## Audience results (post-publish, optional)
+
+Fill after publish / after the A/B test closes (~2 weeks). Leave blank until then.
+
+| Field | Value |
+|---|---|
+| Impressions |  |
+| CTR |  |
+| Avg. view duration |  |
+| Biggest drop timestamps |  |
+| A/B outcome (variant, variable, result) |  |
+
 ## Next episode
 
 The one thing the next cycle should do differently.

@@ -44,3 +44,30 @@ Swipe through the budget, then watch the full film. A living city is a budget.
 ## Community post
 
 30fps by design, or a missed 60fps target? GTA 6 spends its 33.3ms frame on 600,000 hand-built NPC animations, ray-traced light, and localized weather. What would you rather have: smoother frames, or a denser living city? Tell us which matters more to you.
+
+## AI disclosure
+
+Decision framework per `PLAYBOOK.md` section 9, rule 7, filled for this episode.
+Recorded 2026-12-15; the Studio AI-use field is set by the operator at publish.
+
+- Realistic AI imagery of a real person/event? No. The film uses original type,
+  diagrams, and rules only (`credits.md`: no external footage or images, no
+  likenesses); diagrams that could be mistaken for a capture are labeled
+  "schematic". Nothing depicts a real person saying or doing something they
+  did not, and no real event or place is altered.
+- AI narration? Yes. Narration voices are AI-generated TTS voices (generated
+  cue audio wired into both cuts; see `retro.md` addendum, 2026-12-14). They
+  are not a real person's voice and do not imitate a named real person.
+- AI-generated thumbnail composites? Yes. The ready covers are AI-generated
+  composites built from operator-supplied GTA VI reference images (game logo
+  and protagonists taken from those references, not invented likenesses of
+  real people) plus a generated controller scene; see each cut's
+  `thumbnail.md` rationale.
+- Fake archival footage/imagery? No. No generated archival plates of real
+  events or people are used in either cut (`PLAYBOOK.md` section 4, rule 9).
+
+Recommended default: disclose in Studio as altered/AI content to be safe
+(AI narration and AI-generated thumbnail composites are present).
+
+**Operator confirms the final Studio AI-use toggle at publish: [ ] disclose
+[ ] do not disclose — basis: ____________________**

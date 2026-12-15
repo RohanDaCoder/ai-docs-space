@@ -73,3 +73,9 @@ carousel + community post), and record posted URLs in
   committed `cuts/<cut>/thumbnail.md` prompts (which name the aspect ratio)
   and must be saved at the `image:` path with `status: ready` before
   `prepare` will accept them.
+- GenAI disclosure is decided at publish in YouTube Studio and recorded per
+  cut in `episodes/<id>/social/metadata.md` (`PLAYBOOK.md` section 9, rule 7):
+  realistic AI imagery or narration? basis? Set the Studio AI-use field to
+  match. No disclosure field is set via the API/upload tooling.
+- For a Short, set the Related Video link to the companion long-form cut in
+  Studio at publish (metadata link, not a trailer edit).

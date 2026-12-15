@@ -25,6 +25,8 @@ bun run new -- --slug plassey-1757 --title "Plassey 1757"
 - Long-form: chapters, VO blocks, on-screen text, word budget.
 - Short: one idea, one arc, 150–225 words for 60–90 seconds.
 - Pacing: 2.3–2.5 words per second. Leave silence.
+- Long-form quarters: a re-hook (chapter-end question) at roughly 25% / 50% / 75%. This is a
+  retention experiment measured in the retro, not a license to cut every pause.
 - Every `**VO:**` block becomes a TTS cue. Keep it to one breath group per sentence and do not
   put stage directions inside the quote; inline `<expression>` tags are allowed.
 
@@ -43,6 +45,8 @@ bun run new -- --slug plassey-1757 --title "Plassey 1757"
 ## 4. Shot list
 
 - Output: `shotlist.md`, one row per scene: id, VO line, duration, visual, motion, text, asset.
+- Log the pattern-change type per scene (new evidence visual, counter, map draw, silence, …)
+  so the retention experiment in `PLAYBOOK.md` section 2, rule 7 can be reviewed.
 - Rule: one visual idea per sentence; no scene depends on an unverified asset.
 - Every asset candidate gets a license, watermark, and factual-match gate.
 
@@ -80,6 +84,10 @@ bun run qa -- <project>
 - Verify with FFprobe and a loudness pass.
 - The thumbnail is generated from `cuts/<cut>/thumbnail.md` with `status: ready`; it is not a
   frame grab.
+- Before publish, record the GenAI-disclosure decision per cut in `social/metadata.md`
+  (realistic AI imagery or narration? basis?) and set the Studio AI-use field accordingly
+  (`PLAYBOOK.md` section 9, rule 7). For a Short, also set the Related Video link to the
+  companion long-form cut in Studio.
 
 ## Long-form vs short
 

@@ -10,7 +10,8 @@ One episode, one sentence. "How the richest land on Earth was emptied in thirty-
 
 1. **Cold open (0–20 s)** — a contradiction, a number, or a question. No logo, no "welcome".
 2. **Stakes (20–60 s)** — who is affected and why it matters now.
-3. **Chapters (3–6)** — each chapter asks and answers one question.
+3. **Chapters (3–6)** — each chapter asks and answers one question. End chapters at roughly
+   the quarter marks (25% / 50% / 75%) with a re-hook question: what is still coming.
 4. **Turn** — the fact that changes the interpretation.
 5. **Payoff** — return to the opening promise and close it.
 6. **Quiet beat** — two to four seconds of breathing room before the end card.
@@ -24,6 +25,11 @@ One episode, one sentence. "How the richest land on Earth was emptied in thirty-
 5. **Loop** — end on a sentence that makes the first frame make sense again.
 
 A short is not a trailer. It is one complete idea.
+
+At publish, link the Short to its companion long-form cut with YouTube Studio's Related Video
+feature, and carry one payoff call to action (spoken or on-screen at the payoff, never
+mid-story subscribe language). The link is metadata, not a trailer edit: the Short still
+stands alone and loops.
 
 ## Narration
 

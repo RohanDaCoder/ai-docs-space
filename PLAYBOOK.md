@@ -2,7 +2,7 @@
 
 The canonical, versioned production rules. This file evolves from evidence in `docs/lessons/`, not from preference. Every change adds a changelog row and cites its evidence.
 
-Current version: **0.3**
+Current version: **0.4**
 
 ## 1. Technology
 
@@ -19,6 +19,10 @@ Current version: **0.3**
 4. Write numbers as they are spoken. The visual may show the exact figure. The TTS cue splitter treats a period as a sentence end, so write decimals as spoken ("three point seven nine"), not "3.79".
 5. Every claim in the narration traces to `research.md`. No orphan facts.
 6. Shorts are cut from the long-form's strongest single idea, not a separate story.
+7. Retention is an experiment, not a style rewrite: put a re-hook (chapter-end question)
+   at roughly 25% / 50% / 75% of the long-form script and log the pattern-change type per
+   scene in `shotlist.md`. Do not cut every pause wholesale; silence before a reveal stays
+   sanctioned. Measure via the retro Experiments table (average view duration, drop timestamps).
 
 ## 3. Voice
 
@@ -45,6 +49,8 @@ Current version: **0.3**
    prompt, rationale, and alt text. The image is generated outside the render path.
 8. Thumbnail images contain no baked lettering. Reserve title space and add the 3–5 word title in
    the edit with the brand fonts.
+9. Never generate fake archival footage or imagery of real events or people. Generated b-roll
+   must be visibly illustrative or disclosed under section 9, rule 7.
 
 ## 5. Composition
 
@@ -92,6 +98,11 @@ Current version: **0.3**
 4. No fabricated sources, credits, or quotes. Unknowns stay marked as unknown.
 5. Reject watermarked or license-unclear media, even when it is visually perfect.
 6. Public repository means the research trail is public. Write it that way.
+7. Record a GenAI-disclosure decision per cut before publish: does it contain realistic AI
+   imagery or narration (a real person made to appear to say/do something, altered footage of
+   a real event or place, or a realistic scene that did not occur)? Record the basis in
+   `social/metadata.md` and set the Studio AI-use field accordingly. Undisclosed realistic
+   content risks labelling, removal, or YPP suspension.
 
 ## Changelog
 
@@ -100,6 +111,7 @@ Current version: **0.3**
 | 2026-12-12 | 0.1 | Initial playbook from the Plassey production run and workspace design | `docs/lessons/2026-12-12-workspace-bootstrap.md` |
 | 2026-12-12 | 0.2 | Add the TTS cue contract and the thumbnail prompt package | `docs/lessons/2026-12-12-thumbnail-and-tts-contract.md` |
 | 2026-12-12 | 0.3 | Note the decimal trap in TTS cue splitting | `docs/lessons/2026-12-12-tts-decimal-split.md` |
+| 2026-12-15 | 0.4 | Add monetization disclosure, CTR/A-B, and retention-experiment rules (P0) | `docs/lessons/2026-12-15-monetization-optimization.md` |
 
 ## Changing this file
 
