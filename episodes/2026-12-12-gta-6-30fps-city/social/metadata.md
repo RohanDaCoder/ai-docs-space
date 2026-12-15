@@ -2,7 +2,7 @@
 
 ## YouTube long-form
 
-Title: GTA 6: The 30fps City
+Title: Why GTA 6's $3.79 Billion City Runs at Only 30 FPS
 Description:
 GTA 6 made $3.79 billion in a day — and runs at 30 frames per second on every console. That gap is not a bug. It is a budget, and the budget is the story.
 
@@ -25,7 +25,7 @@ No third-party footage or images. All visuals are original type, diagrams, and r
 
 ## YouTube Short
 
-Title: Why GTA 6 is locked to 30fps
+Title: GTA 6 Gave Up 60 FPS for This Living City
 Description:
 $3.79B in one day, and 30fps on every console. GTA 6 pays for its living city in frames — people, light, and weather. Watch the full film: GTA 6: The 30fps City. #gta6 #Shorts
 
