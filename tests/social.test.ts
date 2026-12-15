@@ -1,0 +1,65 @@
+import { describe, expect, test } from "bun:test";
+import { parseMetadata, parseSlides, upsertEnvValue } from "../scripts/social.ts";
+
+describe("parseMetadata", () => {
+  const md = [
+    "## YouTube long-form",
+    "Title: GTA 6: The 30fps City",
+    "Description:",
+    "Line one.",
+    "Line two.",
+    "",
+    "## YouTube Short",
+    "Title: Why GTA 6 is locked at 30fps",
+    "Description:",
+    "One minute. One budget.",
+    "",
+    "## Tags",
+    "gta 6, fps, optimization",
+    "",
+    "## Instagram caption",
+    "The city is a budget. #gta6",
+    "",
+    "## Community post",
+    "Which matters more: fidelity or fps?",
+  ].join("\n");
+
+  test("parses titles, descriptions, tags, captions", () => {
+    const meta = parseMetadata(md);
+    expect(meta.longformTitle).toBe("GTA 6: The 30fps City");
+    expect(meta.longformDescription).toBe("Line one.\nLine two.");
+    expect(meta.shortTitle).toBe("Why GTA 6 is locked at 30fps");
+    expect(meta.tags).toEqual(["gta 6", "fps", "optimization"]);
+    expect(meta.instagramCaption).toContain("#gta6");
+    expect(meta.communityPost).toContain("fidelity or fps");
+  });
+
+  test("throws listing missing fields", () => {
+    expect(() => parseMetadata("## Tags\nfps\n")).toThrow(/longformTitle/);
+  });
+});
+
+describe("parseSlides", () => {
+  test("parses 4 slides with fields", () => {
+    const md = [1, 2, 3, 4]
+      .map((n) => `## Slide ${n}\nHeadline: Head ${n}\nBody: Body ${n}\nVisual: note ${n}\n`)
+      .join("\n");
+    const slides = parseSlides(md);
+    expect(slides).toHaveLength(4);
+    expect(slides[1]).toEqual({ headline: "Head 2", body: "Body 2", visual: "note 2" });
+  });
+
+  test("rejects out-of-range counts and missing headlines", () => {
+    expect(() => parseSlides("## Slide 1\nHeadline: Only\n")).toThrow(/4-8/);
+    const bad = [1, 2, 3, 4].map((n) => `## Slide ${n}\nBody: no headline\n`).join("\n");
+    expect(() => parseSlides(bad)).toThrow(/Headline/);
+  });
+});
+
+describe("upsertEnvValue", () => {
+  test("replaces existing and appends missing, preserving other keys", () => {
+    expect(upsertEnvValue("A=1\nB=2\n", "B", "9")).toBe("A=1\nB=9\n");
+    expect(upsertEnvValue("A=1\n", "C", "3")).toBe("A=1\nC=3\n");
+    expect(upsertEnvValue("", "C", "3")).toBe("C=3\n");
+  });
+});
