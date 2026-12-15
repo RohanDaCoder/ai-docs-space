@@ -1,8 +1,8 @@
 ---
-id: "2026-12-15-bun-aot-compilation"
-title: "Bun AOT: Compile Once, Launch Instantly"
+id: "2026-12-15-bun-aot"
+title: "Bun Goes AOT: JavaScript Without the JIT"
 date: "2026-12-15"
-issue: 0
+issue: 7
 status: draft
 language: en
 cuts:
@@ -11,7 +11,7 @@ cuts:
 preset: botanical-archive
 ---
 
-# Bun AOT: Compile Once, Launch Instantly
+# Bun Goes AOT: JavaScript Without the JIT
 
 ## Promise
 

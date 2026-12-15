@@ -1,11 +1,11 @@
 ---
-episode: "2026-12-15-bun-aot-compilation"
+episode: "2026-12-15-bun-aot"
 cut: "short-01-9x16"
 language: en
 status: draft
 ---
 
-# TTS cues — 2026-12-15-bun-aot-compilation / short-01-9x16
+# TTS cues — 2026-12-15-bun-aot / short-01-9x16
 
 Convert each cue manually. Save the audio at `project/assets/vo/<audio>` with the exact
 filename. Keep the text and its inline expression tags unchanged.

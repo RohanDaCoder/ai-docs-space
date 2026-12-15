@@ -1,5 +1,5 @@
 ---
-episode: "2026-12-15-bun-aot-compilation"
+episode: "2026-12-15-bun-aot"
 cut: "longform-16x9"
 ratio: "16:9"
 size: "1280x720"

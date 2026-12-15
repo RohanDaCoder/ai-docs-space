@@ -2,9 +2,9 @@
 
 - Cut: short-01-9x16
 - Project: `project/`
-- Render / snapshot artifact: `qa/snapshots/` (11 frames at 4, 10, 20, 30, 42, 55, 62, 72, 79, 84, 93 s, pre-speed timeline); plus local draft render `renders/2026-12-15-bun-aot-compilation_short-01-9x16_draft_20261215-105321.mp4` (73.433 s after 1.3× speed pass), frames extracted at 3.1 s and 64.6 s cooked time and read
+- Render / snapshot artifact: `qa/snapshots/` (11 frames at 4, 10, 20, 30, 42, 55, 62, 72, 79, 84, 93 s, pre-speed timeline); plus local draft render `renders/2026-12-15-bun-aot_short-01-9x16_draft_20261215-105321.mp4` (73.433 s after 1.3× speed pass), frames extracted at 3.1 s and 64.6 s cooked time and read
 - Frames examined: all 11 snapshot PNGs + 2 cooked-render frames read individually
-- QA: `bun run qa -- episodes/2026-12-15-bun-aot-compilation/cuts/short-01-9x16/project` — 0 errors, 11 warnings inspected (see below)
+- QA: `bun run qa -- episodes/2026-12-15-bun-aot/cuts/short-01-9x16/project` — 0 errors, 11 warnings inspected (see below)
 
 ## Verdict
 

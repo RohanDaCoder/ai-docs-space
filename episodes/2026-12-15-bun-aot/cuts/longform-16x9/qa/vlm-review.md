@@ -4,7 +4,7 @@
 - Project: `project/`
 - Render / snapshot artifact: `qa/snapshots/` (24 frames at 20, 34, 41, 52, 85, 110, 154, 185, 210, 252, 290, 340, 355, 362, 403, 435, 445, 465, 495, 523, 552, 572, 575.5, 582 s, pre-speed timeline)
 - Frames examined: all 24 PNGs read individually
-- QA: `bun run qa -- episodes/2026-12-15-bun-aot-compilation/cuts/longform-16x9/project` — 0 errors, 8 warnings inspected (see below)
+- QA: `bun run qa -- episodes/2026-12-15-bun-aot/cuts/longform-16x9/project` — 0 errors, 8 warnings inspected (see below)
 
 ## Verdict
 

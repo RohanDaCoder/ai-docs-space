@@ -1,5 +1,5 @@
 ---
-episode: "2026-12-15-bun-aot-compilation"
+episode: "2026-12-15-bun-aot"
 cut: short-01-9x16
 language: en
 voice: ""
