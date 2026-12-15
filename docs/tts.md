@@ -231,6 +231,76 @@ bun run tts:speechify -- <episode-id> <cut> --force         # regenerate existin
   round-trip per `docs/voices.md` first, then set `status: ready` and run
   `bun run tts -- check <episode> <cut> --release`.
 
+## Browser generation (Gemini web UI)
+
+`scripts/tts-browser.ts` drives the Google AI Studio web UI
+(`https://aistudio.google.com/generate-speech?model=gemini-3.8-flash-tts`)
+with Playwright — no Gemini API key, the operator's signed-in browser
+session is the credential. The chosen voice is the separate
+`CHOSEN_VOICE` variable at the top of that file (`Alnilam`); override per
+run with `--voice`.
+
+```bash
+bun run tts:browser -- <episode-id> <cut>                  # all missing cues (headed)
+bun run tts:browser -- <episode-id> <cut> --dry-run        # print the plan, launch nothing
+bun run tts:browser -- <episode-id> <cut> --only s001      # one cue
+bun run tts:browser -- <episode-id> <cut> --limit 5        # first five selected cues
+bun run tts:browser -- <episode-id> <cut> --force          # regenerate existing files
+bun run tts:browser -- --probe                             # launch, screenshot, dump controls, close
+```
+
+One-time setup and quirks:
+
+- **Browser binary: Brave yes, main Brave profile no.** By default the
+  tool launches the operator's Brave binary
+  (`Brave-Browser\Application\brave.exe` under `Program Files`, then
+  `Program Files (x86)`) via Playwright's `executablePath`, falling back
+  to Playwright's bundled Chromium with a warning when Brave is absent
+  (`--browser brave|chromium` overrides; the bundled fallback needs
+  `bunx playwright install chromium`). It always runs against a
+  **separate persistent automation profile**
+  (`C:/Users/User/AppData/Local/Temp/opencode/gta-tts-browser-profile`,
+  override with `--profile`) — never the operator's main Brave
+  user-data dir, which the singleton lock of a running Brave would block
+  and concurrent automation could corrupt. Sign in once inside the
+  automation window on the first headed run; the session persists in
+  that profile.
+- **Login is manual.** Headed is the default because sign-in/CAPTCHA may
+  need the operator. On the login gate the tool logs "Browser opened —
+  sign in to Google AI Studio, then press Enter here" and waits; it never
+  automates credential entry. `--headless` exists but a logged-out
+  headless profile cannot sign in by itself.
+- **Prompt format.** If the UI exposes no separate style field (the v1
+  assumption), each cue is sent as
+  `## Style direction:\n<resolved instruction>\n\n## Transcript:\n<cue text>`
+  — the same format the deleted Gemini API generator used. If a distinct
+  style field is present, the resolved style instruction (verbatim for
+  `custom:` styles) goes there and the transcript is the cue text alone.
+  Inline `<expression>` tags stay in the transcript. A readable voice
+  mismatch fails the cue instead of silently generating with the wrong
+  voice.
+- **Output.** Audio lands in `project/assets/vo/` under the cue filename
+  with the extension realized from the download (magic-byte sniffed:
+  mp3/wav/ogg); `cues.md` audio names are updated when the extension
+  differs. Existing files are skipped unless `--force`. Generation does
+  **not** set `status: ready`: listen to samples, verify, then set it and
+  run `bun run tts -- check <episode> <cut> --release`.
+- **Word timings are invalidated on browser regeneration.** Deleting a
+  cue's entry from `tts/word-timings.json` marks it stale: karaoke falls
+  back to plain captions for that cue until speech marks are recaptured
+  via Speechify (`bun run tts:speechify`).
+- **Failures screenshot themselves** to
+  `C:/Users/User/AppData/Local/Temp/opencode/gta-tts-browser-debug/<cue>.png`
+  and the run continues; the exit code is 1 when any cue failed.
+- **Caveats, operator-owned:** the AI Studio UI is brittle — selectors
+  break when Google redesigns the page (re-run `--probe` after UI
+  changes and expect to patch `scripts/tts-browser.ts`). Use is subject
+  to Google's Terms of Service and AI Studio rate limits; staying within
+  them, and judging whether web-UI automation is acceptable for the
+  account in use, is the operator's responsibility. As a manual
+  alternative (not implemented in v1), launch Brave yourself with
+  `--remote-debugging-port` and attach Playwright via `connectOverCDP`.
+
 ## Quality gate
 
 `bun run tts -- check` fails when:

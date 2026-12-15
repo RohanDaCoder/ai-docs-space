@@ -1,0 +1,643 @@
+/**
+ * Generate narration audio for a cut's TTS cues by driving the Google AI
+ * Studio web UI (Gemini TTS) with Playwright.
+ *
+ * The browser is the operator's Brave binary when present
+ * (`Brave-Browser\Application\brave.exe` under Program Files), falling back
+ * to Playwright's bundled Chromium. Either way it runs against a SEPARATE
+ * persistent automation profile (`gta-tts-browser-profile` by default) —
+ * never the operator's main Brave user-data dir, which would fight the
+ * running browser's singleton lock and risk profile corruption. The
+ * operator signs in once inside the automation window (headed by default);
+ * that session persists in the automation profile. Credentials are never
+ * entered by this script: if the login gate is up it waits for the
+ * operator to press Enter in the terminal.
+ *
+ * Per cue it fills the transcript (style direction + transcript when the
+ * UI has no separate style field, matching the deleted Gemini API
+ * generator's `cuePrompt`), selects the voice, clicks Generate, waits
+ * for the download affordance, and saves the downloaded audio under
+ * `project/assets/vo/` with the cue's filename (extension sniffed from
+ * the audio magic bytes / suggested download name).
+ *
+ * Browser regeneration invalidates that cue's entry in
+ * `tts/word-timings.json` (the audio changed, so Speechify speech marks
+ * no longer apply; captions fall back to plain text for that cue until
+ * marks are recaptured via Speechify).
+ *
+ * Exit 1 if any cue failed (a screenshot per failed cue is saved to the
+ * debug dir). `--probe` launches the browser, screenshots AI Studio in
+ * its current (usually logged-out) state, dumps the visible controls,
+ * and closes — for selector diagnosis. `--dry-run` prints the plan and
+ * never launches a browser.
+ */
+
+import { createInterface } from "node:readline";
+import { chromium, type Locator, type Page } from "playwright";
+import {
+  die,
+  ensureDir,
+  episodeDir,
+  exists,
+  humanBytes,
+  joinPath,
+  listDir,
+  log,
+  nowIso,
+  parseArgs,
+  readJson,
+  readText,
+  removePath,
+  warn,
+  writeJson,
+  writeText,
+} from "./lib.ts";
+import { styleInstruction } from "./spec.ts";
+import { parseCues, type Cue } from "./tts.ts";
+
+/** Chosen voice for this workspace. Override per run with `--voice`. */
+const CHOSEN_VOICE = "Alnilam";
+
+const STUDIO_URL = "https://aistudio.google.com/generate-speech?model=gemini-3.8-flash-tts";
+
+const DEFAULT_PROFILE =
+  "C:/Users/User/AppData/Local/Temp/opencode/gta-tts-browser-profile";
+const DEBUG_DIR = "C:/Users/User/AppData/Local/Temp/opencode/gta-tts-browser-debug";
+
+const BRAVE_CANDIDATES = [
+  "C:/Program Files/BraveSoftware/Brave-Browser/Application/brave.exe",
+  "C:/Program Files (x86)/BraveSoftware/Brave-Browser/Application/brave.exe",
+];
+
+const GENERATE_TIMEOUT_MS = 120_000;
+
+interface WordTimingsFile {
+  episode?: string;
+  generatedAt?: string;
+  cues: Array<{ id: string; audio: string; words: unknown[] }>;
+}
+
+interface ResolvedBrowser {
+  executablePath?: string;
+  label: string;
+}
+
+/** Prompt format from the deleted Gemini API generator (`cuePrompt`). */
+function cuePrompt(cue: Cue): string {
+  const direction = styleInstruction(cue.style) || cue.style;
+  return `## Style direction:\n${direction}\n\n## Transcript:\n${cue.text}`;
+}
+
+function realizeFilename(cue: Cue, extension: string): string {
+  return cue.audio.replace(/\.[^.]+$/, `.${extension}`);
+}
+
+function extensionFromName(name: string): string | null {
+  const match = name.toLowerCase().match(/\.(mp3|wav|ogg|m4a|aac)$/);
+  return match?.[1] ?? null;
+}
+
+/** Tiny magic-byte sniff (mp3/wav/ogg), mirroring `sniffImageMime` in social.ts. */
+function sniffAudioExtension(bytes: Uint8Array): string | null {
+  if (bytes.length >= 12) {
+    const head = new TextDecoder().decode(bytes.slice(0, 12));
+    if (head.startsWith("RIFF") && head.slice(8, 12) === "WAVE") return "wav";
+    if (head.startsWith("OggS")) return "ogg";
+  }
+  if (bytes.length >= 3 && new TextDecoder().decode(bytes.slice(0, 3)) === "ID3") return "mp3";
+  if (bytes.length >= 2 && bytes[0] === 0xff && (bytes[1]! & 0xe0) === 0xe0) return "mp3";
+  return null;
+}
+
+async function resolveBrowser(requested: string | undefined): Promise<ResolvedBrowser> {
+  const wanted = requested?.toLowerCase();
+  if (wanted !== undefined && wanted !== "brave" && wanted !== "chromium") {
+    die("--browser must be brave or chromium");
+  }
+  if (wanted !== "chromium") {
+    for (const candidate of BRAVE_CANDIDATES) {
+      if (await exists(candidate)) return { executablePath: candidate, label: `brave (${candidate})` };
+    }
+    if (wanted === "brave") {
+      die(`--browser brave requested but brave.exe not found under Program Files (checked: ${BRAVE_CANDIDATES.join(", ")})`);
+    }
+    warn("brave.exe not found — falling back to bundled Chromium (run: bunx playwright install chromium)");
+  }
+  return { label: "chromium (bundled)" };
+}
+
+async function screenshot(page: Page, name: string): Promise<string> {
+  await ensureDir(DEBUG_DIR);
+  const path = joinPath(DEBUG_DIR, name);
+  try {
+    await page.screenshot({ path, fullPage: true });
+  } catch (error) {
+    warn(`screenshot failed (${name}): ${error instanceof Error ? error.message : String(error)}`);
+  }
+  return path;
+}
+
+/** First visible locator among candidates, or null. */
+async function firstVisible(candidates: Locator[]): Promise<Locator | null> {
+  for (const candidate of candidates) {
+    try {
+      const count = await candidate.count();
+      for (let i = 0; i < count; i += 1) {
+        const item = candidate.nth(i);
+        if (await item.isVisible().catch(() => false)) return item;
+      }
+    } catch {
+      // Candidate shape not present on this UI build; try the next one.
+    }
+  }
+  return null;
+}
+
+async function fillField(locator: Locator, text: string): Promise<void> {
+  try {
+    await locator.fill(text, { timeout: 5_000 });
+    return;
+  } catch {
+    await locator.click({ timeout: 5_000 });
+    await locator.press("Control+A").catch(() => undefined);
+    await locator.pressSequentially(text, { timeout: 15_000 }).catch(async () => {
+      // Last resort: page keyboard (contenteditable that rejects sequential fill).
+      // `locator.page()` is available on every locator.
+      await locator.page().keyboard.type(text);
+    });
+  }
+}
+
+function styleFieldCandidates(page: Page): Locator[] {
+  return [
+    page.getByLabel(/style instruction/i),
+    page.getByLabel(/style direction/i),
+    page.getByPlaceholder(/style instruction/i),
+    page.getByPlaceholder(/style direction/i),
+    page.locator('textarea[aria-label*="style" i]'),
+    page.locator('[contenteditable="true"][aria-label*="style" i]'),
+  ];
+}
+
+function transcriptCandidates(page: Page): Locator[] {
+  return [
+    page.getByLabel(/transcript/i),
+    page.getByPlaceholder(/transcript/i),
+    page.getByLabel(/type here/i),
+    page.getByPlaceholder(/type here/i),
+    page.locator('textarea[aria-label*="transcript" i]'),
+    page.locator('[contenteditable="true"][aria-label*="transcript" i]'),
+  ];
+}
+
+function generateCandidates(page: Page): Locator[] {
+  return [
+    page.getByRole("button", { name: /^\s*(run|generate)\b/i }),
+    page.getByRole("button", { name: /run|generate/i }),
+    page.locator('button[aria-label*="generate" i], button[aria-label*="run" i]'),
+  ];
+}
+
+function downloadCandidates(page: Page): Locator[] {
+  return [
+    page.getByRole("button", { name: /download/i }),
+    page.getByRole("link", { name: /download/i }),
+    page.locator('button[aria-label*="download" i], a[download]'),
+  ];
+}
+
+async function findTranscriptField(page: Page, styleField: Locator | null): Promise<Locator | null> {
+  const specific = await firstVisible(transcriptCandidates(page));
+  if (specific) return specific;
+  // Generic fallback: first visible textarea/contenteditable that is not
+  // the style field (compared by element handle).
+  const all = page.locator('textarea, [contenteditable="true"]');
+  let styleHandle: unknown = null;
+  if (styleField) styleHandle = await styleField.elementHandle().catch(() => null);
+  const count = Math.min(await all.count().catch(() => 0), 10);
+  for (let i = 0; i < count; i += 1) {
+    const item = all.nth(i);
+    if (!(await item.isVisible().catch(() => false))) continue;
+    if (styleHandle) {
+      const handle = await item.elementHandle().catch(() => null);
+      if (handle === styleHandle) continue;
+    }
+    return item;
+  }
+  return null;
+}
+
+async function controlsPresent(page: Page): Promise<boolean> {
+  if (page.url().includes("accounts.google.com")) return false;
+  if (await firstVisible(generateCandidates(page))) return true;
+  if (await firstVisible(transcriptCandidates(page))) return true;
+  return false;
+}
+
+function waitForEnter(): Promise<void> {
+  return new Promise((resolve) => {
+    const rl = createInterface({ input: process.stdin });
+    let done = false;
+    const finish = (): void => {
+      if (done) return;
+      done = true;
+      try {
+        rl.close();
+      } catch {
+        // stdin already closed
+      }
+      resolve();
+    };
+    rl.once("line", finish);
+    rl.once("close", finish);
+  });
+}
+
+/**
+ * Select `voice` in the voice picker if one exists. Returns the readable
+ * selected-voice text (control text after the attempt), or null when no
+ * voice selector was found / its text is unreadable.
+ */
+async function selectVoice(page: Page, voice: string): Promise<string | null> {
+  // Native <select> voice picker.
+  const select = await firstVisible([
+    page.locator('select[aria-label*="voice" i]'),
+    page.locator('select[name*="voice" i]'),
+  ]);
+  if (select) {
+    for (const option of [{ label: voice }, { label: voice.toLowerCase() }]) {
+      try {
+        await select.selectOption(option, { timeout: 5_000 });
+        break;
+      } catch {
+        // Try the next spelling.
+      }
+    }
+    const text = await select
+      .evaluate("el => el.options && el.selectedIndex >= 0 ? el.options[el.selectedIndex].text : el.value")
+      .catch(() => null);
+    return typeof text === "string" && text.trim() ? text.trim() : null;
+  }
+
+  // Combobox / button opening a voice menu or list.
+  const opener = await firstVisible([
+    page.getByRole("combobox", { name: /voice/i }),
+    page.getByLabel(/voice/i),
+    page.locator('button[aria-label*="voice" i]'),
+    page.locator("button").filter({ hasText: /voice/i }),
+  ]);
+  if (opener) {
+    await opener.click({ timeout: 5_000 }).catch(() => undefined);
+    await Bun.sleep(600);
+    const choice = await firstVisible([
+      page.getByRole("option", { name: new RegExp(voice, "i") }),
+      page.getByRole("button", { name: new RegExp(voice, "i") }),
+      page.getByText(voice, { exact: false }),
+    ]);
+    if (choice) await choice.click({ timeout: 5_000 }).catch(() => undefined);
+    await Bun.sleep(400);
+    const text = await opener.innerText({ timeout: 3_000 }).catch(() => null);
+    if (typeof text === "string" && text.trim()) return text.trim().replace(/\s+/g, " ");
+    return choice ? voice : null;
+  }
+
+  // Voice rendered directly as a button/card list.
+  const direct = await firstVisible([
+    page.getByRole("button", { name: new RegExp(voice, "i") }),
+    page.getByText(voice, { exact: false }),
+  ]);
+  if (direct) {
+    const before = (await direct.innerText({ timeout: 2_000 }).catch(() => voice)).trim();
+    await direct.click({ timeout: 5_000 }).catch(() => undefined);
+    await Bun.sleep(300);
+    return before || voice;
+  }
+
+  return null;
+}
+
+/** Wait (up to 120s) for generation to finish: download affordance or an <audio> player. */
+async function waitForGeneration(page: Page): Promise<Locator> {
+  const deadline = Date.now() + GENERATE_TIMEOUT_MS;
+  while (Date.now() < deadline) {
+    const download = await firstVisible(downloadCandidates(page));
+    if (download && (await download.isEnabled().catch(() => false))) return download;
+    const audioCount = await page.locator("audio").count().catch(() => 0);
+    if (audioCount > 0) {
+      const anchor = await firstVisible([page.locator("a[download]")]);
+      if (anchor) return anchor;
+      // Player exists but no download anchor yet; keep waiting for the button.
+    }
+    await Bun.sleep(1000);
+  }
+  throw new Error(`generation did not finish within ${GENERATE_TIMEOUT_MS / 1000}s (no enabled download control)`);
+}
+
+/** Capture the generated audio: download event first, blob-fetch fallback second. */
+async function captureAudio(page: Page, downloadButton: Locator, cueId: string): Promise<Uint8Array> {
+  try {
+    const downloadPromise = page.waitForEvent("download", { timeout: 20_000 });
+    await downloadButton.click({ timeout: 10_000 });
+    const download = await downloadPromise;
+    await ensureDir(DEBUG_DIR);
+    const tempPath = joinPath(DEBUG_DIR, `${cueId}-${download.suggestedFilename() || "download"}`);
+    await download.saveAs(tempPath);
+    return new Uint8Array(await Bun.file(tempPath).arrayBuffer());
+  } catch (downloadError) {
+    // Fallback: many studio UIs expose a blob: anchor / audio src instead of
+    // a native download. Fetch it in page context and return the bytes.
+    const base64 = await page
+      .evaluate(
+        "async () => {" +
+          "  const a = document.querySelector('a[download]');" +
+          "  const audio = document.querySelector('audio');" +
+          "  const href = (a && a.href) || (audio && audio.src) || '';" +
+          "  if (!href) return null;" +
+          "  const res = await fetch(href);" +
+          "  const buf = new Uint8Array(await res.arrayBuffer());" +
+          "  let bin = '';" +
+          "  for (let i = 0; i < buf.length; i += 8192) bin += String.fromCharCode.apply(null, buf.subarray(i, i + 8192));" +
+          "  return btoa(bin);" +
+          "}",
+      )
+      .catch(() => null);
+    if (typeof base64 === "string" && base64) return Uint8Array.fromBase64(base64);
+    throw downloadError instanceof Error ? downloadError : new Error(String(downloadError));
+  }
+}
+
+async function renameInCueSheet(
+  cuesPath: string,
+  renames: Array<{ from: string; to: string }>,
+): Promise<void> {
+  if (!renames.length) return;
+  let text = await readText(cuesPath);
+  for (const rename of renames) {
+    text = text.replace(`- audio: ${rename.from}`, `- audio: ${rename.to}`);
+  }
+  await writeText(cuesPath, text);
+  log(`cues    updated ${renames.length} audio filename(s) in tts/cues.md`);
+}
+
+const PROBE_SCAN_SCRIPT =
+  "(() => {" +
+  "  const buttons = [...document.querySelectorAll('button, a')]" +
+  "    .filter(el => { const r = el.getBoundingClientRect(); return r.width > 0 && getComputedStyle(el).visibility !== 'hidden'; })" +
+  "    .slice(0, 40)" +
+  "    .map(el => ({ tag: el.tagName, text: (el.innerText || '').trim().slice(0, 60), aria: el.getAttribute('aria-label') || '' }));" +
+  "  const fields = [...document.querySelectorAll('textarea, [contenteditable=\"true\"], select, input')]" +
+  "    .filter(el => { const r = el.getBoundingClientRect(); return r.width > 0 && getComputedStyle(el).visibility !== 'hidden'; })" +
+  "    .slice(0, 20)" +
+  "    .map(el => ({ tag: el.tagName, aria: el.getAttribute('aria-label') || '', placeholder: el.getAttribute('placeholder') || '', name: el.getAttribute('name') || '' }));" +
+  "  return { buttons, fields, bodyText: (document.body ? document.body.innerText : '').slice(0, 2000) };" +
+  "})()";
+
+interface LaunchOptions {
+  profile: string;
+  headless: boolean;
+  browser: ResolvedBrowser;
+}
+
+async function launchContext(options: LaunchOptions) {
+  log(`browser ${options.browser.label}  profile=${options.profile}  headless=${options.headless}`);
+  try {
+    return await chromium.launchPersistentContext(options.profile, {
+      headless: options.headless,
+      executablePath: options.browser.executablePath,
+      acceptDownloads: true,
+      viewport: { width: 1400, height: 900 },
+      args: options.browser.executablePath ? ["--no-first-run", "--no-default-browser-check"] : undefined,
+    });
+  } catch (error) {
+    die(
+      `could not launch ${options.browser.label}: ${error instanceof Error ? error.message : String(error)}`,
+    );
+  }
+}
+
+async function cmdProbe(options: LaunchOptions): Promise<void> {
+  const context = await launchContext(options);
+  try {
+    const page = context.pages()[0] ?? (await context.newPage());
+    let navigated = true;
+    try {
+      await page.goto(STUDIO_URL, { waitUntil: "domcontentloaded", timeout: 60_000 });
+    } catch (error) {
+      navigated = false;
+      warn(`navigation error: ${error instanceof Error ? error.message : String(error)}`);
+    }
+    await Bun.sleep(4_000);
+    const shot = await screenshot(page, "probe.png");
+    const scan = (await page.evaluate(PROBE_SCAN_SCRIPT).catch(() => null)) as {
+      buttons?: Array<{ tag: string; text: string; aria: string }>;
+      fields?: Array<{ tag: string; aria: string; placeholder: string; name: string }>;
+      bodyText?: string;
+    } | null;
+    log(`probe   url=${page.url()}`);
+    log(`probe   title=${await page.title().catch(() => "(unreadable)")}`);
+    log(`probe   screenshot=${shot}`);
+    log(`probe   controls_present=${await controlsPresent(page)}`);
+    for (const button of scan?.buttons ?? []) {
+      log(`probe   button ${button.tag} text="${button.text}" aria="${button.aria}"`);
+    }
+    for (const field of scan?.fields ?? []) {
+      log(`probe   field ${field.tag} aria="${field.aria}" placeholder="${field.placeholder}" name="${field.name}"`);
+    }
+    log(`probe   body=${(scan?.bodyText ?? "").replace(/\s+/g, " ").slice(0, 500)}`);
+    if (!navigated) process.exit(1);
+  } finally {
+    await context.close().catch(() => undefined);
+  }
+}
+
+async function main(): Promise<void> {
+  const { positional, flags } = parseArgs(process.argv.slice(2));
+
+  // Standalone diagnostic: launch, screenshot, dump controls, close.
+  // No episode/cut needed; never waits for login.
+  if (flags.probe) {
+    const profile = flags.profile ? String(flags.profile) : DEFAULT_PROFILE;
+    const browser = await resolveBrowser(flags.browser ? String(flags.browser) : undefined);
+    await cmdProbe({ profile, headless: Boolean(flags.headless), browser });
+    return;
+  }
+
+  const episode = positional[0];
+  const cut = positional[1];
+  if (!episode || !cut) {
+    die(
+      "usage: bun run tts:browser -- <episode-id> <cut> [--voice Name] [--browser brave|chromium] [--profile <dir>] [--headless] [--only s001,s002] [--limit N] [--force] [--dry-run]  |  bun run tts:browser -- --probe",
+    );
+  }
+
+  const voice = String(flags.voice || CHOSEN_VOICE);
+  const dryRun = Boolean(flags["dry-run"]);
+  const force = Boolean(flags.force);
+  const headless = Boolean(flags.headless);
+  const limit = flags.limit ? Number(flags.limit) : Number.POSITIVE_INFINITY;
+  const only = flags.only ? String(flags.only).split(",").map((id) => id.trim()).filter(Boolean) : null;
+  const profile = flags.profile ? String(flags.profile) : DEFAULT_PROFILE;
+  const browser = await resolveBrowser(flags.browser ? String(flags.browser) : undefined);
+
+  const epDir = await episodeDir(episode);
+  const cutDir = joinPath(epDir, "cuts", cut);
+  const cuesPath = joinPath(cutDir, "tts", "cues.md");
+  if (!(await exists(cuesPath))) die(`missing tts/cues.md for ${episode}/${cut} (run bun run tts -- init first)`);
+
+  const cues = parseCues(await readText(cuesPath));
+  if (!cues.length) die(`no cues in ${cuesPath}`);
+
+  const selected = cues
+    .filter((cue) => !only || only.includes(cue.id))
+    .slice(0, Number.isFinite(limit) ? limit : undefined);
+  if (!selected.length) die("no cues selected (--only/--limit matched nothing)");
+
+  const voDir = joinPath(cutDir, "project", "assets", "vo");
+  const existingFor = (cue: Cue): string | null => {
+    const names = listDir(voDir);
+    return names.find((name) => name.startsWith(`${cue.id}_`)) ?? null;
+  };
+
+  if (dryRun) {
+    log(`studio  ${STUDIO_URL}`);
+    log(`browser ${browser.label}  profile=${profile}  headless=${headless}`);
+    await ensureDir(voDir).catch(() => undefined);
+    for (const cue of selected) {
+      const existing = existingFor(cue);
+      const state = existing && !force ? `exists (${existing}), will skip` : "will generate";
+      const instruction = styleInstruction(cue.style) || cue.style;
+      log(`${cue.id}  ${cue.audio}  style=${cue.style}  instruction="${instruction}"  ${state}`);
+    }
+    log(`dry-run ${selected.length} cue(s)  voice=${voice}`);
+    return;
+  }
+
+  if (!(await exists(voDir))) await ensureDir(voDir);
+  await ensureDir(profile);
+  await ensureDir(DEBUG_DIR);
+
+  // Word timings: regenerated browser audio invalidates prior Speechify
+  // marks for that cue. Entries are deleted (and the file rewritten) on
+  // each successful generation; untouched otherwise.
+  const timingsPath = joinPath(cutDir, "tts", "word-timings.json");
+  let timings = await readJson<WordTimingsFile | null>(timingsPath, null);
+  let invalidated = 0;
+  async function invalidateTiming(cueId: string): Promise<void> {
+    if (!timings || !timings.cues.some((entry) => entry.id === cueId)) return;
+    timings = { ...timings, generatedAt: nowIso(), cues: timings.cues.filter((entry) => entry.id !== cueId) };
+    invalidated += 1;
+    await writeJson(timingsPath, timings);
+    log(`${cueId}  word-timings entry invalidated (captions fall back to plain text for this cue)`);
+  }
+
+  const context = await launchContext({ profile, headless, browser });
+  const renames: Array<{ from: string; to: string }> = [];
+  let generated = 0;
+  let skipped = 0;
+  let failed = 0;
+  const failedCues: string[] = [];
+  const started = Bun.nanoseconds();
+
+  try {
+    const page = context.pages()[0] ?? (await context.newPage());
+
+    // Login gate: never automate credentials. If we land on accounts or
+    // the generate controls are absent, the operator signs in by hand.
+    await page.goto(STUDIO_URL, { waitUntil: "domcontentloaded", timeout: 60_000 });
+    await Bun.sleep(2_500);
+    let attempts = 0;
+    while (!(await controlsPresent(page)) && attempts < 3) {
+      attempts += 1;
+      log("Browser opened — sign in to Google AI Studio, then press Enter here");
+      await waitForEnter();
+      await page.goto(STUDIO_URL, { waitUntil: "domcontentloaded", timeout: 60_000 }).catch(() => undefined);
+      await Bun.sleep(2_500);
+    }
+    if (!(await controlsPresent(page))) {
+      const shot = await screenshot(page, "login-gate.png");
+      die(`generate controls not found after ${attempts} login attempt(s); see ${shot} (selectors may have changed)`);
+    }
+
+    // Discover once whether the UI exposes a separate style field. If it
+    // does, the style instruction goes there (resolved instruction for
+    // both prebuilt and custom styles) and the transcript is cue text
+    // only; otherwise the transcript carries the style direction.
+    const hasStyleField = Boolean(await firstVisible(styleFieldCandidates(page)));
+    log(`ui      separate style field: ${hasStyleField ? "yes" : "no (style direction folded into transcript)"}`);
+
+    for (const cue of selected) {
+      const existing = existingFor(cue);
+      if (existing && !force) {
+        skipped += 1;
+        if (existing !== cue.audio) renames.push({ from: cue.audio, to: existing });
+        continue;
+      }
+
+      try {
+        const instruction = styleInstruction(cue.style) || cue.style;
+        const styleField = hasStyleField ? await firstVisible(styleFieldCandidates(page)) : null;
+        if (styleField) await fillField(styleField, instruction);
+
+        const transcriptField = await findTranscriptField(page, styleField);
+        if (!transcriptField) throw new Error("transcript field not found (selectors may have changed)");
+
+        // Voice: select the chosen voice; a readable mismatch fails the cue
+        // rather than silently generating with the wrong voice.
+        const selectedVoice = await selectVoice(page, voice);
+        if (selectedVoice === null) {
+          warn(`${cue.id} voice picker not found/unreadable; generation proceeds with the UI's selected voice (unverified)`);
+        } else if (!selectedVoice.toLowerCase().includes(voice.toLowerCase())) {
+          throw new Error(`voice mismatch: selected "${selectedVoice}", expected "${voice}" — refusing to generate with the wrong voice`);
+        }
+
+        await fillField(transcriptField, styleField ? cue.text : cuePrompt(cue));
+
+        const generateButton = await firstVisible(generateCandidates(page));
+        if (!generateButton) throw new Error("generate/run button not found (selectors may have changed)");
+        await generateButton.click({ timeout: 10_000 });
+
+        const downloadButton = await waitForGeneration(page);
+        const bytes = await captureAudio(page, downloadButton, cue.id);
+        if (!bytes.length) throw new Error("downloaded audio is empty");
+
+        const extension = sniffAudioExtension(bytes) ?? extensionFromName(cue.audio) ?? "mp3";
+        const filename = realizeFilename(cue, extension);
+        await Bun.write(joinPath(voDir, filename), bytes);
+        for (const stale of listDir(voDir).filter((name) => name.startsWith(`${cue.id}_`) && name !== filename)) {
+          await removePath(joinPath(voDir, stale));
+          log(`${cue.id}  removed stale ${stale}`);
+        }
+        if (filename !== cue.audio) renames.push({ from: cue.audio, to: filename });
+        await invalidateTiming(cue.id);
+        generated += 1;
+        log(`${cue.id}  ${filename}  ${humanBytes(bytes.length)}  voice=${selectedVoice ?? "(unverified)"}`);
+      } catch (error) {
+        failed += 1;
+        failedCues.push(cue.id);
+        const shot = await screenshot(page, `${cue.id}.png`);
+        warn(`${cue.id} failed: ${error instanceof Error ? error.message : String(error)} (screenshot ${shot})`);
+      }
+    }
+  } finally {
+    await context.close().catch(() => undefined);
+  }
+
+  await renameInCueSheet(cuesPath, renames);
+  const seconds = (Bun.nanoseconds() - started) / 1e9;
+  log(
+    `done    generated=${generated} skipped=${skipped} failed=${failed}` +
+      ` word-timings invalidated=${invalidated} elapsed=${seconds.toFixed(1)}s`,
+  );
+  log(`voice   ${voice}  browser ${browser.label}`);
+  if (failed > 0) {
+    log(`failed  ${failedCues.join(", ")} (screenshots in ${DEBUG_DIR})`);
+    log("next    re-run the same command to retry only the failed/missing cues");
+    process.exit(1);
+  }
+  log("next    listen to samples, verify (ASR), then set status: ready in tts/cues.md");
+  log(`        bun run tts -- check ${episode} ${cut} --release`);
+}
+
+if (import.meta.main) {
+  await main();
+}
