@@ -115,14 +115,18 @@ A local Bun server page for the operator's image generator loop:
 1. Copy a cut's prompt from the page (or `bun run thumbnail -- prompt`).
 2. Generate the image externally; copy it to the clipboard.
 3. Back in the page: **Paste Image** (or Ctrl+V), preview, then **Confirm Save**.
-   The server writes the image under the cut's `project/assets/img/`, updates
-   `thumbnail.md` (`image:` extension follows the real format, `status: ready`),
-   and serves the saved file back for preview.
+   The server writes the image to the cut's `image:` path (default
+   `assets/img/thumbnail.<ext>` relative to the cut dir, extension follows the real
+   format), flips `status: ready`, and serves the saved file back for preview.
 4. Optionally edit the prompt text before saving and/or add feedback — a changed
    prompt or any feedback is appended to `episodes/<id>/social/thumbnail-feedback.md`
    for the next generation round. The stored `thumbnail.md` prompt is not rewritten.
 
 Binds to 127.0.0.1 only; the episode is fixed at startup and cuts are allowlisted.
+The server closes itself automatically once every cut of the episode has a saved
+image (the save response carries `serverClosing: true`), so the loop is: agent
+gives prompts and starts the server, operator iterates in the image generator and
+pastes each keeper, server exits when the last cut is saved.
 
 ## Validation
 

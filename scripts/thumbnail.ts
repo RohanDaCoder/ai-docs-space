@@ -382,6 +382,8 @@ export async function cmdServe(positional: string[], flags: Flags): Promise<void
       negative: cut.negative,
     }));
 
+  let server: ReturnType<typeof Bun.serve> | undefined;
+
   const saveCut = async (
     cutId: string,
     body: { image?: unknown; prompt?: unknown; feedback?: unknown },
@@ -437,10 +439,29 @@ export async function cmdServe(positional: string[], flags: Flags): Promise<void
       await writeText(fbPath, existing.endsWith("\n") ? `${existing}${entry}` : `${existing}\n${entry}`);
     }
 
-    return Response.json({ ok: true, file: newImage, bytes: bytes.length, format: extForMime(mime), status: "ready" });
+    const after = await loadThumbCuts(epDir);
+    const allSaved = after.length > 0 && after.every((entry) => entry.hasImage);
+    if (allSaved) {
+      log("all cuts have images — closing thumbnail server");
+      setTimeout(() => {
+        try {
+          server?.stop(true);
+        } catch {
+          // already stopped
+        }
+        process.exit(0);
+      }, 600);
+    }
+    return Response.json({
+      ok: true,
+      file: newImage,
+      bytes: bytes.length,
+      format: extForMime(mime),
+      status: "ready",
+      serverClosing: allSaved,
+    });
   };
 
-  let server: ReturnType<typeof Bun.serve>;
   try {
     server = Bun.serve({
       hostname: "127.0.0.1",
