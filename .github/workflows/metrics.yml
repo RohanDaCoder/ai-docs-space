@@ -20,22 +20,24 @@ concurrency:
 
 jobs:
   metrics:
-    name: Run metrics and regression flags
+    name: 📊 Run metrics & regressions
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - name: Read pinned Bun version
+      - name: 📥 Checkout
+        uses: actions/checkout@v7
+      - name: 📌 Read pinned Bun version
         id: bun
         run: echo "version=$(cat .bun-version)" >> "$GITHUB_OUTPUT"
-      - uses: oven-sh/setup-bun@v2
+      - name: 🥟 Setup Bun
+        uses: oven-sh/setup-bun@v2
         with:
           bun-version: ${{ steps.bun.outputs.version }}
-      - name: Fetch recorded run metrics
+      - name: 🗂️ Fetch recorded run metrics
         run: |
           git fetch --depth 1 origin status || true
           git show origin/status:metrics/runs.jsonl > runs.jsonl 2>/dev/null || printf "" > runs.jsonl
-      - name: Append the metrics summary and flag regressions
+      - name: 📊 Append the metrics summary and flag regressions
         run: |
           cat > "$RUNNER_TEMP/metrics.ts" <<'METRICS'
           const file = process.argv[2] ?? "runs.jsonl";
@@ -60,7 +62,7 @@ jobs:
             /fail|error|blocked|needs-human/i.test(outcomeOf(run));
           const minutes = (run: Record<string, unknown>) => Number(run.renderMinutes ?? 0) || 0;
 
-          const summary: string[] = ["# Run metrics", "", `Runs recorded on the status branch: ${runs.length}`];
+          const summary: string[] = ["## 📊 Run metrics — Metrics Bot", "", `Runs recorded on the status branch: ${runs.length}`];
           const problems: string[] = [];
 
           if (!runs.length) {
@@ -99,10 +101,11 @@ jobs:
             }
           }
 
+          summary.push("", "> 🤖 **Metrics Bot** · AI Docs Space Automation");
           const body = `${summary.join("\n")}\n`;
           await Bun.write(process.env.GITHUB_STEP_SUMMARY ?? "/dev/null", body);
           console.log(body);
-          for (const problem of problems) console.error(`regression: ${problem}`);
+          for (const problem of problems) console.error(`::error title=Metrics regression::${problem}`);
           if (problems.length) process.exit(1);
           METRICS
           bun "$RUNNER_TEMP/metrics.ts" runs.jsonl

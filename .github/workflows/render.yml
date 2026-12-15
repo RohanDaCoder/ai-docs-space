@@ -1,6 +1,7 @@
 # Draft render for pull requests, per docs/ci.md.
 # Full draft render of changed cuts, FFprobe check, artifact.
 # Draft quality only: delivery quality is reserved for release.yml on tags.
+# The render report is posted by "Render Bot": one upserted comment per PR.
 name: Render
 
 on:
@@ -22,23 +23,25 @@ concurrency:
 
 jobs:
   changes:
-    name: Changed cuts
+    name: 🧭 Changed cuts
     runs-on: ubuntu-latest
     timeout-minutes: 10
     outputs:
       matrix: ${{ steps.cuts.outputs.matrix }}
       count: ${{ steps.cuts.outputs.count }}
     steps:
-      - uses: actions/checkout@v4
+      - name: 📥 Checkout
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      - name: Read pinned Bun version
+      - name: 📌 Read pinned Bun version
         id: bun
         run: echo "version=$(cat .bun-version)" >> "$GITHUB_OUTPUT"
-      - uses: oven-sh/setup-bun@v2
+      - name: 🥟 Setup Bun
+        uses: oven-sh/setup-bun@v2
         with:
           bun-version: ${{ steps.bun.outputs.version }}
-      - name: Build the changed-cut matrix
+      - name: 🧭 Build the changed-cut matrix
         id: cuts
         run: |
           ARGS=""
@@ -48,7 +51,7 @@ jobs:
           bun run ci -- changed-cuts $ARGS
 
   render:
-    name: Draft render (${{ matrix.episode }}/${{ matrix.cut }})
+    name: 🎬 Draft render (${{ matrix.episode }}/${{ matrix.cut }})
     needs: changes
     if: needs.changes.outputs.count != '0'
     runs-on: ubuntu-latest
@@ -57,47 +60,49 @@ jobs:
       fail-fast: false
       matrix: ${{ fromJSON(needs.changes.outputs.matrix) }}
     steps:
-      - uses: actions/checkout@v4
-      - name: Read pinned Bun version
+      - name: 📥 Checkout
+        uses: actions/checkout@v7
+      - name: 📌 Read pinned Bun version
         id: bun
         run: echo "version=$(cat .bun-version)" >> "$GITHUB_OUTPUT"
-      - uses: oven-sh/setup-bun@v2
+      - name: 🥟 Setup Bun
+        uses: oven-sh/setup-bun@v2
         with:
           bun-version: ${{ steps.bun.outputs.version }}
-      - name: Read pinned HyperFrames CLI version
+      - name: 📌 Read pinned HyperFrames CLI version
         id: cli
         run: echo "version=$(bun -e 'console.log((await Bun.file("skills.lock").json()).hyperframes.cli)')" >> "$GITHUB_OUTPUT"
-      - name: Cache Bun installs
-        uses: actions/cache@v4
+      - name: 💾 Cache Bun installs
+        uses: actions/cache@v6
         with:
           path: ~/.bun/install/cache
           key: bun-${{ runner.os }}-${{ steps.bun.outputs.version }}-${{ hashFiles('bun.lock') }}
           restore-keys: bun-${{ runner.os }}-${{ steps.bun.outputs.version }}-
-      - name: Cache the pinned skills bundle
-        uses: actions/cache@v4
+      - name: 💾 Cache the pinned skills bundle
+        uses: actions/cache@v6
         with:
           path: .skills/hyperframes
           key: skills-${{ runner.os }}-${{ hashFiles('skills.lock') }}
-      - name: Cache the HyperFrames browser
-        uses: actions/cache@v4
+      - name: 💾 Cache the HyperFrames browser
+        uses: actions/cache@v6
         with:
           path: ~/.cache/hyperframes
           key: hyperframes-${{ runner.os }}-${{ steps.cli.outputs.version }}
-      - name: Cache brand fonts
-        uses: actions/cache@v4
+      - name: 💾 Cache brand fonts
+        uses: actions/cache@v6
         with:
           path: brand/fonts
           key: fonts-${{ runner.os }}-${{ hashFiles('brand/fonts/manifest.json') }}
-      - name: Ensure FFmpeg
+      - name: 🎞️ Ensure FFmpeg
         run: |
           if ! command -v ffmpeg >/dev/null 2>&1; then
             sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
           fi
-      - name: Bootstrap the toolchain
+      - name: 🛠️ Bootstrap the toolchain
         run: bun run bootstrap -- --ci
-      - name: Render draft quality
+      - name: 🎬 Render draft quality
         run: bun run render -- ${{ matrix.episode }} ${{ matrix.cut }} --quality draft
-      - name: FFprobe check
+      - name: 🔎 FFprobe check
         run: |
           MP4="$(ls -1t renders/*.mp4 2>/dev/null | head -n 1)"
           if [ -z "$MP4" ]; then
@@ -108,10 +113,81 @@ jobs:
             -show_entries format=duration,size \
             -show_entries stream=codec_type,codec_name,width,height,r_frame_rate \
             -of json "$MP4"
-      - name: Upload the draft artifact
-        uses: actions/upload-artifact@v4
+          {
+            echo "## 🎬 Draft render — ${{ matrix.episode }}/${{ matrix.cut }}"
+            echo ""
+            echo "- 📹 Output: \`${MP4}\`"
+            echo "- 📦 Artifact: \`draft-${{ matrix.episode }}-${{ matrix.cut }}\` (7-day retention)"
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: 📤 Upload the draft artifact
+        uses: actions/upload-artifact@v7
         with:
           name: draft-${{ matrix.episode }}-${{ matrix.cut }}
           path: renders/*.mp4
           retention-days: 7
           if-no-files-found: warn
+
+  report:
+    name: 🍿 Render Bot · PR report
+    needs: [changes, render]
+    if: always() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - name: 📥 Checkout
+        uses: actions/checkout@v7
+      - name: 📌 Read pinned Bun version
+        id: bun
+        run: echo "version=$(cat .bun-version)" >> "$GITHUB_OUTPUT"
+      - name: 🥟 Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: ${{ steps.bun.outputs.version }}
+      - name: 💬 Post the render report (upsert)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          CHANGES: ${{ needs.changes.result }}
+          RENDER: ${{ needs.render.result }}
+          COUNT: ${{ needs.changes.outputs.count }}
+          MATRIX: ${{ needs.changes.outputs.matrix }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          mark() {
+            case "$1" in
+              success) echo "✅ PASS" ;;
+              failure) echo "❌ FAIL" ;;
+              skipped) echo "⏭️ SKIP" ;;
+              *) echo "$1" ;;
+            esac
+          }
+          CUTS="$(INPUT="$MATRIX" bun -e 'const m = JSON.parse(process.env.INPUT ?? "{}"); console.log((m.include ?? []).map((i) => i.episode + "/" + i.cut).join(", ") || "none");')"
+          {
+            echo "<!-- ai-docs:render-bot -->"
+            echo "> 🎬 **Render Bot** · AI Docs Space Automation"
+            echo ""
+            echo "## 🍿 Render report"
+            echo ""
+            echo "| Check | Result |"
+            echo "| --- | --- |"
+            echo "| 🧭 Changed-cut matrix | $(mark "$CHANGES") |"
+            echo "| 🎬 Draft renders | $(mark "$RENDER") |"
+            echo ""
+            echo "**Cuts rendered:** ${CUTS}"
+            echo ""
+            echo "📦 Draft MP4s are attached to [this run](${RUN_URL}) as artifacts \`draft-<episode>-<cut>\` (7-day retention). Delivery quality renders only on \`release/**\` tags."
+            echo ""
+            echo "_One updated comment per PR — Render Bot edits this message on every push._"
+          } > "$RUNNER_TEMP/report.md"
+          cat "$RUNNER_TEMP/report.md" >> "$GITHUB_STEP_SUMMARY"
+          EXISTING="$(gh api "repos/${GH_REPO}/issues/${PR}/comments?per_page=100" --paginate --jq '[.[] | select(.user.login == "github-actions[bot]") | select(.body | contains("<!-- ai-docs:render-bot -->"))][0].id // empty')"
+          if [ -n "${EXISTING}" ]; then
+            gh api -X PATCH "repos/${GH_REPO}/issues/comments/${EXISTING}" -f body="$(cat "$RUNNER_TEMP/report.md")" >/dev/null
+            echo "updated existing Render Bot comment ${EXISTING}"
+          else
+            gh pr comment "$PR" --body-file "$RUNNER_TEMP/report.md"
+          fi
