@@ -17,7 +17,7 @@ Every `**VO:**` block becomes a TTS cue. Keep each sentence under 26 words.
 ## Hook (0:00–0:10)
 
 **VO:**
-> JavaScript apps were about to be rewritten in Rust for speed.
+> Anthropic almost rewrote Claude Code in Rust for speed.
 > Instead, Anthropic rewrote the compiler, <short pause> and Claude Code now boots compiled.
 
 **Visual:** Top text zone: a dark terminal card with a blinking prompt. Below it, a hexagonal chip outline with a fading waveform. No logo, no channel name.
@@ -57,7 +57,7 @@ Every `**VO:**` block becomes a TTS cue. Keep each sentence under 26 words.
 ## The catch (0:40–0:50)
 
 **VO:**
-> Built-ins freeze with it: reassigning array push throws instead of winning.
+> Built-ins freeze with it: reassigning array push throws a TypeError.
 > Runtime-invented code, like eval, stays interpreted with no JIT behind it.
 
 **Visual:** Two terminal cards: a red TypeError card for the frozen built-in, a grey interpreter card for runtime code. Both stay inside the safe zone.
@@ -93,7 +93,7 @@ Every `**VO:**` block becomes a TTS cue. Keep each sentence under 26 words.
 ## Loop (1:10–1:17)
 
 **VO:**
-> Compile once at build time, launch instantly ever after, with no warm-up left to pay again.
+> Compile once at build time, launch faster wherever there is code to load, with no warm-up left to pay.
 
 **Visual:** Return to the hook frame — terminal card and hexagonal chip, waveform now flat at zero. The first frame makes sense again.
 
