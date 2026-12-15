@@ -51,6 +51,7 @@ describe("captionBlock", () => {
       false,
     );
     expect(block).toContain('data-start="0" data-duration="4" data-track-index="3"');
+    expect(block).toContain('id="caption-s001"');
     expect(block).toContain('data-start="4" data-duration="6"');
     expect(block).toContain("Hello &amp; welcome");
     expect(block).not.toContain("<short pause>");
@@ -65,18 +66,24 @@ describe("captionBlock", () => {
 });
 
 describe("captionStyle", () => {
-  test("portrait uses safe-line bottom and 46px", () => {
+  test("portrait uses tuned bottom, 46px and 76% max-width", () => {
     const style = captionStyle(true);
-    expect(style).toContain("bottom:672px");
+    expect(style).toContain("bottom:400px");
     expect(style).toContain("font-size:46px");
-    expect(style).toContain("max-width:84%");
+    expect(style).toContain("max-width:76%");
   });
 
-  test("landscape uses 72px bottom and 36px", () => {
+  test("landscape uses tuned 36px bottom, 30px and 68% max-width", () => {
     const style = captionStyle(false);
-    expect(style).toContain("bottom:72px");
-    expect(style).toContain("font-size:36px");
+    expect(style).toContain("bottom:36px");
+    expect(style).toContain("font-size:30px");
     expect(style).toContain("max-width:68%");
+  });
+
+  test("declares @font-face for the Bengali fallback families", () => {
+    const style = captionStyle(false);
+    expect(style).toContain(`@font-face{font-family:"Noto Sans Bengali"`);
+    expect(style).toContain(`@font-face{font-family:"Noto Serif Bengali"`);
   });
 });
 

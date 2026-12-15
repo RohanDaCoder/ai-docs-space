@@ -180,7 +180,8 @@ The default output is `episodes/<episode-id>/cuts/<cut>/tts/copy.html`; `--outpu
 overrides it and resolves relative paths from the repo root. The page lists every cue with its
 style, expression, and audio filename, plus copy buttons for the dialogue and for the tone
 (the prebuilt label as-is, or the custom instruction). It is a local temp artifact: it is gitignored and never committed. A cut with
-`status: silent` produces no page.
+`status: silent` produces no page. Burned-in captions for renders are generated
+separately: `bun run captions -- <episode> <cut>` (see `docs/captions.md`).
 
 The copy page is rendered from a reusable dark-mode template at `templates/tts-copy.html`.
 `bun run tts -- html …` injects one JSON object into that template; the page script builds

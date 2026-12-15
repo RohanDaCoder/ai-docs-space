@@ -13,8 +13,8 @@ import {
 import { parseCues, type Cue } from "./tts.ts";
 
 export const CAPTION_LAYOUT = {
-  landscape: { bottom: 72, maxWidth: 68, fontSize: 36, weight: 700 },
-  portrait: { bottom: 672, maxWidth: 84, fontSize: 46, weight: 800 },
+  landscape: { bottom: 36, maxWidth: 68, fontSize: 30, weight: 700 },
+  portrait: { bottom: 400, maxWidth: 76, fontSize: 46, weight: 800 },
 } as const;
 
 export interface AudioClipTiming {
@@ -55,6 +55,8 @@ export function captionStyle(portrait: boolean): string {
   return [
     "<!-- captions-style:start -->",
     '<style id="captions-style">',
+    `@font-face{font-family:"Noto Sans Bengali";src:url("assets/fonts/NotoSansBengali-Variable.ttf") format("truetype");font-weight:100 900;font-style:normal;font-display:block}`,
+    `@font-face{font-family:"Noto Serif Bengali";src:url("assets/fonts/NotoSerifBengali-Variable.ttf") format("truetype");font-weight:100 900;font-style:normal;font-display:block}`,
     `.caption{position:absolute;left:0;right:0;bottom:${layout.bottom}px;display:flex;justify-content:center;pointer-events:none}`,
     `.caption-pill{background:rgba(10,10,11,.82);color:#fff;font-family:"Inter","Noto Sans Bengali","Noto Serif Bengali",sans-serif;font-weight:${layout.weight};font-size:${layout.fontSize}px;line-height:1.35;text-align:center;padding:14px 26px;border-radius:22px;max-width:${layout.maxWidth}%}`,
     "</style>",
@@ -84,7 +86,7 @@ export function captionBlock(cues: Cue[], clips: AudioClipTiming[], portrait: bo
     const cue = byAudio.get(baseName(clip.src))!;
     const text = escapeHtml(stripExpressionTags(cue.text));
     lines.push(
-      `<div class="clip caption" data-start="${clip.start}" data-duration="${clip.duration}" data-track-index="3"><span class="caption-pill">${text}</span></div>`,
+      `<div class="clip caption" id="caption-${cue.id}" data-start="${clip.start}" data-duration="${clip.duration}" data-track-index="3"><span class="caption-pill">${text}</span></div>`,
     );
   }
   lines.push("<!-- captions:end -->");
@@ -117,8 +119,48 @@ export function injectCaptions(html: string, style: string, block: string): stri
   return `${out.slice(0, insertAt)}\n${block}${out.slice(insertAt)}`;
 }
 
-async function main(_flags: Flags): Promise<void> {
-  die("captions CLI not wired yet (Task 2)");
+async function main(flags: Flags): Promise<void> {
+  const { positional } = parseArgs(process.argv.slice(2));
+  const episode = positional[0];
+  const cut = positional[1];
+  if (!episode || !cut) die("usage: bun run captions -- <episode-id> <cut> [--dry-run]");
+
+  const epDir = await episodeDir(episode);
+  const cutDir = joinPath(epDir, "cuts", cut);
+  const project = joinPath(cutDir, "project");
+  const indexPath = joinPath(project, "index.html");
+  const cuesPath = joinPath(cutDir, "tts", "cues.md");
+  if (!(await exists(indexPath))) die(`missing ${indexPath}`);
+  if (!(await exists(cuesPath))) die(`missing ${cuesPath} (run bun run tts -- init first)`);
+
+  const meta = await readJson<{ width?: number; height?: number }>(joinPath(cutDir, "cut.json"), {});
+  const portrait = (meta.height ?? 0) > (meta.width ?? 0);
+
+  const cues = parseCues(await readText(cuesPath));
+  if (!cues.length) die(`no cues in ${cuesPath}`);
+
+  const html = await readText(indexPath);
+  const clips = parseAudioClips(html);
+  if (!clips.length) die(`no VO audio clips in ${indexPath}`);
+
+  let block: string;
+  try {
+    block = captionBlock(cues, clips, portrait);
+  } catch (error) {
+    die(error instanceof Error ? error.message : String(error));
+  }
+  const next = injectCaptions(html, captionStyle(portrait), block);
+
+  if (flags["dry-run"]) {
+    log(`dry-run ${episode}/${cut}  ${clips.length} caption(s)  ${portrait ? "portrait" : "landscape"}`);
+    return;
+  }
+  if (next === html) {
+    log(`captions ${episode}/${cut}  already up to date (${clips.length})`);
+    return;
+  }
+  await writeText(indexPath, next);
+  log(`captions ${episode}/${cut}  wrote ${clips.length} caption(s)`);
 }
 
 if (import.meta.main) {

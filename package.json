@@ -18,6 +18,7 @@
     "agent": "bun scripts/agent.ts",
     "playbook": "bun scripts/playbook.ts",
     "thumbnail": "bun scripts/thumbnail.ts",
+    "captions": "bun scripts/captions.ts",
     "tts": "bun scripts/tts.ts",
     "tts:speechify": "bun scripts/tts-speechify.ts",
     "lint": "bun scripts/playbook.ts lint",
