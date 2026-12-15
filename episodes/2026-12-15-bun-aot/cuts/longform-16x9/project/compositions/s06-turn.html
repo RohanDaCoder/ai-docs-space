@@ -1,0 +1,147 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: var(--ground); }
+    #s06-inner { position: absolute; inset: 0; padding: 88px 140px 175px; transform-origin: center center; display: flex; flex-direction: column; }
+    #s06-eyebrow { font-family: var(--mono); font-size: 28px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent); }
+    #s06-head { font-family: var(--display); font-size: 66px; line-height: 1.05; letter-spacing: -0.03em; color: var(--paper); margin-top: 16px; max-width: 1550px; }
+    #s06-stage { position: relative; margin-top: 32px; height: 560px; }
+    .s06-panel { position: absolute; inset: 0; opacity: 0; visibility: hidden; display: flex; flex-direction: column; justify-content: center; }
+    .s06-tag { font-family: var(--mono); font-size: 20px; letter-spacing: 0.16em; text-transform: uppercase; line-height: 1.7; }
+    .s06-big { font-family: var(--display); font-size: 68px; line-height: 1.07; letter-spacing: -0.025em; color: var(--paper); }
+    .s06-big span { color: var(--accent); }
+    #s06-fork { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 34px; }
+    .s06-forkcard { border: 1px solid rgba(238,234,226,0.28); padding: 28px 30px; font-family: var(--display); font-size: 42px; line-height: 1.15; color: var(--paper); }
+    .s06-forkcard span { display: block; font-family: var(--mono); font-size: 18px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--paper-muted); margin-top: 16px; }
+    .s06-forkcard.win { border-color: var(--accent); }
+    .s06-forkcard.win span { color: var(--accent); }
+    #s06-steps { display: flex; gap: 18px; margin-top: 36px; flex-wrap: wrap; }
+    .s06-step { font-family: var(--mono); font-size: 23px; letter-spacing: 0.1em; text-transform: uppercase; border: 1px solid rgba(238,234,226,0.3); color: var(--paper-muted); padding: 18px 22px; }
+    .s06-step.lit { color: #11150c; background: var(--accent); border-color: var(--accent); }
+    .s06-row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 26px; margin-top: 36px; }
+    .s06-card3 { border-top: 3px solid rgba(238,234,226,0.3); padding-top: 24px; opacity: 0.35; }
+    .s06-card3 h3 { font-family: var(--display); font-size: 46px; margin: 0 0 14px; color: var(--paper); font-weight: 400; }
+    .s06-card3 p { font-family: var(--body); font-size: 26px; line-height: 1.45; color: var(--paper-muted); margin: 0; }
+    .s06-codecard { border: 1px solid rgba(238,234,226,0.22); background: #0d2220; padding: 28px 32px; margin-bottom: 20px; font-family: var(--mono); font-size: 27px; line-height: 1.6; color: var(--paper); opacity: 0; visibility: hidden; }
+    .s06-codecard .ok { color: var(--accent); }
+    .s06-codecard .bad { color: var(--evidence); }
+    .s06-codecard .dim { color: var(--paper-muted); font-size: 21px; letter-spacing: 0.08em; }
+    .s06-barrow { display: flex; align-items: center; gap: 24px; margin: 18px 0; font-family: var(--mono); font-size: 22px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--paper-muted); }
+    .s06-track { flex: 1; height: 32px; background: rgba(238,234,226,0.1); }
+    .s06-fill { height: 100%; width: 100%; background: var(--accent); transform-origin: left center; transform: scaleX(0); }
+    .s06-srctag { display: inline-block; font-family: var(--mono); font-size: 18px; letter-spacing: 0.18em; text-transform: uppercase; padding: 8px 14px; margin-bottom: 22px; }
+    #s06-limits { display: flex; flex-direction: column; gap: 20px; }
+    .s06-limit { font-family: var(--display); font-size: 54px; line-height: 1.12; color: var(--paper); opacity: 0; visibility: hidden; }
+    .s06-limit span { color: var(--evidence); }
+    #s06-trim { margin-top: 30px; border-top: 2px solid rgba(224,163,62,0.5); padding-top: 22px; opacity: 0; visibility: hidden; }
+  </style>
+  <div id="root" data-composition-id="s06" data-width="1920" data-height="1080">
+    <div id="s06-inner">
+      <div id="s06-eyebrow">Turn — No JIT at all</div>
+      <div id="s06-head">AOT takes the dial to its limit: no JIT for compiled code.</div>
+      <div id="s06-stage">
+        <div class="s06-panel" id="s06-panel-a">
+          <div id="s06-fork">
+            <div class="s06-forkcard">Rewrite Claude Code<br />in Rust<span>Anthropic considered it</span></div>
+            <div class="s06-forkcard win">Rewrite the<br />compiler<span>bun compile = build --compile --aot</span></div>
+          </div>
+          <div id="s06-steps">
+            <span class="s06-step" id="s06-step1">Follow imports</span><span class="s06-step" id="s06-step2">Type-check TS</span><span class="s06-step" id="s06-step3">Link proves</span><span class="s06-step" id="s06-step4">Emit native code</span>
+          </div>
+        </div>
+        <div class="s06-panel" id="s06-panel-b">
+          <svg width="1500" height="230" viewBox="0 0 1500 230" data-layout-ignore>
+            <line x1="150" y1="60" x2="520" y2="170" stroke="#d2f87a" stroke-width="4"></line>
+            <line x1="520" y1="170" x2="900" y2="60" stroke="#d2f87a" stroke-width="4"></line>
+            <line x1="900" y1="60" x2="1300" y2="170" stroke="#e0a33e" stroke-width="4"></line>
+            <line x1="150" y1="60" x2="900" y2="60" stroke="#e0a33e" stroke-width="3" stroke-dasharray="10 10"></line>
+            <circle cx="150" cy="60" r="26" fill="#1d3a38" stroke="#d2f87a" stroke-width="3"></circle>
+            <circle cx="520" cy="170" r="26" fill="#1d3a38" stroke="#d2f87a" stroke-width="3"></circle>
+            <circle cx="900" cy="60" r="26" fill="#1d3a38" stroke="#d2f87a" stroke-width="3"></circle>
+            <circle cx="1300" cy="170" r="26" fill="#1d3a38" stroke="#e0a33e" stroke-width="3"></circle>
+            <text x="150" y="68" text-anchor="middle" font-family="JetBrains Mono" font-size="20" fill="#eeeae2">f</text>
+            <text x="520" y="178" text-anchor="middle" font-family="JetBrains Mono" font-size="20" fill="#eeeae2">g</text>
+            <text x="900" y="68" text-anchor="middle" font-family="JetBrains Mono" font-size="20" fill="#eeeae2">h</text>
+            <text x="1300" y="178" text-anchor="middle" font-family="JetBrains Mono" font-size="20" fill="#e0a33e">?</text>
+          </svg>
+          <div class="s06-tag" style="color:var(--paper-muted)">Whole-program Link web — <span style="color:var(--accent)">green: proven</span> &middot; <span style="color:var(--accent-secondary)">amber: generic arm</span> &middot; schematic</div>
+          <div class="s06-row3">
+            <div class="s06-card3" id="s06-prov"><h3>Proven</h3><p>One load at a fixed offset — like a struct field in Go or Rust.</p></div>
+            <div class="s06-card3" id="s06-exp"><h3>Expected</h3><p>Fast-path check, then the load.</p></div>
+            <div class="s06-card3" id="s06-unk" style="border-top-color:var(--accent-secondary)"><h3>Unknown</h3><p>Site-cache stub call. Types suggest; proofs remove checks.</p></div>
+          </div>
+        </div>
+        <div class="s06-panel" id="s06-panel-c">
+          <div class="s06-codecard" id="s06-pulse"><span class="dim">Array.prototype.push = f</span> &rarr; <span class="bad">TypeError — frozen built-in</span></div>
+          <div class="s06-codecard" id="s06-own"><span class="dim">Array.prototype.last = f</span> &rarr; <span class="ok">allowed — your own methods still work</span></div>
+          <div class="s06-codecard" id="s06-eval"><span class="dim">eval / new Function</span> &rarr; LLInt only, no JIT behind it <span class="dim">&middot; downloaded Wasm the same; imported modules compile ahead</span></div>
+        </div>
+        <div class="s06-panel" id="s06-panel-d">
+          <div><span class="s06-srctag" style="background:var(--accent-secondary);color:#11150c">Vendor set — Anthropic reports</span></div>
+          <div class="s06-barrow"><span style="width:330px">Memory, macOS</span><div class="s06-track"><div class="s06-fill" id="s06-vendor1" style="background:var(--accent-secondary)"></div></div><span>&minus;47%</span></div>
+          <div class="s06-barrow"><span style="width:330px">Start, Linux</span><div class="s06-track"><div class="s06-fill" id="s06-vendor2" style="background:var(--accent-secondary)"></div></div><span>&minus;50% &middot; 50% faster</span></div>
+          <div id="s06-tns" style="opacity:0;visibility:hidden;margin-top:26px">
+            <div><span class="s06-srctag" style="background:var(--accent);color:#11150c">Independent test — The New Stack, Linux</span></div>
+            <div class="s06-barrow"><span style="width:330px">Idle memory</span><div class="s06-track"><div class="s06-fill" id="s06-tns1"></div></div><span>167 &rarr; <span id="s06-tns1num">104</span> MB</span></div>
+            <div class="s06-barrow"><span style="width:330px">Binary size</span><div class="s06-track"><div class="s06-fill" id="s06-tns2"></div></div><span>428 &rarr; <span id="s06-tns2num">295</span> MB</span></div>
+          </div>
+        </div>
+        <div class="s06-panel" id="s06-panel-e">
+          <div id="s06-limits">
+            <div class="s06-limit" id="s06-lim1">Untyped hot code can run <span>slower</span> than the JIT it replaced.</div>
+            <div class="s06-limit" id="s06-lim2">No cross-compilation — build on the platform you ship to.</div>
+            <div class="s06-limit" id="s06-lim3">Tiny programs gain nothing measurable. <span>Experimental — canary / preview only.</span></div>
+          </div>
+          <div id="s06-trim">
+            <div><span class="s06-srctag" style="background:var(--paper-muted);color:#11150c">Third-party canary test — hello-world size</span></div>
+            <div class="s06-barrow"><span style="width:300px">Plain</span><div class="s06-track"><div class="s06-fill" id="s06-trim1" style="background:var(--paper-muted)"></div></div><span>140.4 MB</span></div>
+            <div class="s06-barrow"><span style="width:300px">AOT</span><div class="s06-track"><div class="s06-fill" id="s06-trim2"></div></div><span>68.2 MB</span></div>
+            <div class="s06-barrow"><span style="width:300px">AOT + trim</span><div class="s06-track"><div class="s06-fill" id="s06-trim3"></div></div><span>25.6 MB</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s06-inner", { scale: 1 }, { scale: 1.02, duration: 122.784, ease: "none" }, 0);
+    tl.fromTo("#s06-head", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" }, 0.1);
+    tl.to("#s06-panel-a", { autoAlpha: 1, duration: 0.8, ease: "power3.out" }, 0.2);
+    tl.fromTo("#s06-fork .s06-forkcard:first-child", { opacity: 0.35 }, { opacity: 1, duration: 1.5, ease: "power2.out" }, 6);
+    tl.set("#s06-step1", { backgroundColor: "#d2f87a", color: "#11150c", borderColor: "#d2f87a", opacity: 1 }, 14.064);
+    tl.set("#s06-step2", { backgroundColor: "#d2f87a", color: "#11150c", borderColor: "#d2f87a", opacity: 1 }, 15.2);
+    tl.set("#s06-step3", { backgroundColor: "#d2f87a", color: "#11150c", borderColor: "#d2f87a", opacity: 1 }, 21.72);
+    tl.set("#s06-step4", { backgroundColor: "#d2f87a", color: "#11150c", borderColor: "#d2f87a", opacity: 1 }, 22.8);
+    tl.to("#s06-panel-a", { autoAlpha: 0, duration: 0.6, ease: "power2.in" }, 21.1);
+    tl.to("#s06-panel-b", { autoAlpha: 1, duration: 0.8, ease: "power3.out" }, 21.72);
+    tl.to("#s06-exp", { opacity: 1, duration: 0.8, ease: "power2.out" }, 34.512);
+    tl.to("#s06-unk", { opacity: 0.75, duration: 0.8, ease: "power2.out" }, 34.512);
+    tl.to("#s06-prov", { opacity: 1, duration: 1.2, ease: "power2.out" }, 39.36);
+    tl.to("#s06-panel-b", { autoAlpha: 0, duration: 0.6, ease: "power2.in" }, 46.6);
+    tl.to("#s06-panel-c", { autoAlpha: 1, duration: 0.8, ease: "power3.out" }, 47.184);
+    tl.to("#s06-pulse", { autoAlpha: 1, duration: 0.6, ease: "power3.out" }, 47.4);
+    tl.to("#s06-own", { autoAlpha: 1, duration: 0.6, ease: "power3.out" }, 54.768);
+    tl.to("#s06-eval", { autoAlpha: 1, duration: 0.6, ease: "power3.out" }, 58.176);
+    tl.to("#s06-panel-c", { autoAlpha: 0, duration: 0.6, ease: "power2.in" }, 77.1);
+    tl.to("#s06-panel-d", { autoAlpha: 1, duration: 0.8, ease: "power3.out" }, 77.736);
+    tl.fromTo("#s06-vendor1", { scaleX: 0 }, { scaleX: 0.53, duration: 2.8, ease: "power2.out" }, 78.0);
+    tl.fromTo("#s06-vendor2", { scaleX: 0 }, { scaleX: 0.5, duration: 2.8, ease: "power2.out" }, 78.7);
+    tl.to("#s06-tns", { autoAlpha: 1, duration: 0.8, ease: "power3.out" }, 86.472);
+    tl.fromTo("#s06-tns1", { scaleX: 1 }, { scaleX: 0.62, duration: 3, ease: "power2.inOut" }, 86.7);
+    const s06a = { v: 167 }; const s06aEl = document.querySelector("#s06-tns1num");
+    tl.fromTo(s06a, { v: 167 }, { v: 104, duration: 3, ease: "power2.inOut", immediateRender: false, onUpdate: function () { s06aEl.textContent = String(Math.round(s06a.v)); } }, 86.7);
+    tl.fromTo("#s06-tns2", { scaleX: 0 }, { scaleX: 0.69, duration: 3, ease: "power2.out" }, 94.008);
+    const s06b = { v: 428 }; const s06bEl = document.querySelector("#s06-tns2num");
+    tl.fromTo(s06b, { v: 428 }, { v: 295, duration: 3, ease: "power2.inOut", immediateRender: false, onUpdate: function () { s06bEl.textContent = String(Math.round(s06b.v)); } }, 94.008);
+    tl.to("#s06-panel-d", { autoAlpha: 0, duration: 0.6, ease: "power2.in" }, 99.3);
+    tl.to("#s06-panel-e", { autoAlpha: 1, duration: 0.8, ease: "power3.out" }, 99.936);
+    tl.to("#s06-lim1", { autoAlpha: 1, duration: 0.7, ease: "power3.out" }, 100.2);
+    tl.to("#s06-lim2", { autoAlpha: 1, duration: 0.7, ease: "power3.out" }, 104.952);
+    tl.to("#s06-lim3", { autoAlpha: 1, duration: 0.7, ease: "power3.out" }, 111.168);
+    tl.to("#s06-lim1, #s06-lim2", { opacity: 0.45, duration: 0.8 }, 115.68);
+    tl.to("#s06-trim", { autoAlpha: 1, duration: 0.8, ease: "power3.out" }, 115.68);
+    tl.fromTo("#s06-trim1", { scaleX: 0 }, { scaleX: 1, duration: 2, ease: "power2.out" }, 115.9);
+    tl.fromTo("#s06-trim2", { scaleX: 0 }, { scaleX: 0.49, duration: 2, ease: "power2.out" }, 116.3);
+    tl.fromTo("#s06-trim3", { scaleX: 0 }, { scaleX: 0.18, duration: 2, ease: "power2.out" }, 116.7);
+    window.__timelines["s06"] = tl;
+  </script>
+</template>

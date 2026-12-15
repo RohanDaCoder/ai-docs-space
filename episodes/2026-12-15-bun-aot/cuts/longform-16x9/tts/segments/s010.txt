@@ -1,0 +1,1 @@
+Anthropic just shipped the test case: Claude Code's December preview moved every platform to ahead-of-time binaries.

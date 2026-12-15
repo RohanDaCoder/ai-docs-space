@@ -1,0 +1,1 @@
+Link proves reachable functions and layouts whole-program, then emits native code.

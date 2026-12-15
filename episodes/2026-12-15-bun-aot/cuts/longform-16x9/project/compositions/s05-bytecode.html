@@ -1,0 +1,93 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: var(--ground); }
+    #s05-inner { position: absolute; inset: 0; padding: 92px 140px 180px; transform-origin: center center; display: flex; flex-direction: column; }
+    #s05-eyebrow { font-family: var(--mono); font-size: 28px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent); }
+    #s05-head { font-family: var(--display); font-size: 68px; line-height: 1.05; letter-spacing: -0.03em; color: var(--paper); margin-top: 18px; max-width: 1500px; }
+    #s05-stage { position: relative; margin-top: 36px; height: 540px; }
+    .s05-panel { position: absolute; inset: 0; opacity: 0; visibility: hidden; display: flex; flex-direction: column; justify-content: center; }
+    .s05-tag { font-family: var(--mono); font-size: 20px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--accent-secondary); line-height: 1.7; }
+    .s05-big { font-family: var(--display); font-size: 72px; line-height: 1.06; letter-spacing: -0.025em; color: var(--paper); }
+    .s05-big span { color: var(--accent); }
+    .s05-barrow { display: flex; align-items: center; gap: 26px; margin: 22px 0; font-family: var(--mono); font-size: 23px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--paper-muted); }
+    .s05-track { flex: 1; height: 34px; background: rgba(238,234,226,0.1); }
+    .s05-fill { height: 100%; width: 100%; background: var(--accent); transform-origin: left center; transform: scaleX(0); }
+    #s05-blocks { display: flex; gap: 18px; margin: 30px 0; }
+    .s05-block { width: 150px; height: 92px; border: 1px solid rgba(238,234,226,0.35); display: flex; align-items: center; justify-content: center; font-family: var(--mono); font-size: 22px; color: var(--paper); }
+    #s05-dialwrap { display: flex; align-items: center; gap: 60px; }
+    #s05-dial { width: 260px; height: 260px; border-radius: 50%; border: 3px solid rgba(238,234,226,0.35); position: relative; flex: none; }
+    #s05-needle { position: absolute; left: 50%; top: 50%; width: 6px; height: 110px; background: var(--accent); transform-origin: center bottom; transform: translate(-50%, -100%) rotate(-50deg); }
+    #s05-decodebar { margin-top: 26px; }
+  </style>
+  <div id="root" data-composition-id="s05" data-width="1920" data-height="1080">
+    <div id="s05-inner">
+      <div id="s05-eyebrow">Chapter 3 — Bytecode, profiled</div>
+      <div id="s05-head">Parse once at bundle time — then the JIT still tiers on launch.</div>
+      <div id="s05-stage">
+        <div class="s05-panel" id="s05-panel-a">
+          <div class="s05-big">.js + .jsc fold into <span>one binary.</span></div>
+          <div class="s05-tag" id="s05-taga">Oct 2024 — v1.1.30: --bytecode embedded</div>
+          <div class="s05-barrow"><span style="width:300px">tsc start</span><div class="s05-track"><div class="s05-fill" id="s05-tscfill"></div></div><span>2&times; faster — Bun claim</span></div>
+        </div>
+        <div class="s05-panel" id="s05-panel-b">
+          <div class="s05-barrow"><span style="width:300px">Source</span><div class="s05-track"><div class="s05-fill" id="s05-srcfill" style="background:var(--paper-muted)"></div></div><span>1&times;</span></div>
+          <div class="s05-barrow"><span style="width:300px">Bytecode .jsc</span><div class="s05-track"><div class="s05-fill" id="s05-jscfill"></div></div><span>2–8&times;</span></div>
+          <div class="s05-tag">Vendor figure &middot; version-locked — mismatched stamp falls back to parsing</div>
+          <div class="s05-tag" style="color:var(--paper-muted)" id="s05-note-b">Same bytecode travels across architectures — never across Bun versions</div>
+        </div>
+        <div class="s05-panel" id="s05-panel-c">
+          <div class="s05-big">Module builds embed the <span>import graph.</span></div>
+          <div class="s05-tag" id="s05-taga2">Depth dial: compile top levels ahead, deeper functions parse on first call</div>
+          <div class="s05-barrow"><span style="width:340px">First prompt</span><div class="s05-track"><div class="s05-fill" id="s05-promptfill"></div></div><span>&minus;17% &middot; ~2,300-module CLI — Bun reports</span></div>
+        </div>
+        <div class="s05-panel" id="s05-panel-d">
+          <div id="s05-blocks">
+            <div class="s05-block" id="s05-b1">hot</div><div class="s05-block" id="s05-b2">cold</div><div class="s05-block" id="s05-b3">cold</div><div class="s05-block" id="s05-b4">used</div><div class="s05-block" id="s05-b5">rare</div>
+          </div>
+          <div class="s05-big"><span id="s05-t1">1.01 s</span> &rarr; <span id="s05-t2">0.53 s</span> &nbsp;&middot;&nbsp; <span id="s05-m1">59.5 MB</span> &rarr; <span id="s05-m2">20.5 MB</span></div>
+          <div class="s05-tag">--bytecode-order (v1.4.3) — used bytecode laid at the front; matched by syntax hash</div>
+        </div>
+        <div class="s05-panel" id="s05-panel-e">
+          <div id="s05-dialwrap">
+            <div id="s05-dial"><div id="s05-needle" data-layout-ignore></div></div>
+            <div><div class="s05-big">Slow the JIT <span>itself.</span></div><div class="s05-tag" id="s05-taga3">--compile-jit-policy &middot; start-up stays interpreted longer — then setJITPolicy(1)</div></div>
+          </div>
+          <div class="s05-barrow" id="s05-decodebar"><span style="width:300px">Decode work</span><div class="s05-track"><div class="s05-fill" id="s05-decodefill"></div></div><span>&minus;6.3% instructions — Bun reports</span></div>
+          <div class="s05-big" id="s05-finalq" style="opacity:0;visibility:hidden;margin-top:18px">What if there were <span>no JIT</span> to tune at all?</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s05-inner", { scale: 1 }, { scale: 1.02, duration: 148.872, ease: "none" }, 0);
+    tl.fromTo("#s05-head", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" }, 0.1);
+    tl.to("#s05-panel-a", { autoAlpha: 1, duration: 0.8, ease: "power3.out" }, 0.2);
+    tl.fromTo("#s05-tscfill", { scaleX: 0 }, { scaleX: 1, duration: 2.5, ease: "power2.out" }, 18.624);
+    tl.to("#s05-panel-a", { autoAlpha: 0, duration: 0.6, ease: "power2.in" }, 24.0);
+    tl.to("#s05-panel-b", { autoAlpha: 1, duration: 0.7, ease: "power3.out" }, 24.648);
+    tl.fromTo("#s05-srcfill", { scaleX: 0 }, { scaleX: 0.25, duration: 2, ease: "power2.out" }, 30.336);
+    tl.fromTo("#s05-jscfill", { scaleX: 0 }, { scaleX: 0.9, duration: 2.8, ease: "power2.out" }, 31.0);
+    tl.to("#s05-panel-b", { autoAlpha: 0, duration: 0.6, ease: "power2.in" }, 48.1);
+    tl.to("#s05-panel-c", { autoAlpha: 1, duration: 0.7, ease: "power3.out" }, 48.72);
+    tl.fromTo("#s05-promptfill", { scaleX: 0 }, { scaleX: 0.83, duration: 3, ease: "power2.out" }, 63.312);
+    tl.to("#s05-panel-c", { autoAlpha: 0, duration: 0.6, ease: "power2.in" }, 75.9);
+    tl.to("#s05-panel-d", { autoAlpha: 1, duration: 0.8, ease: "power3.out" }, 76.488);
+    tl.fromTo("#s05-b1", { x: 0 }, { x: 168, duration: 1.2, ease: "power2.inOut" }, 93.24);
+    tl.fromTo("#s05-b2", { x: 0 }, { x: 168, duration: 1.2, ease: "power2.inOut" }, 93.24);
+    tl.fromTo("#s05-b3", { x: 0 }, { x: 168, duration: 1.2, ease: "power2.inOut" }, 93.24);
+    tl.fromTo("#s05-b4", { x: 0 }, { x: -504, duration: 1.2, ease: "power2.inOut" }, 93.24);
+    const s05t = { v: 1.01 }; const s05tEl = document.querySelector("#s05-t2");
+    tl.fromTo(s05t, { v: 1.01 }, { v: 0.53, duration: 3, ease: "power2.inOut", immediateRender: false, onUpdate: function () { s05tEl.textContent = s05t.v.toFixed(2) + " s"; } }, 98.904);
+    const s05m = { v: 59.5 }; const s05mEl = document.querySelector("#s05-m2");
+    tl.fromTo(s05m, { v: 59.5 }, { v: 20.5, duration: 3, ease: "power2.inOut", immediateRender: false, onUpdate: function () { s05mEl.textContent = s05m.v.toFixed(1) + " MB"; } }, 104.232);
+    tl.to("#s05-panel-d", { autoAlpha: 0, duration: 0.6, ease: "power2.in" }, 109.9);
+    tl.to("#s05-panel-e", { autoAlpha: 1, duration: 0.8, ease: "power3.out" }, 110.592);
+    tl.set("#s05-needle", { rotation: -50 }, 0);
+    tl.fromTo("#s05-needle", { rotation: -50 }, { rotation: -8, duration: 2.5, ease: "power2.out" }, 117.552);
+    tl.fromTo("#s05-needle", { rotation: -8 }, { rotation: 35, duration: 1.4, ease: "power2.out" }, 123.72);
+    tl.fromTo("#s05-decodefill", { scaleX: 0 }, { scaleX: 0.937, duration: 3, ease: "power2.out" }, 136.968);
+    tl.to("#s05-finalq", { autoAlpha: 1, duration: 0.8, ease: "power3.out" }, 145.944);
+    window.__timelines["s05"] = tl;
+  </script>
+</template>

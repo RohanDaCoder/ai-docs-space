@@ -1,0 +1,1 @@
+Built-ins freeze, so reassigning a core method like array push <short pause> throws a TypeError.

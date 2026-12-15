@@ -1,0 +1,1 @@
+Profiling drives every promotion, <short pause> and failed guesses bail back out.

@@ -1,0 +1,56 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: var(--ground); }
+    #s07-inner { position: absolute; inset: 0; padding: 96px 140px 180px; transform-origin: center center; display: flex; flex-direction: column; }
+    #s07-eyebrow { font-family: var(--mono); font-size: 28px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent); }
+    #s07-head { font-family: var(--display); font-size: 76px; line-height: 1.05; letter-spacing: -0.03em; color: var(--paper); margin-top: 20px; max-width: 1500px; }
+    #s07-head span { color: var(--accent); }
+    #s07-main { margin-top: 44px; display: grid; grid-template-columns: 1fr 1fr; gap: 70px; align-items: start; }
+    .s07-q { display: flex; align-items: center; gap: 22px; border-top: 1px solid rgba(238,234,226,0.22); padding: 24px 0; font-family: var(--display); font-size: 44px; color: var(--paper); opacity: 0.35; }
+    .s07-q .mark { font-family: var(--mono); font-size: 24px; color: var(--accent); border: 1px solid var(--accent); width: 52px; height: 52px; display: flex; align-items: center; justify-content: center; flex: none; }
+    #s07-term { background: #0d2220; border: 1px solid rgba(238,234,226,0.18); padding: 34px 36px; opacity: 0; visibility: hidden; }
+    #s07-term .cmd { font-family: var(--mono); font-size: 30px; color: var(--paper); line-height: 1.6; }
+    #s07-term .row { font-family: var(--mono); font-size: 22px; color: var(--paper-muted); line-height: 1.9; letter-spacing: 0.04em; }
+    #s07-term .worst { color: #e88a6d; }
+    #s07-stay { margin-top: 40px; border-top: 2px solid rgba(200,85,61,0.55); padding-top: 24px; font-family: var(--display); font-size: 52px; line-height: 1.2; color: var(--paper); opacity: 0; visibility: hidden; max-width: 1500px; }
+    #s07-stay span { color: #e88a6d; }
+    #s07-final { margin-top: 36px; font-family: var(--mono); font-size: 23px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--paper-muted); line-height: 1.8; opacity: 0; visibility: hidden; }
+    #s07-final b { color: var(--accent); font-weight: 500; }
+  </style>
+  <div id="root" data-composition-id="s07" data-width="1920" data-height="1080">
+    <div id="s07-inner">
+      <div id="s07-eyebrow">Payoff</div>
+      <div id="s07-head">Compile once, <span>launch instantly</span> — conditionally.</div>
+      <div id="s07-main">
+        <div id="s07-questions">
+          <div class="s07-q" id="s07-q1"><span class="mark">?</span><span>Typed?</span></div>
+          <div class="s07-q" id="s07-q2"><span class="mark">?</span><span>Closed?</span></div>
+          <div class="s07-q" id="s07-q3"><span class="mark">?</span><span>Launched often?</span></div>
+        </div>
+        <div id="s07-term">
+          <div class="cmd">$ bun compile --explain</div>
+          <div class="row"><span class="worst">worst slow path first</span> — unproven checks listed</div>
+          <div class="row">name every slow path before you ship</div>
+        </div>
+      </div>
+      <div id="s07-stay">Untyped / eval-hot / cross-compiled &rarr; <span>stay on the JIT.</span></div>
+      <div id="s07-final">Compilation did not disappear — it moved to build time, paid exactly once.<br /><b>When stable ships, treat gains as preview results.</b></div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s07-inner", { scale: 1 }, { scale: 1.02, duration: 46.344, ease: "none" }, 0);
+    tl.fromTo("#s07-head", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" }, 0.1);
+    tl.to("#s07-q1", { opacity: 1, duration: 0.7, ease: "power3.out" }, 12.408);
+    tl.to("#s07-q2", { opacity: 1, duration: 0.7, ease: "power3.out" }, 13.4);
+    tl.to("#s07-q3", { opacity: 1, duration: 0.7, ease: "power3.out" }, 14.4);
+    tl.fromTo("#s07-q1 .mark", { rotation: 0 }, { rotation: 360, duration: 0.6, ease: "power2.out" }, 12.5);
+    tl.to("#s07-term", { autoAlpha: 1, duration: 0.8, ease: "power3.out" }, 17.856);
+    tl.to("#s07-stay", { autoAlpha: 1, duration: 0.8, ease: "power3.out" }, 24.096);
+    tl.to("#s07-questions", { opacity: 0.4, duration: 0.8 }, 24.096);
+    tl.to("#s07-term", { opacity: 0.4, duration: 0.8 }, 24.096);
+    tl.to("#s07-final", { autoAlpha: 1, duration: 0.8, ease: "power3.out" }, 32.976);
+    tl.to("#s07-stay", { opacity: 0.4, duration: 0.8 }, 32.976);
+    window.__timelines["s07"] = tl;
+  </script>
+</template>

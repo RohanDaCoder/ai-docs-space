@@ -1,0 +1,1 @@
+Version zero point six point zero shipped standalone executables: <short pause> one copy of Bun, your bundled code inside.

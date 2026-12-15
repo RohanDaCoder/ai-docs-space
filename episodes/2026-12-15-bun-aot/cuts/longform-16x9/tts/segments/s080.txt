@@ -1,0 +1,1 @@
+There is no cross-compilation: <short pause> build on the platform you ship to.

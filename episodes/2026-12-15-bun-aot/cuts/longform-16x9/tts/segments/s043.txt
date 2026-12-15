@@ -1,0 +1,1 @@
+Bun's example: <short pause> the TypeScript compiler starts twice as fast.

@@ -1,0 +1,1 @@
+Define inlines build-time constants, <short pause> and dead branches vanish before shipping.

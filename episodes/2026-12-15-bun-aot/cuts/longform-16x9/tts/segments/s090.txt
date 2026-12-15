@@ -1,0 +1,1 @@
+When stable ships, <short pause> treat gains as preview results.

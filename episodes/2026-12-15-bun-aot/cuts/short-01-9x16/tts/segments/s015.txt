@@ -1,0 +1,1 @@
+Compile once at build time, launch faster wherever there is code to load, with no warm-up left to pay.

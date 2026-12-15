@@ -1,0 +1,1 @@
+Choose AOT when the program is typed, closed, and launched often.

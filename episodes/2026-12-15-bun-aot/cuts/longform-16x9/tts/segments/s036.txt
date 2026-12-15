@@ -1,0 +1,1 @@
+JavaScriptCore still parses it, <short pause> still bytecodes it, <short pause> still tiers it up.

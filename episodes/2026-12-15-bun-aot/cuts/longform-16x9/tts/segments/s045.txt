@@ -1,0 +1,1 @@
+It also bloats: <short pause> two to eight times the source size.

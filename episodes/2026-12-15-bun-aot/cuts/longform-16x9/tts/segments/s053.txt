@@ -1,0 +1,1 @@
+Functions match by syntax hash, so profiles survive small code changes.

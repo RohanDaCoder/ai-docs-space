@@ -1,0 +1,1 @@
+A depth dial compiles only the top levels ahead, leaving deeper functions to parse on first call.

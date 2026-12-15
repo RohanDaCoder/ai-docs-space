@@ -1,0 +1,1 @@
+The map itself compresses with zstd, so traces stay cheap to ship.

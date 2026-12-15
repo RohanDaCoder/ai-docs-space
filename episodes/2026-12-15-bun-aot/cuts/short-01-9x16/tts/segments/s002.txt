@@ -1,0 +1,1 @@
+Instead, Anthropic rewrote the compiler, <short pause> and Claude Code now boots compiled.

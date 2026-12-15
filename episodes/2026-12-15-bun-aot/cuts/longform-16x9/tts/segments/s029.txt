@@ -1,0 +1,1 @@
+You can even bake in default arguments, so the executable launches already configured.

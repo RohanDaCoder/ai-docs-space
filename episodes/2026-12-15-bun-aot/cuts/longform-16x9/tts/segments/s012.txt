@@ -1,0 +1,1 @@
+How Bun stopped JIT-compiling your app on every launch, <short pause> by compiling it once, ahead of time.

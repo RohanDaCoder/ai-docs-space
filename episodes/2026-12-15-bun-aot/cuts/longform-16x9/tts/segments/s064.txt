@@ -1,0 +1,1 @@
+AOT takes that dial to its limit: <short pause> no JIT for compiled code.

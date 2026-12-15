@@ -1,0 +1,5731 @@
+{
+  "episode": "2026-12-15-bun-aot",
+  "generatedAt": "2026-12-15T10:24:03.068Z",
+  "cues": [
+    {
+      "id": "s001",
+      "audio": "s001_en.mp3",
+      "words": [
+        {
+          "text": "Every",
+          "start": 0,
+          "end": 0.384
+        },
+        {
+          "text": "launch",
+          "start": 0.384,
+          "end": 0.725
+        },
+        {
+          "text": "of",
+          "start": 0.725,
+          "end": 0.838
+        },
+        {
+          "text": "a",
+          "start": 0.838,
+          "end": 1.065
+        },
+        {
+          "text": "big",
+          "start": 1.065,
+          "end": 1.349
+        },
+        {
+          "text": "JavaScript",
+          "start": 1.349,
+          "end": 2.143
+        },
+        {
+          "text": "tool",
+          "start": 2.143,
+          "end": 2.939
+        },
+        {
+          "text": "repeats",
+          "start": 2.939,
+          "end": 3.563
+        },
+        {
+          "text": "the",
+          "start": 3.563,
+          "end": 3.79
+        },
+        {
+          "text": "same",
+          "start": 3.79,
+          "end": 4.131
+        },
+        {
+          "text": "tax.",
+          "start": 4.131,
+          "end": 5.437
+        }
+      ]
+    },
+    {
+      "id": "s002",
+      "audio": "s002_en.mp3",
+      "words": [
+        {
+          "text": "The",
+          "start": 0,
+          "end": 0.143
+        },
+        {
+          "text": "runtime",
+          "start": 0.143,
+          "end": 0.824
+        },
+        {
+          "text": "re-reads",
+          "start": 0.824,
+          "end": 1.561
+        },
+        {
+          "text": "thousands",
+          "start": 1.561,
+          "end": 2.128
+        },
+        {
+          "text": "of",
+          "start": 2.128,
+          "end": 2.355
+        },
+        {
+          "text": "modules,",
+          "start": 2.355,
+          "end": 3.546
+        },
+        {
+          "text": "re-parses",
+          "start": 3.546,
+          "end": 4.397
+        },
+        {
+          "text": "them,",
+          "start": 4.397,
+          "end": 5.077
+        },
+        {
+          "text": "and",
+          "start": 5.077,
+          "end": 5.305
+        },
+        {
+          "text": "re-compiles",
+          "start": 5.305,
+          "end": 6.268
+        },
+        {
+          "text": "the",
+          "start": 6.268,
+          "end": 6.381
+        },
+        {
+          "text": "hot",
+          "start": 6.381,
+          "end": 6.666
+        },
+        {
+          "text": "parts.",
+          "start": 6.666,
+          "end": 7.913
+        }
+      ]
+    },
+    {
+      "id": "s003",
+      "audio": "s003_en.mp3",
+      "words": [
+        {
+          "text": "Then",
+          "start": 0,
+          "end": 0.116
+        },
+        {
+          "text": "the",
+          "start": 0.116,
+          "end": 0.343
+        },
+        {
+          "text": "process",
+          "start": 0.343,
+          "end": 0.853
+        },
+        {
+          "text": "exits,",
+          "start": 0.853,
+          "end": 2.098
+        },
+        {
+          "text": "and",
+          "start": 2.098,
+          "end": 2.212
+        },
+        {
+          "text": "the",
+          "start": 2.212,
+          "end": 2.382
+        },
+        {
+          "text": "work",
+          "start": 2.382,
+          "end": 2.608
+        },
+        {
+          "text": "is",
+          "start": 2.608,
+          "end": 2.835
+        },
+        {
+          "text": "thrown",
+          "start": 2.835,
+          "end": 3.174
+        },
+        {
+          "text": "away.",
+          "start": 3.174,
+          "end": 4.25
+        }
+      ]
+    },
+    {
+      "id": "s004",
+      "audio": "s004_en.mp3",
+      "words": [
+        {
+          "text": "Bun's",
+          "start": 0,
+          "end": 0.569
+        },
+        {
+          "text": "new",
+          "start": 0.569,
+          "end": 0.853
+        },
+        {
+          "text": "AOT",
+          "start": 0.853,
+          "end": 1.475
+        },
+        {
+          "text": "compiler",
+          "start": 1.475,
+          "end": 2.211
+        },
+        {
+          "text": "does",
+          "start": 2.211,
+          "end": 2.381
+        },
+        {
+          "text": "that",
+          "start": 2.381,
+          "end": 2.607
+        },
+        {
+          "text": "work",
+          "start": 2.607,
+          "end": 2.946
+        },
+        {
+          "text": "once,",
+          "start": 2.946,
+          "end": 4.022
+        },
+        {
+          "text": "at",
+          "start": 4.423,
+          "end": 4.677
+        },
+        {
+          "text": "build",
+          "start": 4.677,
+          "end": 5.072
+        },
+        {
+          "text": "time.",
+          "start": 5.072,
+          "end": 6.198
+        }
+      ]
+    },
+    {
+      "id": "s005",
+      "audio": "s005_en.mp3",
+      "words": [
+        {
+          "text": "It",
+          "start": 0,
+          "end": 0.173
+        },
+        {
+          "text": "ships",
+          "start": 0.173,
+          "end": 0.624
+        },
+        {
+          "text": "native",
+          "start": 0.624,
+          "end": 1.02
+        },
+        {
+          "text": "machine",
+          "start": 1.02,
+          "end": 1.584
+        },
+        {
+          "text": "code",
+          "start": 1.584,
+          "end": 2.037
+        },
+        {
+          "text": "instead,",
+          "start": 2.037,
+          "end": 3.11
+        },
+        {
+          "text": "with",
+          "start": 4.11,
+          "end": 4.369
+        },
+        {
+          "text": "no",
+          "start": 4.369,
+          "end": 4.709
+        },
+        {
+          "text": "JIT",
+          "start": 4.709,
+          "end": 5.049
+        },
+        {
+          "text": "warm-up",
+          "start": 5.049,
+          "end": 5.671
+        },
+        {
+          "text": "at",
+          "start": 5.671,
+          "end": 5.84
+        },
+        {
+          "text": "all.",
+          "start": 5.84,
+          "end": 6.52
+        }
+      ]
+    },
+    {
+      "id": "s006",
+      "audio": "s006_en.mp3",
+      "words": [
+        {
+          "text": "Claude",
+          "start": 0,
+          "end": 0.443
+        },
+        {
+          "text": "Code",
+          "start": 0.443,
+          "end": 0.954
+        },
+        {
+          "text": "now",
+          "start": 0.954,
+          "end": 1.181
+        },
+        {
+          "text": "reaches",
+          "start": 1.181,
+          "end": 1.577
+        },
+        {
+          "text": "its",
+          "start": 1.577,
+          "end": 1.917
+        },
+        {
+          "text": "welcome",
+          "start": 1.917,
+          "end": 2.372
+        },
+        {
+          "text": "screen",
+          "start": 2.372,
+          "end": 2.768
+        },
+        {
+          "text": "faster,",
+          "start": 2.768,
+          "end": 3.789
+        },
+        {
+          "text": "zero",
+          "start": 4.189,
+          "end": 4.704
+        },
+        {
+          "text": "point",
+          "start": 4.704,
+          "end": 5.1
+        },
+        {
+          "text": "three",
+          "start": 5.1,
+          "end": 5.498
+        },
+        {
+          "text": "four",
+          "start": 5.498,
+          "end": 5.839
+        },
+        {
+          "text": "seconds",
+          "start": 5.839,
+          "end": 6.407
+        },
+        {
+          "text": "down",
+          "start": 6.407,
+          "end": 6.69
+        },
+        {
+          "text": "to",
+          "start": 6.69,
+          "end": 6.861
+        },
+        {
+          "text": "zero",
+          "start": 6.861,
+          "end": 7.372
+        },
+        {
+          "text": "point",
+          "start": 7.372,
+          "end": 7.713
+        },
+        {
+          "text": "one",
+          "start": 7.713,
+          "end": 8.11
+        },
+        {
+          "text": "six,",
+          "start": 8.11,
+          "end": 9.075
+        },
+        {
+          "text": "in",
+          "start": 9.075,
+          "end": 9.303
+        },
+        {
+          "text": "independent",
+          "start": 9.303,
+          "end": 10.097
+        },
+        {
+          "text": "Linux",
+          "start": 10.097,
+          "end": 10.495
+        },
+        {
+          "text": "testing.",
+          "start": 10.495,
+          "end": 11.63
+        }
+      ]
+    },
+    {
+      "id": "s007",
+      "audio": "s007_en.mp3",
+      "words": [
+        {
+          "text": "Every",
+          "start": 0,
+          "end": 0.384
+        },
+        {
+          "text": "fresh",
+          "start": 0.384,
+          "end": 0.725
+        },
+        {
+          "text": "session",
+          "start": 0.725,
+          "end": 1.292
+        },
+        {
+          "text": "pays",
+          "start": 1.292,
+          "end": 1.519
+        },
+        {
+          "text": "it",
+          "start": 1.519,
+          "end": 1.803
+        },
+        {
+          "text": "again:",
+          "start": 1.803,
+          "end": 3.052
+        },
+        {
+          "text": "scripts,",
+          "start": 3.052,
+          "end": 3.961
+        },
+        {
+          "text": "terminals,",
+          "start": 3.961,
+          "end": 4.869
+        },
+        {
+          "text": "coding",
+          "start": 4.869,
+          "end": 5.324
+        },
+        {
+          "text": "agents.",
+          "start": 5.324,
+          "end": 6.573
+        }
+      ]
+    },
+    {
+      "id": "s008",
+      "audio": "s008_en.mp3",
+      "words": [
+        {
+          "text": "In",
+          "start": 0,
+          "end": 0.073
+        },
+        {
+          "text": "a",
+          "start": 0.073,
+          "end": 0.3
+        },
+        {
+          "text": "conference",
+          "start": 0.3,
+          "end": 0.869
+        },
+        {
+          "text": "talk,",
+          "start": 0.869,
+          "end": 1.721
+        },
+        {
+          "text": "Bun",
+          "start": 1.721,
+          "end": 2.005
+        },
+        {
+          "text": "lead",
+          "start": 2.005,
+          "end": 2.345
+        },
+        {
+          "text": "Jarred",
+          "start": 2.345,
+          "end": 2.743
+        },
+        {
+          "text": "Sumner",
+          "start": 2.743,
+          "end": 3.368
+        },
+        {
+          "text": "says",
+          "start": 3.368,
+          "end": 3.651
+        },
+        {
+          "text": "roughly",
+          "start": 3.651,
+          "end": 4.22
+        },
+        {
+          "text": "half",
+          "start": 4.22,
+          "end": 4.504
+        },
+        {
+          "text": "of",
+          "start": 4.504,
+          "end": 4.788
+        },
+        {
+          "text": "CPU",
+          "start": 4.788,
+          "end": 5.3
+        },
+        {
+          "text": "time",
+          "start": 5.3,
+          "end": 6.152
+        },
+        {
+          "text": "goes",
+          "start": 6.152,
+          "end": 6.435
+        },
+        {
+          "text": "to",
+          "start": 6.435,
+          "end": 6.549
+        },
+        {
+          "text": "compiling",
+          "start": 6.549,
+          "end": 7.287
+        },
+        {
+          "text": "code",
+          "start": 7.287,
+          "end": 7.571
+        },
+        {
+          "text": "on",
+          "start": 7.571,
+          "end": 7.799
+        },
+        {
+          "text": "demand.",
+          "start": 7.799,
+          "end": 9.048
+        }
+      ]
+    },
+    {
+      "id": "s009",
+      "audio": "s009_en.mp3",
+      "words": [
+        {
+          "text": "That",
+          "start": 0,
+          "end": 0.173
+        },
+        {
+          "text": "is",
+          "start": 0.173,
+          "end": 0.285
+        },
+        {
+          "text": "a",
+          "start": 0.285,
+          "end": 0.567
+        },
+        {
+          "text": "talk",
+          "start": 0.567,
+          "end": 0.906
+        },
+        {
+          "text": "claim",
+          "start": 0.906,
+          "end": 1.359
+        },
+        {
+          "text": "about",
+          "start": 1.359,
+          "end": 1.584
+        },
+        {
+          "text": "his",
+          "start": 1.584,
+          "end": 1.867
+        },
+        {
+          "text": "workload,",
+          "start": 1.867,
+          "end": 3.109
+        },
+        {
+          "text": "not",
+          "start": 3.509,
+          "end": 3.837
+        },
+        {
+          "text": "a",
+          "start": 3.837,
+          "end": 4.062
+        },
+        {
+          "text": "universal",
+          "start": 4.062,
+          "end": 4.795
+        },
+        {
+          "text": "law.",
+          "start": 4.795,
+          "end": 5.697
+        }
+      ]
+    },
+    {
+      "id": "s010",
+      "audio": "s010_en.mp3",
+      "words": [
+        {
+          "text": "Anthropic",
+          "start": 0,
+          "end": 0.754
+        },
+        {
+          "text": "just",
+          "start": 0.754,
+          "end": 1.039
+        },
+        {
+          "text": "shipped",
+          "start": 1.039,
+          "end": 1.323
+        },
+        {
+          "text": "the",
+          "start": 1.323,
+          "end": 1.55
+        },
+        {
+          "text": "test",
+          "start": 1.55,
+          "end": 1.891
+        },
+        {
+          "text": "case:",
+          "start": 1.891,
+          "end": 3.084
+        },
+        {
+          "text": "Claude",
+          "start": 3.084,
+          "end": 3.538
+        },
+        {
+          "text": "Code's",
+          "start": 3.538,
+          "end": 3.991
+        },
+        {
+          "text": "December",
+          "start": 3.991,
+          "end": 4.617
+        },
+        {
+          "text": "preview",
+          "start": 4.617,
+          "end": 5.241
+        },
+        {
+          "text": "moved",
+          "start": 5.241,
+          "end": 5.752
+        },
+        {
+          "text": "every",
+          "start": 5.752,
+          "end": 6.036
+        },
+        {
+          "text": "platform",
+          "start": 6.036,
+          "end": 6.775
+        },
+        {
+          "text": "to",
+          "start": 6.775,
+          "end": 6.888
+        },
+        {
+          "text": "ahead-of-time",
+          "start": 6.888,
+          "end": 7.684
+        },
+        {
+          "text": "binaries.",
+          "start": 7.684,
+          "end": 9.046
+        }
+      ]
+    },
+    {
+      "id": "s011",
+      "audio": "s011_en.mp3",
+      "words": [
+        {
+          "text": "The",
+          "start": 0,
+          "end": 0.116
+        },
+        {
+          "text": "compiler",
+          "start": 0.116,
+          "end": 0.683
+        },
+        {
+          "text": "is",
+          "start": 0.683,
+          "end": 0.965
+        },
+        {
+          "text": "still",
+          "start": 0.965,
+          "end": 1.192
+        },
+        {
+          "text": "experimental,",
+          "start": 1.192,
+          "end": 2.889
+        },
+        {
+          "text": "in",
+          "start": 3.289,
+          "end": 3.532
+        },
+        {
+          "text": "canary",
+          "start": 3.532,
+          "end": 3.987
+        },
+        {
+          "text": "and",
+          "start": 3.987,
+          "end": 4.213
+        },
+        {
+          "text": "preview",
+          "start": 4.213,
+          "end": 4.668
+        },
+        {
+          "text": "builds,",
+          "start": 4.668,
+          "end": 5.915
+        },
+        {
+          "text": "not",
+          "start": 5.915,
+          "end": 6.2
+        },
+        {
+          "text": "in",
+          "start": 6.2,
+          "end": 6.313
+        },
+        {
+          "text": "a",
+          "start": 6.313,
+          "end": 6.653
+        },
+        {
+          "text": "stable",
+          "start": 6.653,
+          "end": 7.107
+        },
+        {
+          "text": "release.",
+          "start": 7.107,
+          "end": 8.242
+        }
+      ]
+    },
+    {
+      "id": "s012",
+      "audio": "s012_en.mp3",
+      "words": [
+        {
+          "text": "How",
+          "start": 0,
+          "end": 0.344
+        },
+        {
+          "text": "Bun",
+          "start": 0.344,
+          "end": 0.854
+        },
+        {
+          "text": "stopped",
+          "start": 0.854,
+          "end": 1.364
+        },
+        {
+          "text": "JIT-compiling",
+          "start": 1.364,
+          "end": 2.384
+        },
+        {
+          "text": "your",
+          "start": 2.384,
+          "end": 2.61
+        },
+        {
+          "text": "app",
+          "start": 2.61,
+          "end": 3.007
+        },
+        {
+          "text": "on",
+          "start": 3.007,
+          "end": 3.517
+        },
+        {
+          "text": "every",
+          "start": 3.517,
+          "end": 3.744
+        },
+        {
+          "text": "launch,",
+          "start": 3.744,
+          "end": 4.708
+        },
+        {
+          "text": "by",
+          "start": 5.108,
+          "end": 5.281
+        },
+        {
+          "text": "compiling",
+          "start": 5.281,
+          "end": 5.959
+        },
+        {
+          "text": "it",
+          "start": 5.959,
+          "end": 6.184
+        },
+        {
+          "text": "once,",
+          "start": 6.184,
+          "end": 7.088
+        },
+        {
+          "text": "ahead",
+          "start": 7.088,
+          "end": 7.315
+        },
+        {
+          "text": "of",
+          "start": 7.315,
+          "end": 7.484
+        },
+        {
+          "text": "time.",
+          "start": 7.484,
+          "end": 8.218
+        }
+      ]
+    },
+    {
+      "id": "s013",
+      "audio": "s013_en.mp3",
+      "words": [
+        {
+          "text": "The",
+          "start": 0,
+          "end": 0.116
+        },
+        {
+          "text": "question",
+          "start": 0.116,
+          "end": 0.513
+        },
+        {
+          "text": "is",
+          "start": 0.513,
+          "end": 0.853
+        },
+        {
+          "text": "when",
+          "start": 0.853,
+          "end": 1.193
+        },
+        {
+          "text": "paying",
+          "start": 1.193,
+          "end": 1.588
+        },
+        {
+          "text": "for",
+          "start": 1.588,
+          "end": 1.758
+        },
+        {
+          "text": "it",
+          "start": 1.758,
+          "end": 1.985
+        },
+        {
+          "text": "pays",
+          "start": 1.985,
+          "end": 2.212
+        },
+        {
+          "text": "off.",
+          "start": 2.212,
+          "end": 3.345
+        }
+      ]
+    },
+    {
+      "id": "s014",
+      "audio": "s014_en.mp3",
+      "words": [
+        {
+          "text": "Run",
+          "start": 0,
+          "end": 0.174
+        },
+        {
+          "text": "a",
+          "start": 0.174,
+          "end": 0.4
+        },
+        {
+          "text": "TypeScript",
+          "start": 0.4,
+          "end": 1.081
+        },
+        {
+          "text": "file",
+          "start": 1.081,
+          "end": 1.479
+        },
+        {
+          "text": "directly,",
+          "start": 1.479,
+          "end": 2.728
+        },
+        {
+          "text": "and",
+          "start": 2.728,
+          "end": 3.011
+        },
+        {
+          "text": "Bun",
+          "start": 3.011,
+          "end": 3.351
+        },
+        {
+          "text": "transpiles",
+          "start": 3.351,
+          "end": 4.09
+        },
+        {
+          "text": "it",
+          "start": 4.09,
+          "end": 4.373
+        },
+        {
+          "text": "on",
+          "start": 4.373,
+          "end": 4.827
+        },
+        {
+          "text": "import.",
+          "start": 4.827,
+          "end": 5.395
+        }
+      ]
+    },
+    {
+      "id": "s015",
+      "audio": "s015_en.mp3",
+      "words": [
+        {
+          "text": "Files",
+          "start": 0,
+          "end": 0.554
+        },
+        {
+          "text": "over",
+          "start": 0.554,
+          "end": 0.837
+        },
+        {
+          "text": "four",
+          "start": 0.837,
+          "end": 1.178
+        },
+        {
+          "text": "kilobytes",
+          "start": 1.178,
+          "end": 1.916
+        },
+        {
+          "text": "cache",
+          "start": 1.916,
+          "end": 2.257
+        },
+        {
+          "text": "on",
+          "start": 2.257,
+          "end": 2.54
+        },
+        {
+          "text": "disk,",
+          "start": 2.54,
+          "end": 3.504
+        },
+        {
+          "text": "so",
+          "start": 3.504,
+          "end": 3.732
+        },
+        {
+          "text": "later",
+          "start": 3.732,
+          "end": 4.072
+        },
+        {
+          "text": "launches",
+          "start": 4.072,
+          "end": 4.753
+        },
+        {
+          "text": "skip",
+          "start": 4.753,
+          "end": 5.094
+        },
+        {
+          "text": "transpiling.",
+          "start": 5.094,
+          "end": 6.569
+        }
+      ]
+    },
+    {
+      "id": "s016",
+      "audio": "s016_en.mp3",
+      "words": [
+        {
+          "text": "The",
+          "start": 0,
+          "end": 0.116
+        },
+        {
+          "text": "cache",
+          "start": 0.116,
+          "end": 0.456
+        },
+        {
+          "text": "is",
+          "start": 0.456,
+          "end": 0.682
+        },
+        {
+          "text": "global",
+          "start": 0.682,
+          "end": 1.304
+        },
+        {
+          "text": "and",
+          "start": 1.304,
+          "end": 1.587
+        },
+        {
+          "text": "content",
+          "start": 1.587,
+          "end": 2.096
+        },
+        {
+          "text": "addressed:",
+          "start": 2.096,
+          "end": 3.342
+        },
+        {
+          "text": "identical",
+          "start": 3.742,
+          "end": 4.482
+        },
+        {
+          "text": "bytes",
+          "start": 4.482,
+          "end": 5.049
+        },
+        {
+          "text": "reuse",
+          "start": 5.049,
+          "end": 5.786
+        },
+        {
+          "text": "one",
+          "start": 5.786,
+          "end": 6.239
+        },
+        {
+          "text": "entry.",
+          "start": 6.239,
+          "end": 7.543
+        }
+      ]
+    },
+    {
+      "id": "s017",
+      "audio": "s017_en.mp3",
+      "words": [
+        {
+          "text": "Then",
+          "start": 0,
+          "end": 0.23
+        },
+        {
+          "text": "JavaScriptCore",
+          "start": 0.23,
+          "end": 1.308
+        },
+        {
+          "text": "parses",
+          "start": 1.308,
+          "end": 1.762
+        },
+        {
+          "text": "the",
+          "start": 1.762,
+          "end": 1.989
+        },
+        {
+          "text": "code",
+          "start": 1.989,
+          "end": 2.216
+        },
+        {
+          "text": "into",
+          "start": 2.216,
+          "end": 2.557
+        },
+        {
+          "text": "bytecode",
+          "start": 2.557,
+          "end": 3.521
+        },
+        {
+          "text": "and",
+          "start": 3.521,
+          "end": 3.748
+        },
+        {
+          "text": "runs",
+          "start": 3.748,
+          "end": 3.974
+        },
+        {
+          "text": "it",
+          "start": 3.974,
+          "end": 4.145
+        },
+        {
+          "text": "in",
+          "start": 4.145,
+          "end": 4.315
+        },
+        {
+          "text": "its",
+          "start": 4.315,
+          "end": 4.713
+        },
+        {
+          "text": "interpreter.",
+          "start": 4.713,
+          "end": 5.62
+        }
+      ]
+    },
+    {
+      "id": "s018",
+      "audio": "s018_en.mp3",
+      "words": [
+        {
+          "text": "The",
+          "start": 0,
+          "end": 0.287
+        },
+        {
+          "text": "interpreter",
+          "start": 0.287,
+          "end": 0.91
+        },
+        {
+          "text": "tier,",
+          "start": 0.91,
+          "end": 2.101
+        },
+        {
+          "text": "LLInt,",
+          "start": 2.101,
+          "end": 3.18
+        },
+        {
+          "text": "costs",
+          "start": 3.18,
+          "end": 3.747
+        },
+        {
+          "text": "nothing",
+          "start": 3.747,
+          "end": 4.143
+        },
+        {
+          "text": "to",
+          "start": 4.143,
+          "end": 4.371
+        },
+        {
+          "text": "start.",
+          "start": 4.371,
+          "end": 5.165
+        }
+      ]
+    },
+    {
+      "id": "s019",
+      "audio": "s019_en.mp3",
+      "words": [
+        {
+          "text": "Hot",
+          "start": 0,
+          "end": 0.344
+        },
+        {
+          "text": "functions",
+          "start": 0.344,
+          "end": 0.969
+        },
+        {
+          "text": "graduate:",
+          "start": 0.969,
+          "end": 2.389
+        },
+        {
+          "text": "Baseline",
+          "start": 2.389,
+          "end": 3.013
+        },
+        {
+          "text": "first,",
+          "start": 3.013,
+          "end": 4.149
+        },
+        {
+          "text": "then",
+          "start": 4.149,
+          "end": 4.263
+        },
+        {
+          "text": "the",
+          "start": 4.263,
+          "end": 4.489
+        },
+        {
+          "text": "optimizing",
+          "start": 4.489,
+          "end": 5.341
+        },
+        {
+          "text": "DFG",
+          "start": 5.341,
+          "end": 6.137
+        },
+        {
+          "text": "and",
+          "start": 6.137,
+          "end": 6.308
+        },
+        {
+          "text": "FTL",
+          "start": 6.308,
+          "end": 6.932
+        },
+        {
+          "text": "tiers.",
+          "start": 6.932,
+          "end": 8.125
+        }
+      ]
+    },
+    {
+      "id": "s020",
+      "audio": "s020_en.mp3",
+      "words": [
+        {
+          "text": "Profiling",
+          "start": 0,
+          "end": 0.839
+        },
+        {
+          "text": "drives",
+          "start": 0.839,
+          "end": 1.461
+        },
+        {
+          "text": "every",
+          "start": 1.461,
+          "end": 1.743
+        },
+        {
+          "text": "promotion,",
+          "start": 1.743,
+          "end": 3.102
+        },
+        {
+          "text": "and",
+          "start": 3.502,
+          "end": 3.844
+        },
+        {
+          "text": "failed",
+          "start": 3.844,
+          "end": 4.238
+        },
+        {
+          "text": "guesses",
+          "start": 4.238,
+          "end": 5.199
+        },
+        {
+          "text": "bail",
+          "start": 5.199,
+          "end": 5.537
+        },
+        {
+          "text": "back",
+          "start": 5.537,
+          "end": 5.762
+        },
+        {
+          "text": "out.",
+          "start": 5.762,
+          "end": 6.609
+        }
+      ]
+    },
+    {
+      "id": "s021",
+      "audio": "s021_en.mp3",
+      "words": [
+        {
+          "text": "Notice",
+          "start": 0,
+          "end": 0.51
+        },
+        {
+          "text": "what",
+          "start": 0.51,
+          "end": 0.734
+        },
+        {
+          "text": "the",
+          "start": 0.734,
+          "end": 0.96
+        },
+        {
+          "text": "cache",
+          "start": 0.96,
+          "end": 1.409
+        },
+        {
+          "text": "bought:",
+          "start": 1.409,
+          "end": 2.197
+        },
+        {
+          "text": "it",
+          "start": 2.597,
+          "end": 2.995
+        },
+        {
+          "text": "skipped",
+          "start": 2.995,
+          "end": 3.561
+        },
+        {
+          "text": "transpiling,",
+          "start": 3.561,
+          "end": 4.804
+        },
+        {
+          "text": "nothing",
+          "start": 4.804,
+          "end": 5.199
+        },
+        {
+          "text": "more.",
+          "start": 5.199,
+          "end": 5.708
+        }
+      ]
+    },
+    {
+      "id": "s022",
+      "audio": "s022_en.mp3",
+      "words": [
+        {
+          "text": "Parsing,",
+          "start": 0,
+          "end": 1.237
+        },
+        {
+          "text": "interpreting,",
+          "start": 1.237,
+          "end": 2.145
+        },
+        {
+          "text": "profiling,",
+          "start": 2.145,
+          "end": 3.053
+        },
+        {
+          "text": "and",
+          "start": 3.053,
+          "end": 3.393
+        },
+        {
+          "text": "tiering",
+          "start": 3.393,
+          "end": 4.244
+        },
+        {
+          "text": "still",
+          "start": 4.244,
+          "end": 4.527
+        },
+        {
+          "text": "happen",
+          "start": 4.527,
+          "end": 5.095
+        },
+        {
+          "text": "on",
+          "start": 5.095,
+          "end": 5.491
+        },
+        {
+          "text": "every",
+          "start": 5.491,
+          "end": 5.719
+        },
+        {
+          "text": "launch.",
+          "start": 5.719,
+          "end": 6.739
+        }
+      ]
+    },
+    {
+      "id": "s023",
+      "audio": "s023_en.mp3",
+      "words": [
+        {
+          "text": "But",
+          "start": 0,
+          "end": 0.401
+        },
+        {
+          "text": "stand-alone",
+          "start": 0.401,
+          "end": 1.084
+        },
+        {
+          "text": "executables",
+          "start": 1.084,
+          "end": 2.222
+        },
+        {
+          "text": "still",
+          "start": 2.222,
+          "end": 2.507
+        },
+        {
+          "text": "pay",
+          "start": 2.507,
+          "end": 2.677
+        },
+        {
+          "text": "it,",
+          "start": 2.677,
+          "end": 3.759
+        },
+        {
+          "text": "why?",
+          "start": 3.759,
+          "end": 4.726
+        }
+      ]
+    },
+    {
+      "id": "s024",
+      "audio": "s024_en.mp3",
+      "words": [
+        {
+          "text": "First,",
+          "start": 0,
+          "end": 1.078
+        },
+        {
+          "text": "Bun",
+          "start": 1.078,
+          "end": 1.475
+        },
+        {
+          "text": "stapled",
+          "start": 1.475,
+          "end": 1.872
+        },
+        {
+          "text": "the",
+          "start": 1.872,
+          "end": 2.042
+        },
+        {
+          "text": "runtime",
+          "start": 2.042,
+          "end": 2.551
+        },
+        {
+          "text": "on",
+          "start": 2.551,
+          "end": 3.004
+        },
+        {
+          "text": "and",
+          "start": 3.004,
+          "end": 3.23
+        },
+        {
+          "text": "called",
+          "start": 3.23,
+          "end": 3.456
+        },
+        {
+          "text": "it",
+          "start": 3.456,
+          "end": 3.683
+        },
+        {
+          "text": "compiled.",
+          "start": 3.683,
+          "end": 5.155
+        }
+      ]
+    },
+    {
+      "id": "s025",
+      "audio": "s025_en.mp3",
+      "words": [
+        {
+          "text": "In",
+          "start": 0,
+          "end": 0.187
+        },
+        {
+          "text": "May",
+          "start": 0.187,
+          "end": 0.469
+        },
+        {
+          "text": "twenty",
+          "start": 0.469,
+          "end": 0.809
+        },
+        {
+          "text": "twenty-three,",
+          "start": 0.809,
+          "end": 2.396
+        },
+        {
+          "text": "Bun",
+          "start": 2.396,
+          "end": 2.791
+        },
+        {
+          "text": "learned",
+          "start": 2.791,
+          "end": 3.075
+        },
+        {
+          "text": "to",
+          "start": 3.075,
+          "end": 3.358
+        },
+        {
+          "text": "staple",
+          "start": 3.358,
+          "end": 3.755
+        },
+        {
+          "text": "the",
+          "start": 3.755,
+          "end": 3.925
+        },
+        {
+          "text": "runtime",
+          "start": 3.925,
+          "end": 4.547
+        },
+        {
+          "text": "to",
+          "start": 4.547,
+          "end": 4.66
+        },
+        {
+          "text": "your",
+          "start": 4.66,
+          "end": 4.83
+        },
+        {
+          "text": "program.",
+          "start": 4.83,
+          "end": 6.077
+        }
+      ]
+    },
+    {
+      "id": "s026",
+      "audio": "s026_en.mp3",
+      "words": [
+        {
+          "text": "Version",
+          "start": 0,
+          "end": 0.514
+        },
+        {
+          "text": "zero",
+          "start": 0.514,
+          "end": 0.91
+        },
+        {
+          "text": "point",
+          "start": 0.91,
+          "end": 1.194
+        },
+        {
+          "text": "six",
+          "start": 1.194,
+          "end": 1.59
+        },
+        {
+          "text": "point",
+          "start": 1.59,
+          "end": 1.874
+        },
+        {
+          "text": "zero",
+          "start": 1.874,
+          "end": 2.554
+        },
+        {
+          "text": "shipped",
+          "start": 2.554,
+          "end": 3.008
+        },
+        {
+          "text": "standalone",
+          "start": 3.008,
+          "end": 3.745
+        },
+        {
+          "text": "executables:",
+          "start": 3.745,
+          "end": 5.389
+        },
+        {
+          "text": "one",
+          "start": 5.789,
+          "end": 6.245
+        },
+        {
+          "text": "copy",
+          "start": 6.245,
+          "end": 6.698
+        },
+        {
+          "text": "of",
+          "start": 6.698,
+          "end": 6.982
+        },
+        {
+          "text": "Bun,",
+          "start": 6.982,
+          "end": 7.887
+        },
+        {
+          "text": "your",
+          "start": 7.887,
+          "end": 8.172
+        },
+        {
+          "text": "bundled",
+          "start": 8.172,
+          "end": 8.737
+        },
+        {
+          "text": "code",
+          "start": 8.737,
+          "end": 9.361
+        },
+        {
+          "text": "inside.",
+          "start": 9.361,
+          "end": 10.494
+        }
+      ]
+    },
+    {
+      "id": "s027",
+      "audio": "s027_en.mp3",
+      "words": [
+        {
+          "text": "Cross-compile",
+          "start": 0,
+          "end": 0.951
+        },
+        {
+          "text": "targets",
+          "start": 0.951,
+          "end": 1.632
+        },
+        {
+          "text": "cover",
+          "start": 1.632,
+          "end": 1.973
+        },
+        {
+          "text": "Linux,",
+          "start": 1.973,
+          "end": 2.824
+        },
+        {
+          "text": "Windows,",
+          "start": 2.824,
+          "end": 3.562
+        },
+        {
+          "text": "and",
+          "start": 3.562,
+          "end": 3.733
+        },
+        {
+          "text": "macOS,",
+          "start": 3.733,
+          "end": 5.095
+        },
+        {
+          "text": "on",
+          "start": 5.095,
+          "end": 5.323
+        },
+        {
+          "text": "both",
+          "start": 5.323,
+          "end": 5.719
+        },
+        {
+          "text": "x",
+          "start": 5.719,
+          "end": 5.947
+        },
+        {
+          "text": "sixty-four",
+          "start": 5.947,
+          "end": 6.968
+        },
+        {
+          "text": "and",
+          "start": 6.968,
+          "end": 7.196
+        },
+        {
+          "text": "ARM",
+          "start": 7.196,
+          "end": 7.649
+        },
+        {
+          "text": "chips.",
+          "start": 7.649,
+          "end": 8.387
+        }
+      ]
+    },
+    {
+      "id": "s028",
+      "audio": "s028_en.mp3",
+      "words": [
+        {
+          "text": "Eight",
+          "start": 0,
+          "end": 0.286
+        },
+        {
+          "text": "targets",
+          "start": 0.286,
+          "end": 0.796
+        },
+        {
+          "text": "ship",
+          "start": 0.796,
+          "end": 1.079
+        },
+        {
+          "text": "from",
+          "start": 1.079,
+          "end": 1.306
+        },
+        {
+          "text": "one",
+          "start": 1.306,
+          "end": 1.646
+        },
+        {
+          "text": "build",
+          "start": 1.646,
+          "end": 1.929
+        },
+        {
+          "text": "system,",
+          "start": 1.929,
+          "end": 2.893
+        },
+        {
+          "text": "including",
+          "start": 2.893,
+          "end": 3.459
+        },
+        {
+          "text": "the",
+          "start": 3.459,
+          "end": 3.629
+        },
+        {
+          "text": "musl",
+          "start": 3.629,
+          "end": 4.026
+        },
+        {
+          "text": "variants",
+          "start": 4.026,
+          "end": 4.593
+        },
+        {
+          "text": "for",
+          "start": 4.593,
+          "end": 4.706
+        },
+        {
+          "text": "Alpine.",
+          "start": 4.706,
+          "end": 5.839
+        }
+      ]
+    },
+    {
+      "id": "s029",
+      "audio": "s029_en.mp3",
+      "words": [
+        {
+          "text": "You",
+          "start": 0,
+          "end": 0.116
+        },
+        {
+          "text": "can",
+          "start": 0.116,
+          "end": 0.513
+        },
+        {
+          "text": "even",
+          "start": 0.513,
+          "end": 0.739
+        },
+        {
+          "text": "bake",
+          "start": 0.739,
+          "end": 0.966
+        },
+        {
+          "text": "in",
+          "start": 0.966,
+          "end": 1.193
+        },
+        {
+          "text": "default",
+          "start": 1.193,
+          "end": 1.646
+        },
+        {
+          "text": "arguments,",
+          "start": 1.646,
+          "end": 3.005
+        },
+        {
+          "text": "so",
+          "start": 3.005,
+          "end": 3.118
+        },
+        {
+          "text": "the",
+          "start": 3.118,
+          "end": 3.345
+        },
+        {
+          "text": "executable",
+          "start": 3.345,
+          "end": 4.138
+        },
+        {
+          "text": "launches",
+          "start": 4.138,
+          "end": 4.761
+        },
+        {
+          "text": "already",
+          "start": 4.761,
+          "end": 5.157
+        },
+        {
+          "text": "configured.",
+          "start": 5.157,
+          "end": 6.29
+        }
+      ]
+    },
+    {
+      "id": "s030",
+      "audio": "s030_en.mp3",
+      "words": [
+        {
+          "text": "Bun's",
+          "start": 0,
+          "end": 0.287
+        },
+        {
+          "text": "example",
+          "start": 0.287,
+          "end": 1.081
+        },
+        {
+          "text": "bakes",
+          "start": 1.081,
+          "end": 1.478
+        },
+        {
+          "text": "in",
+          "start": 1.478,
+          "end": 1.591
+        },
+        {
+          "text": "a",
+          "start": 1.591,
+          "end": 1.762
+        },
+        {
+          "text": "memory",
+          "start": 1.762,
+          "end": 2.216
+        },
+        {
+          "text": "cap",
+          "start": 2.216,
+          "end": 3.067
+        },
+        {
+          "text": "and",
+          "start": 3.067,
+          "end": 3.18
+        },
+        {
+          "text": "a",
+          "start": 3.18,
+          "end": 3.408
+        },
+        {
+          "text": "user-agent,",
+          "start": 3.408,
+          "end": 4.825
+        },
+        {
+          "text": "before",
+          "start": 4.825,
+          "end": 5.223
+        },
+        {
+          "text": "your",
+          "start": 5.223,
+          "end": 5.45
+        },
+        {
+          "text": "code",
+          "start": 5.45,
+          "end": 5.904
+        },
+        {
+          "text": "even",
+          "start": 5.904,
+          "end": 6.131
+        },
+        {
+          "text": "runs.",
+          "start": 6.131,
+          "end": 7.209
+        }
+      ]
+    },
+    {
+      "id": "s031",
+      "audio": "s031_en.mp3",
+      "words": [
+        {
+          "text": "Minify",
+          "start": 0,
+          "end": 0.569
+        },
+        {
+          "text": "shrinks",
+          "start": 0.569,
+          "end": 1.023
+        },
+        {
+          "text": "the",
+          "start": 1.023,
+          "end": 1.193
+        },
+        {
+          "text": "bundle;",
+          "start": 1.193,
+          "end": 2.439
+        },
+        {
+          "text": "a",
+          "start": 2.839,
+          "end": 2.982
+        },
+        {
+          "text": "compressed",
+          "start": 2.982,
+          "end": 3.606
+        },
+        {
+          "text": "sourcemap",
+          "start": 3.606,
+          "end": 4.912
+        },
+        {
+          "text": "keeps",
+          "start": 4.912,
+          "end": 5.366
+        },
+        {
+          "text": "stack",
+          "start": 5.366,
+          "end": 5.819
+        },
+        {
+          "text": "traces",
+          "start": 5.819,
+          "end": 6.444
+        },
+        {
+          "text": "pointing",
+          "start": 6.444,
+          "end": 6.898
+        },
+        {
+          "text": "home.",
+          "start": 6.898,
+          "end": 8.033
+        }
+      ]
+    },
+    {
+      "id": "s032",
+      "audio": "s032_en.mp3",
+      "words": [
+        {
+          "text": "The",
+          "start": 0,
+          "end": 0.13
+        },
+        {
+          "text": "map",
+          "start": 0.13,
+          "end": 0.357
+        },
+        {
+          "text": "itself",
+          "start": 0.357,
+          "end": 0.981
+        },
+        {
+          "text": "compresses",
+          "start": 0.981,
+          "end": 1.832
+        },
+        {
+          "text": "with",
+          "start": 1.832,
+          "end": 2.229
+        },
+        {
+          "text": "zstd,",
+          "start": 2.229,
+          "end": 3.42
+        },
+        {
+          "text": "so",
+          "start": 3.42,
+          "end": 3.703
+        },
+        {
+          "text": "traces",
+          "start": 3.703,
+          "end": 4.327
+        },
+        {
+          "text": "stay",
+          "start": 4.327,
+          "end": 4.611
+        },
+        {
+          "text": "cheap",
+          "start": 4.611,
+          "end": 4.895
+        },
+        {
+          "text": "to",
+          "start": 4.895,
+          "end": 5.065
+        },
+        {
+          "text": "ship.",
+          "start": 5.065,
+          "end": 5.859
+        }
+      ]
+    },
+    {
+      "id": "s033",
+      "audio": "s033_en.mp3",
+      "words": [
+        {
+          "text": "Define",
+          "start": 0,
+          "end": 0.539
+        },
+        {
+          "text": "inlines",
+          "start": 0.539,
+          "end": 1.387
+        },
+        {
+          "text": "build-time",
+          "start": 1.387,
+          "end": 2.121
+        },
+        {
+          "text": "constants,",
+          "start": 2.121,
+          "end": 3.591
+        },
+        {
+          "text": "and",
+          "start": 3.991,
+          "end": 4.22
+        },
+        {
+          "text": "dead",
+          "start": 4.22,
+          "end": 4.56
+        },
+        {
+          "text": "branches",
+          "start": 4.56,
+          "end": 5.353
+        },
+        {
+          "text": "vanish",
+          "start": 5.353,
+          "end": 5.863
+        },
+        {
+          "text": "before",
+          "start": 5.863,
+          "end": 6.373
+        },
+        {
+          "text": "shipping.",
+          "start": 6.373,
+          "end": 7.561
+        }
+      ]
+    },
+    {
+      "id": "s034",
+      "audio": "s034_en.mp3",
+      "words": [
+        {
+          "text": "It",
+          "start": 0,
+          "end": 0.13
+        },
+        {
+          "text": "feels",
+          "start": 0.13,
+          "end": 0.528
+        },
+        {
+          "text": "finished,",
+          "start": 0.528,
+          "end": 1.722
+        },
+        {
+          "text": "but",
+          "start": 1.722,
+          "end": 1.835
+        },
+        {
+          "text": "at",
+          "start": 1.835,
+          "end": 2.063
+        },
+        {
+          "text": "launch",
+          "start": 2.063,
+          "end": 2.517
+        },
+        {
+          "text": "the",
+          "start": 2.517,
+          "end": 2.745
+        },
+        {
+          "text": "runtime",
+          "start": 2.745,
+          "end": 3.427
+        },
+        {
+          "text": "starts",
+          "start": 3.427,
+          "end": 3.768
+        },
+        {
+          "text": "from",
+          "start": 3.768,
+          "end": 3.995
+        },
+        {
+          "text": "the",
+          "start": 3.995,
+          "end": 4.223
+        },
+        {
+          "text": "top.",
+          "start": 4.223,
+          "end": 5.417
+        }
+      ]
+    },
+    {
+      "id": "s035",
+      "audio": "s035_en.mp3",
+      "words": [
+        {
+          "text": "The",
+          "start": 0,
+          "end": 0.2
+        },
+        {
+          "text": "bundled",
+          "start": 0.2,
+          "end": 0.71
+        },
+        {
+          "text": "JavaScript",
+          "start": 0.71,
+          "end": 1.731
+        },
+        {
+          "text": "is",
+          "start": 1.731,
+          "end": 2.127
+        },
+        {
+          "text": "still",
+          "start": 2.127,
+          "end": 2.524
+        },
+        {
+          "text": "text",
+          "start": 2.524,
+          "end": 3.035
+        },
+        {
+          "text": "inside",
+          "start": 3.035,
+          "end": 3.545
+        },
+        {
+          "text": "the",
+          "start": 3.545,
+          "end": 3.715
+        },
+        {
+          "text": "binary.",
+          "start": 3.715,
+          "end": 4.962
+        }
+      ]
+    },
+    {
+      "id": "s036",
+      "audio": "s036_en.mp3",
+      "words": [
+        {
+          "text": "JavaScriptCore",
+          "start": 0,
+          "end": 1.508
+        },
+        {
+          "text": "still",
+          "start": 1.508,
+          "end": 1.849
+        },
+        {
+          "text": "parses",
+          "start": 1.849,
+          "end": 2.813
+        },
+        {
+          "text": "it,",
+          "start": 2.813,
+          "end": 2.869
+        },
+        {
+          "text": "still",
+          "start": 3.269,
+          "end": 3.836
+        },
+        {
+          "text": "bytecodes",
+          "start": 3.836,
+          "end": 4.513
+        },
+        {
+          "text": "it,",
+          "start": 4.513,
+          "end": 5.247
+        },
+        {
+          "text": "still",
+          "start": 5.647,
+          "end": 6.284
+        },
+        {
+          "text": "tiers",
+          "start": 6.284,
+          "end": 6.566
+        },
+        {
+          "text": "it",
+          "start": 6.566,
+          "end": 6.735
+        },
+        {
+          "text": "up.",
+          "start": 6.735,
+          "end": 7.864
+        }
+      ]
+    },
+    {
+      "id": "s037",
+      "audio": "s037_en.mp3",
+      "words": [
+        {
+          "text": "Transpile",
+          "start": 0,
+          "end": 0.733
+        },
+        {
+          "text": "moved",
+          "start": 0.733,
+          "end": 0.958
+        },
+        {
+          "text": "earlier.",
+          "start": 0.958,
+          "end": 2.194
+        }
+      ]
+    },
+    {
+      "id": "s038",
+      "audio": "s038_en.mp3",
+      "words": [
+        {
+          "text": "Compilation",
+          "start": 0,
+          "end": 0.671
+        },
+        {
+          "text": "on",
+          "start": 0.671,
+          "end": 0.954
+        },
+        {
+          "text": "launch",
+          "start": 0.954,
+          "end": 1.407
+        },
+        {
+          "text": "did",
+          "start": 1.407,
+          "end": 1.691
+        },
+        {
+          "text": "not.",
+          "start": 1.691,
+          "end": 2.655
+        }
+      ]
+    },
+    {
+      "id": "s039",
+      "audio": "s039_en.mp3",
+      "words": [
+        {
+          "text": "Bytecode",
+          "start": 0,
+          "end": 0.626
+        },
+        {
+          "text": "promises",
+          "start": 0.626,
+          "end": 1.306
+        },
+        {
+          "text": "to",
+          "start": 1.306,
+          "end": 1.476
+        },
+        {
+          "text": "remove",
+          "start": 1.476,
+          "end": 1.929
+        },
+        {
+          "text": "the",
+          "start": 1.929,
+          "end": 2.156
+        },
+        {
+          "text": "parse,",
+          "start": 2.156,
+          "end": 3.064
+        },
+        {
+          "text": "what",
+          "start": 3.064,
+          "end": 3.234
+        },
+        {
+          "text": "remains?",
+          "start": 3.234,
+          "end": 4.707
+        }
+      ]
+    },
+    {
+      "id": "s040",
+      "audio": "s040_en.mp3",
+      "words": [
+        {
+          "text": "Bytecode",
+          "start": 0,
+          "end": 0.684
+        },
+        {
+          "text": "caching",
+          "start": 0.684,
+          "end": 1.42
+        },
+        {
+          "text": "attacks",
+          "start": 1.42,
+          "end": 1.817
+        },
+        {
+          "text": "the",
+          "start": 1.817,
+          "end": 1.93
+        },
+        {
+          "text": "next",
+          "start": 1.93,
+          "end": 2.27
+        },
+        {
+          "text": "step:",
+          "start": 2.27,
+          "end": 3.235
+        },
+        {
+          "text": "parse",
+          "start": 3.235,
+          "end": 3.688
+        },
+        {
+          "text": "once",
+          "start": 3.688,
+          "end": 4.085
+        },
+        {
+          "text": "at",
+          "start": 4.085,
+          "end": 4.255
+        },
+        {
+          "text": "bundle",
+          "start": 4.255,
+          "end": 4.708
+        },
+        {
+          "text": "time.",
+          "start": 4.708,
+          "end": 5.389
+        }
+      ]
+    },
+    {
+      "id": "s041",
+      "audio": "s041_en.mp3",
+      "words": [
+        {
+          "text": "In",
+          "start": 0,
+          "end": 0.073
+        },
+        {
+          "text": "October",
+          "start": 0.073,
+          "end": 0.753
+        },
+        {
+          "text": "twenty",
+          "start": 0.753,
+          "end": 1.038
+        },
+        {
+          "text": "twenty-four,",
+          "start": 1.038,
+          "end": 2.512
+        },
+        {
+          "text": "version",
+          "start": 2.512,
+          "end": 3.023
+        },
+        {
+          "text": "one",
+          "start": 3.023,
+          "end": 3.306
+        },
+        {
+          "text": "point",
+          "start": 3.306,
+          "end": 3.591
+        },
+        {
+          "text": "one",
+          "start": 3.591,
+          "end": 3.874
+        },
+        {
+          "text": "point",
+          "start": 3.874,
+          "end": 4.214
+        },
+        {
+          "text": "thirty",
+          "start": 4.214,
+          "end": 4.725
+        },
+        {
+          "text": "embedded",
+          "start": 4.725,
+          "end": 5.463
+        },
+        {
+          "text": "pre-made",
+          "start": 5.463,
+          "end": 6.029
+        },
+        {
+          "text": "bytecode.",
+          "start": 6.029,
+          "end": 7.221
+        }
+      ]
+    },
+    {
+      "id": "s042",
+      "audio": "s042_en.mp3",
+      "words": [
+        {
+          "text": "Launch",
+          "start": 0,
+          "end": 0.4
+        },
+        {
+          "text": "now",
+          "start": 0.4,
+          "end": 0.627
+        },
+        {
+          "text": "decodes",
+          "start": 0.627,
+          "end": 1.364
+        },
+        {
+          "text": "and",
+          "start": 1.364,
+          "end": 1.59
+        },
+        {
+          "text": "links",
+          "start": 1.59,
+          "end": 1.988
+        },
+        {
+          "text": "that",
+          "start": 1.988,
+          "end": 2.215
+        },
+        {
+          "text": "bytecode,",
+          "start": 2.215,
+          "end": 3.349
+        },
+        {
+          "text": "instead",
+          "start": 3.349,
+          "end": 3.689
+        },
+        {
+          "text": "of",
+          "start": 3.689,
+          "end": 3.916
+        },
+        {
+          "text": "parsing",
+          "start": 3.916,
+          "end": 4.427
+        },
+        {
+          "text": "source",
+          "start": 4.427,
+          "end": 4.88
+        },
+        {
+          "text": "first.",
+          "start": 4.88,
+          "end": 5.844
+        }
+      ]
+    },
+    {
+      "id": "s043",
+      "audio": "s043_en.mp3",
+      "words": [
+        {
+          "text": "Bun's",
+          "start": 0,
+          "end": 0.455
+        },
+        {
+          "text": "example:",
+          "start": 0.455,
+          "end": 1.756
+        },
+        {
+          "text": "the",
+          "start": 2.156,
+          "end": 2.273
+        },
+        {
+          "text": "TypeScript",
+          "start": 2.273,
+          "end": 2.953
+        },
+        {
+          "text": "compiler",
+          "start": 2.953,
+          "end": 4.087
+        },
+        {
+          "text": "starts",
+          "start": 4.087,
+          "end": 4.485
+        },
+        {
+          "text": "twice",
+          "start": 4.485,
+          "end": 4.825
+        },
+        {
+          "text": "as",
+          "start": 4.825,
+          "end": 5.109
+        },
+        {
+          "text": "fast.",
+          "start": 5.109,
+          "end": 5.96
+        }
+      ]
+    },
+    {
+      "id": "s044",
+      "audio": "s044_en.mp3",
+      "words": [
+        {
+          "text": "Bytecode",
+          "start": 0,
+          "end": 0.627
+        },
+        {
+          "text": "is",
+          "start": 0.627,
+          "end": 0.968
+        },
+        {
+          "text": "still",
+          "start": 0.968,
+          "end": 1.195
+        },
+        {
+          "text": "not",
+          "start": 1.195,
+          "end": 1.422
+        },
+        {
+          "text": "machine",
+          "start": 1.422,
+          "end": 1.877
+        },
+        {
+          "text": "code,",
+          "start": 1.877,
+          "end": 2.728
+        },
+        {
+          "text": "and",
+          "start": 2.728,
+          "end": 2.898
+        },
+        {
+          "text": "the",
+          "start": 2.898,
+          "end": 3.069
+        },
+        {
+          "text": "JIT",
+          "start": 3.069,
+          "end": 3.522
+        },
+        {
+          "text": "still",
+          "start": 3.522,
+          "end": 3.863
+        },
+        {
+          "text": "tiers",
+          "start": 3.863,
+          "end": 4.203
+        },
+        {
+          "text": "on",
+          "start": 4.203,
+          "end": 4.431
+        },
+        {
+          "text": "launch.",
+          "start": 4.431,
+          "end": 5.622
+        }
+      ]
+    },
+    {
+      "id": "s045",
+      "audio": "s045_en.mp3",
+      "words": [
+        {
+          "text": "It",
+          "start": 0,
+          "end": 0.116
+        },
+        {
+          "text": "also",
+          "start": 0.116,
+          "end": 0.794
+        },
+        {
+          "text": "bloats:",
+          "start": 0.794,
+          "end": 1.981
+        },
+        {
+          "text": "two",
+          "start": 2.381,
+          "end": 2.654
+        },
+        {
+          "text": "to",
+          "start": 2.654,
+          "end": 2.766
+        },
+        {
+          "text": "eight",
+          "start": 2.766,
+          "end": 3.05
+        },
+        {
+          "text": "times",
+          "start": 3.05,
+          "end": 3.502
+        },
+        {
+          "text": "the",
+          "start": 3.502,
+          "end": 3.672
+        },
+        {
+          "text": "source",
+          "start": 3.672,
+          "end": 3.954
+        },
+        {
+          "text": "size.",
+          "start": 3.954,
+          "end": 5.03
+        }
+      ]
+    },
+    {
+      "id": "s046",
+      "audio": "s046_en.mp3",
+      "words": [
+        {
+          "text": "And",
+          "start": 0,
+          "end": 0.115
+        },
+        {
+          "text": "it",
+          "start": 0.115,
+          "end": 0.284
+        },
+        {
+          "text": "is",
+          "start": 0.284,
+          "end": 0.565
+        },
+        {
+          "text": "version",
+          "start": 0.565,
+          "end": 1.071
+        },
+        {
+          "text": "locked:",
+          "start": 1.071,
+          "end": 2.196
+        },
+        {
+          "text": "a",
+          "start": 2.596,
+          "end": 2.752
+        },
+        {
+          "text": "mismatched",
+          "start": 2.752,
+          "end": 3.66
+        },
+        {
+          "text": "stamp",
+          "start": 3.66,
+          "end": 4.737
+        },
+        {
+          "text": "quietly",
+          "start": 4.737,
+          "end": 5.361
+        },
+        {
+          "text": "falls",
+          "start": 5.361,
+          "end": 5.757
+        },
+        {
+          "text": "back",
+          "start": 5.757,
+          "end": 6.155
+        },
+        {
+          "text": "to",
+          "start": 6.155,
+          "end": 6.325
+        },
+        {
+          "text": "parsing.",
+          "start": 6.325,
+          "end": 7.572
+        }
+      ]
+    },
+    {
+      "id": "s047",
+      "audio": "s047_en.mp3",
+      "words": [
+        {
+          "text": "Bytecode",
+          "start": 0,
+          "end": 0.684
+        },
+        {
+          "text": "travels",
+          "start": 0.684,
+          "end": 1.137
+        },
+        {
+          "text": "across",
+          "start": 1.137,
+          "end": 1.534
+        },
+        {
+          "text": "architectures,",
+          "start": 1.534,
+          "end": 3.065
+        },
+        {
+          "text": "just",
+          "start": 3.065,
+          "end": 3.348
+        },
+        {
+          "text": "never",
+          "start": 3.348,
+          "end": 3.745
+        },
+        {
+          "text": "across",
+          "start": 3.745,
+          "end": 4.085
+        },
+        {
+          "text": "Bun",
+          "start": 4.085,
+          "end": 4.368
+        },
+        {
+          "text": "versions.",
+          "start": 4.368,
+          "end": 5.615
+        }
+      ]
+    },
+    {
+      "id": "s048",
+      "audio": "s048_en.mp3",
+      "words": [
+        {
+          "text": "Module",
+          "start": 0,
+          "end": 0.515
+        },
+        {
+          "text": "builds",
+          "start": 0.515,
+          "end": 1.027
+        },
+        {
+          "text": "also",
+          "start": 1.027,
+          "end": 1.369
+        },
+        {
+          "text": "embed",
+          "start": 1.369,
+          "end": 1.881
+        },
+        {
+          "text": "the",
+          "start": 1.881,
+          "end": 2.335
+        },
+        {
+          "text": "import",
+          "start": 2.335,
+          "end": 2.619
+        },
+        {
+          "text": "graph,",
+          "start": 2.619,
+          "end": 3.643
+        },
+        {
+          "text": "so",
+          "start": 3.643,
+          "end": 3.758
+        },
+        {
+          "text": "the",
+          "start": 3.758,
+          "end": 3.985
+        },
+        {
+          "text": "engine",
+          "start": 3.985,
+          "end": 4.497
+        },
+        {
+          "text": "skips",
+          "start": 4.497,
+          "end": 4.895
+        },
+        {
+          "text": "parsing",
+          "start": 4.895,
+          "end": 5.635
+        },
+        {
+          "text": "entirely.",
+          "start": 5.635,
+          "end": 6.772
+        }
+      ]
+    },
+    {
+      "id": "s049",
+      "audio": "s049_en.mp3",
+      "words": [
+        {
+          "text": "A",
+          "start": 0,
+          "end": 0.214
+        },
+        {
+          "text": "depth",
+          "start": 0.214,
+          "end": 0.61
+        },
+        {
+          "text": "dial",
+          "start": 0.61,
+          "end": 1.065
+        },
+        {
+          "text": "compiles",
+          "start": 1.065,
+          "end": 1.972
+        },
+        {
+          "text": "only",
+          "start": 1.972,
+          "end": 2.142
+        },
+        {
+          "text": "the",
+          "start": 2.142,
+          "end": 2.312
+        },
+        {
+          "text": "top",
+          "start": 2.312,
+          "end": 2.653
+        },
+        {
+          "text": "levels",
+          "start": 2.653,
+          "end": 2.993
+        },
+        {
+          "text": "ahead,",
+          "start": 2.993,
+          "end": 4.072
+        },
+        {
+          "text": "leaving",
+          "start": 4.072,
+          "end": 4.525
+        },
+        {
+          "text": "deeper",
+          "start": 4.525,
+          "end": 4.98
+        },
+        {
+          "text": "functions",
+          "start": 4.98,
+          "end": 5.547
+        },
+        {
+          "text": "to",
+          "start": 5.547,
+          "end": 5.774
+        },
+        {
+          "text": "parse",
+          "start": 5.774,
+          "end": 6.172
+        },
+        {
+          "text": "on",
+          "start": 6.172,
+          "end": 6.398
+        },
+        {
+          "text": "first",
+          "start": 6.398,
+          "end": 6.738
+        },
+        {
+          "text": "call.",
+          "start": 6.738,
+          "end": 7.703
+        }
+      ]
+    },
+    {
+      "id": "s050",
+      "audio": "s050_en.mp3",
+      "words": [
+        {
+          "text": "Bun",
+          "start": 0,
+          "end": 0.287
+        },
+        {
+          "text": "says",
+          "start": 0.287,
+          "end": 0.515
+        },
+        {
+          "text": "a",
+          "start": 0.515,
+          "end": 0.741
+        },
+        {
+          "text": "two",
+          "start": 0.741,
+          "end": 0.968
+        },
+        {
+          "text": "thousand",
+          "start": 0.968,
+          "end": 1.48
+        },
+        {
+          "text": "three",
+          "start": 1.48,
+          "end": 1.707
+        },
+        {
+          "text": "hundred",
+          "start": 1.707,
+          "end": 2.161
+        },
+        {
+          "text": "module",
+          "start": 2.161,
+          "end": 2.785
+        },
+        {
+          "text": "CLI",
+          "start": 2.785,
+          "end": 3.524
+        },
+        {
+          "text": "reached",
+          "start": 3.524,
+          "end": 3.922
+        },
+        {
+          "text": "its",
+          "start": 3.922,
+          "end": 4.319
+        },
+        {
+          "text": "first",
+          "start": 4.319,
+          "end": 4.717
+        },
+        {
+          "text": "prompt",
+          "start": 4.717,
+          "end": 5.341
+        },
+        {
+          "text": "seventeen",
+          "start": 5.341,
+          "end": 5.909
+        },
+        {
+          "text": "percent",
+          "start": 5.909,
+          "end": 6.478
+        },
+        {
+          "text": "sooner.",
+          "start": 6.478,
+          "end": 7.443
+        }
+      ]
+    },
+    {
+      "id": "s051",
+      "audio": "s051_en.mp3",
+      "words": [
+        {
+          "text": "Build-time",
+          "start": 0,
+          "end": 0.795
+        },
+        {
+          "text": "bytecode",
+          "start": 0.795,
+          "end": 1.418
+        },
+        {
+          "text": "optimizations",
+          "start": 1.418,
+          "end": 2.55
+        },
+        {
+          "text": "run",
+          "start": 2.55,
+          "end": 2.946
+        },
+        {
+          "text": "too,",
+          "start": 2.946,
+          "end": 3.739
+        },
+        {
+          "text": "unless",
+          "start": 3.739,
+          "end": 4.134
+        },
+        {
+          "text": "you",
+          "start": 4.134,
+          "end": 4.361
+        },
+        {
+          "text": "switch",
+          "start": 4.361,
+          "end": 4.701
+        },
+        {
+          "text": "them",
+          "start": 4.701,
+          "end": 4.871
+        },
+        {
+          "text": "off.",
+          "start": 4.871,
+          "end": 5.606
+        }
+      ]
+    },
+    {
+      "id": "s052",
+      "audio": "s052_en.mp3",
+      "words": [
+        {
+          "text": "Version",
+          "start": 0,
+          "end": 0.457
+        },
+        {
+          "text": "one",
+          "start": 0.457,
+          "end": 0.797
+        },
+        {
+          "text": "point",
+          "start": 0.797,
+          "end": 1.138
+        },
+        {
+          "text": "four",
+          "start": 1.138,
+          "end": 1.478
+        },
+        {
+          "text": "point",
+          "start": 1.478,
+          "end": 1.761
+        },
+        {
+          "text": "three",
+          "start": 1.761,
+          "end": 2.159
+        },
+        {
+          "text": "profiles",
+          "start": 2.159,
+          "end": 3.407
+        },
+        {
+          "text": "the",
+          "start": 3.407,
+          "end": 3.577
+        },
+        {
+          "text": "launch",
+          "start": 3.577,
+          "end": 3.918
+        },
+        {
+          "text": "itself:",
+          "start": 3.918,
+          "end": 4.938
+        },
+        {
+          "text": "record",
+          "start": 5.338,
+          "end": 5.909
+        },
+        {
+          "text": "one",
+          "start": 5.909,
+          "end": 6.307
+        },
+        {
+          "text": "real",
+          "start": 6.307,
+          "end": 6.591
+        },
+        {
+          "text": "run,",
+          "start": 6.591,
+          "end": 7.728
+        },
+        {
+          "text": "then",
+          "start": 7.728,
+          "end": 8.012
+        },
+        {
+          "text": "lay",
+          "start": 8.012,
+          "end": 8.24
+        },
+        {
+          "text": "the",
+          "start": 8.24,
+          "end": 8.41
+        },
+        {
+          "text": "used",
+          "start": 8.41,
+          "end": 8.751
+        },
+        {
+          "text": "bytecode",
+          "start": 8.751,
+          "end": 9.206
+        },
+        {
+          "text": "at",
+          "start": 9.206,
+          "end": 9.376
+        },
+        {
+          "text": "the",
+          "start": 9.376,
+          "end": 9.547
+        },
+        {
+          "text": "front.",
+          "start": 9.547,
+          "end": 10.285
+        }
+      ]
+    },
+    {
+      "id": "s053",
+      "audio": "s053_en.mp3",
+      "words": [
+        {
+          "text": "Functions",
+          "start": 0,
+          "end": 0.668
+        },
+        {
+          "text": "match",
+          "start": 0.668,
+          "end": 1.066
+        },
+        {
+          "text": "by",
+          "start": 1.066,
+          "end": 1.293
+        },
+        {
+          "text": "syntax",
+          "start": 1.293,
+          "end": 1.975
+        },
+        {
+          "text": "hash,",
+          "start": 1.975,
+          "end": 2.998
+        },
+        {
+          "text": "so",
+          "start": 2.998,
+          "end": 3.283
+        },
+        {
+          "text": "profiles",
+          "start": 3.283,
+          "end": 4.021
+        },
+        {
+          "text": "survive",
+          "start": 4.021,
+          "end": 4.703
+        },
+        {
+          "text": "small",
+          "start": 4.703,
+          "end": 5.044
+        },
+        {
+          "text": "code",
+          "start": 5.044,
+          "end": 5.329
+        },
+        {
+          "text": "changes.",
+          "start": 5.329,
+          "end": 6.351
+        }
+      ]
+    },
+    {
+      "id": "s054",
+      "audio": "s054_en.mp3",
+      "words": [
+        {
+          "text": "One",
+          "start": 0,
+          "end": 0.399
+        },
+        {
+          "text": "large",
+          "start": 0.399,
+          "end": 0.909
+        },
+        {
+          "text": "CLI",
+          "start": 0.909,
+          "end": 1.647
+        },
+        {
+          "text": "cold-started",
+          "start": 1.647,
+          "end": 2.554
+        },
+        {
+          "text": "in",
+          "start": 2.554,
+          "end": 2.837
+        },
+        {
+          "text": "one",
+          "start": 2.837,
+          "end": 3.12
+        },
+        {
+          "text": "point",
+          "start": 3.12,
+          "end": 3.46
+        },
+        {
+          "text": "zero",
+          "start": 3.46,
+          "end": 3.914
+        },
+        {
+          "text": "one",
+          "start": 3.914,
+          "end": 4.255
+        },
+        {
+          "text": "seconds.",
+          "start": 4.255,
+          "end": 5.614
+        }
+      ]
+    },
+    {
+      "id": "s055",
+      "audio": "s055_en.mp3",
+      "words": [
+        {
+          "text": "Reordered",
+          "start": 0,
+          "end": 0.498
+        },
+        {
+          "text": "by",
+          "start": 0.498,
+          "end": 0.78
+        },
+        {
+          "text": "profile,",
+          "start": 0.78,
+          "end": 2.19
+        },
+        {
+          "text": "it",
+          "start": 2.59,
+          "end": 2.877
+        },
+        {
+          "text": "starts",
+          "start": 2.877,
+          "end": 3.218
+        },
+        {
+          "text": "in",
+          "start": 3.218,
+          "end": 3.501
+        },
+        {
+          "text": "zero",
+          "start": 3.501,
+          "end": 3.899
+        },
+        {
+          "text": "point",
+          "start": 3.899,
+          "end": 4.183
+        },
+        {
+          "text": "five",
+          "start": 4.183,
+          "end": 4.581
+        },
+        {
+          "text": "three.",
+          "start": 4.581,
+          "end": 5.263
+        }
+      ]
+    },
+    {
+      "id": "s056",
+      "audio": "s056_en.mp3",
+      "words": [
+        {
+          "text": "Resident",
+          "start": 0,
+          "end": 0.569
+        },
+        {
+          "text": "bytecode",
+          "start": 0.569,
+          "end": 1.136
+        },
+        {
+          "text": "memory",
+          "start": 1.136,
+          "end": 1.703
+        },
+        {
+          "text": "falls",
+          "start": 1.703,
+          "end": 2.043
+        },
+        {
+          "text": "from",
+          "start": 2.043,
+          "end": 2.269
+        },
+        {
+          "text": "fifty-nine",
+          "start": 2.269,
+          "end": 3.006
+        },
+        {
+          "text": "point",
+          "start": 3.006,
+          "end": 3.345
+        },
+        {
+          "text": "five",
+          "start": 3.345,
+          "end": 3.685
+        },
+        {
+          "text": "megabytes",
+          "start": 3.685,
+          "end": 4.478
+        },
+        {
+          "text": "to",
+          "start": 4.478,
+          "end": 4.648
+        },
+        {
+          "text": "twenty",
+          "start": 4.648,
+          "end": 4.988
+        },
+        {
+          "text": "point",
+          "start": 4.988,
+          "end": 5.328
+        },
+        {
+          "text": "five.",
+          "start": 5.328,
+          "end": 6.291
+        }
+      ]
+    },
+    {
+      "id": "s057",
+      "audio": "s057_en.mp3",
+      "words": [
+        {
+          "text": "Same",
+          "start": 0,
+          "end": 0.512
+        },
+        {
+          "text": "trick,",
+          "start": 0.512,
+          "end": 1.076
+        },
+        {
+          "text": "new",
+          "start": 1.076,
+          "end": 1.245
+        },
+        {
+          "text": "admission:",
+          "start": 1.245,
+          "end": 2.658
+        },
+        {
+          "text": "startup",
+          "start": 3.058,
+          "end": 3.666
+        },
+        {
+          "text": "was",
+          "start": 3.666,
+          "end": 3.95
+        },
+        {
+          "text": "dominated",
+          "start": 3.95,
+          "end": 4.684
+        },
+        {
+          "text": "by",
+          "start": 4.684,
+          "end": 5.023
+        },
+        {
+          "text": "touching",
+          "start": 5.023,
+          "end": 5.532
+        },
+        {
+          "text": "cold",
+          "start": 5.532,
+          "end": 5.872
+        },
+        {
+          "text": "code.",
+          "start": 5.872,
+          "end": 6.89
+        }
+      ]
+    },
+    {
+      "id": "s058",
+      "audio": "s058_en.mp3",
+      "words": [
+        {
+          "text": "A",
+          "start": 0,
+          "end": 0.157
+        },
+        {
+          "text": "dial",
+          "start": 0.157,
+          "end": 0.497
+        },
+        {
+          "text": "appears",
+          "start": 0.497,
+          "end": 1.065
+        },
+        {
+          "text": "for",
+          "start": 1.065,
+          "end": 1.236
+        },
+        {
+          "text": "the",
+          "start": 1.236,
+          "end": 1.406
+        },
+        {
+          "text": "JIT",
+          "start": 1.406,
+          "end": 1.802
+        },
+        {
+          "text": "itself:",
+          "start": 1.802,
+          "end": 3.222
+        },
+        {
+          "text": "startup",
+          "start": 3.222,
+          "end": 3.676
+        },
+        {
+          "text": "code",
+          "start": 3.676,
+          "end": 4.131
+        },
+        {
+          "text": "stays",
+          "start": 4.131,
+          "end": 4.585
+        },
+        {
+          "text": "interpreted",
+          "start": 4.585,
+          "end": 5.096
+        },
+        {
+          "text": "longer.",
+          "start": 5.096,
+          "end": 6.118
+        }
+      ]
+    },
+    {
+      "id": "s059",
+      "audio": "s059_en.mp3",
+      "words": [
+        {
+          "text": "Once",
+          "start": 0,
+          "end": 0.345
+        },
+        {
+          "text": "the",
+          "start": 0.345,
+          "end": 0.516
+        },
+        {
+          "text": "first",
+          "start": 0.516,
+          "end": 0.857
+        },
+        {
+          "text": "screen",
+          "start": 0.857,
+          "end": 1.141
+        },
+        {
+          "text": "is",
+          "start": 1.141,
+          "end": 1.425
+        },
+        {
+          "text": "interactive,",
+          "start": 1.425,
+          "end": 2.565
+        },
+        {
+          "text": "one",
+          "start": 2.565,
+          "end": 2.906
+        },
+        {
+          "text": "call",
+          "start": 2.906,
+          "end": 3.247
+        },
+        {
+          "text": "flips",
+          "start": 3.247,
+          "end": 3.702
+        },
+        {
+          "text": "thresholds",
+          "start": 3.702,
+          "end": 4.385
+        },
+        {
+          "text": "back",
+          "start": 4.385,
+          "end": 4.727
+        },
+        {
+          "text": "to",
+          "start": 4.727,
+          "end": 4.84
+        },
+        {
+          "text": "normal.",
+          "start": 4.84,
+          "end": 5.865
+        }
+      ]
+    },
+    {
+      "id": "s060",
+      "audio": "s060_en.mp3",
+      "words": [
+        {
+          "text": "Why",
+          "start": 0,
+          "end": 0.555
+        },
+        {
+          "text": "slow",
+          "start": 0.555,
+          "end": 0.839
+        },
+        {
+          "text": "the",
+          "start": 0.839,
+          "end": 1.009
+        },
+        {
+          "text": "JIT",
+          "start": 1.009,
+          "end": 1.291
+        },
+        {
+          "text": "down?",
+          "start": 1.291,
+          "end": 2.196
+        }
+      ]
+    },
+    {
+      "id": "s061",
+      "audio": "s061_en.mp3",
+      "words": [
+        {
+          "text": "Compiling",
+          "start": 0,
+          "end": 0.681
+        },
+        {
+          "text": "run-once",
+          "start": 0.681,
+          "end": 1.419
+        },
+        {
+          "text": "startup",
+          "start": 1.419,
+          "end": 1.815
+        },
+        {
+          "text": "code",
+          "start": 1.815,
+          "end": 2.667
+        },
+        {
+          "text": "often",
+          "start": 2.667,
+          "end": 3.178
+        },
+        {
+          "text": "never",
+          "start": 3.178,
+          "end": 3.518
+        },
+        {
+          "text": "pays",
+          "start": 3.518,
+          "end": 3.859
+        },
+        {
+          "text": "back.",
+          "start": 3.859,
+          "end": 4.994
+        }
+      ]
+    },
+    {
+      "id": "s062",
+      "audio": "s062_en.mp3",
+      "words": [
+        {
+          "text": "Decode",
+          "start": 0,
+          "end": 0.498
+        },
+        {
+          "text": "work",
+          "start": 0.498,
+          "end": 0.948
+        },
+        {
+          "text": "falls,",
+          "start": 0.948,
+          "end": 2.188
+        },
+        {
+          "text": "six",
+          "start": 2.588,
+          "end": 3.071
+        },
+        {
+          "text": "point",
+          "start": 3.071,
+          "end": 3.525
+        },
+        {
+          "text": "three",
+          "start": 3.525,
+          "end": 3.752
+        },
+        {
+          "text": "percent",
+          "start": 3.752,
+          "end": 4.205
+        },
+        {
+          "text": "of",
+          "start": 4.205,
+          "end": 4.32
+        },
+        {
+          "text": "instructions",
+          "start": 4.32,
+          "end": 5.226
+        },
+        {
+          "text": "on",
+          "start": 5.226,
+          "end": 5.396
+        },
+        {
+          "text": "a",
+          "start": 5.396,
+          "end": 5.567
+        },
+        {
+          "text": "two",
+          "start": 5.567,
+          "end": 5.794
+        },
+        {
+          "text": "thousand",
+          "start": 5.794,
+          "end": 6.304
+        },
+        {
+          "text": "module",
+          "start": 6.304,
+          "end": 6.815
+        },
+        {
+          "text": "tool,",
+          "start": 6.815,
+          "end": 7.608
+        },
+        {
+          "text": "Bun",
+          "start": 7.608,
+          "end": 7.893
+        },
+        {
+          "text": "reports.",
+          "start": 7.893,
+          "end": 8.913
+        }
+      ]
+    },
+    {
+      "id": "s063",
+      "audio": "s063_en.mp3",
+      "words": [
+        {
+          "text": "What",
+          "start": 0,
+          "end": 0.147
+        },
+        {
+          "text": "if",
+          "start": 0.147,
+          "end": 0.317
+        },
+        {
+          "text": "there",
+          "start": 0.317,
+          "end": 0.486
+        },
+        {
+          "text": "were",
+          "start": 0.486,
+          "end": 0.712
+        },
+        {
+          "text": "no",
+          "start": 0.712,
+          "end": 0.996
+        },
+        {
+          "text": "JIT",
+          "start": 0.996,
+          "end": 1.278
+        },
+        {
+          "text": "to",
+          "start": 1.278,
+          "end": 1.505
+        },
+        {
+          "text": "tune",
+          "start": 1.505,
+          "end": 1.731
+        },
+        {
+          "text": "at",
+          "start": 1.731,
+          "end": 1.901
+        },
+        {
+          "text": "all?",
+          "start": 1.901,
+          "end": 2.863
+        }
+      ]
+    },
+    {
+      "id": "s064",
+      "audio": "s064_en.mp3",
+      "words": [
+        {
+          "text": "AOT",
+          "start": 0,
+          "end": 0.625
+        },
+        {
+          "text": "takes",
+          "start": 0.625,
+          "end": 0.964
+        },
+        {
+          "text": "that",
+          "start": 0.964,
+          "end": 1.247
+        },
+        {
+          "text": "dial",
+          "start": 1.247,
+          "end": 1.586
+        },
+        {
+          "text": "to",
+          "start": 1.586,
+          "end": 1.7
+        },
+        {
+          "text": "its",
+          "start": 1.7,
+          "end": 1.925
+        },
+        {
+          "text": "limit:",
+          "start": 1.925,
+          "end": 2.887
+        },
+        {
+          "text": "no",
+          "start": 3.287,
+          "end": 3.842
+        },
+        {
+          "text": "JIT",
+          "start": 3.842,
+          "end": 4.466
+        },
+        {
+          "text": "for",
+          "start": 4.466,
+          "end": 4.692
+        },
+        {
+          "text": "compiled",
+          "start": 4.692,
+          "end": 5.315
+        },
+        {
+          "text": "code.",
+          "start": 5.315,
+          "end": 5.938
+        }
+      ]
+    },
+    {
+      "id": "s065",
+      "audio": "s065_en.mp3",
+      "words": [
+        {
+          "text": "Anthropic",
+          "start": 0,
+          "end": 0.811
+        },
+        {
+          "text": "faced",
+          "start": 0.811,
+          "end": 1.208
+        },
+        {
+          "text": "a",
+          "start": 1.208,
+          "end": 1.492
+        },
+        {
+          "text": "fork:",
+          "start": 1.492,
+          "end": 2.513
+        },
+        {
+          "text": "rewrite",
+          "start": 2.513,
+          "end": 3.194
+        },
+        {
+          "text": "Claude",
+          "start": 3.194,
+          "end": 3.647
+        },
+        {
+          "text": "Code",
+          "start": 3.647,
+          "end": 4.045
+        },
+        {
+          "text": "in",
+          "start": 4.045,
+          "end": 4.328
+        },
+        {
+          "text": "Rust,",
+          "start": 4.328,
+          "end": 5.407
+        },
+        {
+          "text": "or",
+          "start": 5.807,
+          "end": 5.98
+        },
+        {
+          "text": "rewrite",
+          "start": 5.98,
+          "end": 6.431
+        },
+        {
+          "text": "the",
+          "start": 6.431,
+          "end": 6.544
+        },
+        {
+          "text": "compiler.",
+          "start": 6.544,
+          "end": 8.012
+        }
+      ]
+    },
+    {
+      "id": "s066",
+      "audio": "s066_en.mp3",
+      "words": [
+        {
+          "text": "AOT",
+          "start": 0,
+          "end": 0.655
+        },
+        {
+          "text": "follows",
+          "start": 0.655,
+          "end": 1.279
+        },
+        {
+          "text": "imports,",
+          "start": 1.279,
+          "end": 2.246
+        },
+        {
+          "text": "type-checks",
+          "start": 2.246,
+          "end": 3.155
+        },
+        {
+          "text": "TypeScript,",
+          "start": 3.155,
+          "end": 4.519
+        },
+        {
+          "text": "and",
+          "start": 4.919,
+          "end": 5.32
+        },
+        {
+          "text": "stops",
+          "start": 5.32,
+          "end": 5.718
+        },
+        {
+          "text": "the",
+          "start": 5.718,
+          "end": 5.889
+        },
+        {
+          "text": "build",
+          "start": 5.889,
+          "end": 6.173
+        },
+        {
+          "text": "on",
+          "start": 6.173,
+          "end": 6.514
+        },
+        {
+          "text": "any",
+          "start": 6.514,
+          "end": 6.912
+        },
+        {
+          "text": "error.",
+          "start": 6.912,
+          "end": 7.595
+        }
+      ]
+    },
+    {
+      "id": "s067",
+      "audio": "s067_en.mp3",
+      "words": [
+        {
+          "text": "Link",
+          "start": 0,
+          "end": 0.457
+        },
+        {
+          "text": "proves",
+          "start": 0.457,
+          "end": 1.025
+        },
+        {
+          "text": "reachable",
+          "start": 1.025,
+          "end": 1.592
+        },
+        {
+          "text": "functions",
+          "start": 1.592,
+          "end": 2.273
+        },
+        {
+          "text": "and",
+          "start": 2.273,
+          "end": 2.5
+        },
+        {
+          "text": "layouts",
+          "start": 2.5,
+          "end": 3.011
+        },
+        {
+          "text": "whole-program,",
+          "start": 3.011,
+          "end": 4.601
+        },
+        {
+          "text": "then",
+          "start": 4.601,
+          "end": 4.771
+        },
+        {
+          "text": "emits",
+          "start": 4.771,
+          "end": 5.282
+        },
+        {
+          "text": "native",
+          "start": 5.282,
+          "end": 5.735
+        },
+        {
+          "text": "code.",
+          "start": 5.735,
+          "end": 6.53
+        }
+      ]
+    },
+    {
+      "id": "s068",
+      "audio": "s068_en.mp3",
+      "words": [
+        {
+          "text": "JavaScriptCore",
+          "start": 0,
+          "end": 1.134
+        },
+        {
+          "text": "still",
+          "start": 1.134,
+          "end": 1.361
+        },
+        {
+          "text": "underpins",
+          "start": 1.361,
+          "end": 2.042
+        },
+        {
+          "text": "values,",
+          "start": 2.042,
+          "end": 3.12
+        },
+        {
+          "text": "garbage",
+          "start": 3.12,
+          "end": 3.573
+        },
+        {
+          "text": "collection,",
+          "start": 3.573,
+          "end": 4.424
+        },
+        {
+          "text": "and",
+          "start": 4.424,
+          "end": 4.537
+        },
+        {
+          "text": "the",
+          "start": 4.537,
+          "end": 4.877
+        },
+        {
+          "text": "interpreter.",
+          "start": 4.877,
+          "end": 6.126
+        }
+      ]
+    },
+    {
+      "id": "s069",
+      "audio": "s069_en.mp3",
+      "words": [
+        {
+          "text": "Types",
+          "start": 0,
+          "end": 0.609
+        },
+        {
+          "text": "only",
+          "start": 0.609,
+          "end": 0.835
+        },
+        {
+          "text": "suggest;",
+          "start": 0.835,
+          "end": 2.186
+        },
+        {
+          "text": "proofs",
+          "start": 2.586,
+          "end": 3.141
+        },
+        {
+          "text": "remove",
+          "start": 3.141,
+          "end": 3.65
+        },
+        {
+          "text": "checks.",
+          "start": 3.65,
+          "end": 4.782
+        }
+      ]
+    },
+    {
+      "id": "s070",
+      "audio": "s070_en.mp3",
+      "words": [
+        {
+          "text": "Proven",
+          "start": 0,
+          "end": 0.442
+        },
+        {
+          "text": "access",
+          "start": 0.442,
+          "end": 1.233
+        },
+        {
+          "text": "is",
+          "start": 1.233,
+          "end": 1.572
+        },
+        {
+          "text": "one",
+          "start": 1.572,
+          "end": 1.855
+        },
+        {
+          "text": "load",
+          "start": 1.855,
+          "end": 2.307
+        },
+        {
+          "text": "at",
+          "start": 2.307,
+          "end": 2.42
+        },
+        {
+          "text": "a",
+          "start": 2.42,
+          "end": 2.703
+        },
+        {
+          "text": "fixed",
+          "start": 2.703,
+          "end": 3.098
+        },
+        {
+          "text": "offset,",
+          "start": 3.098,
+          "end": 4.003
+        },
+        {
+          "text": "like",
+          "start": 4.403,
+          "end": 4.52
+        },
+        {
+          "text": "a",
+          "start": 4.52,
+          "end": 4.862
+        },
+        {
+          "text": "struct",
+          "start": 4.862,
+          "end": 5.317
+        },
+        {
+          "text": "field",
+          "start": 5.317,
+          "end": 5.658
+        },
+        {
+          "text": "in",
+          "start": 5.658,
+          "end": 5.886
+        },
+        {
+          "text": "Go",
+          "start": 5.886,
+          "end": 6.512
+        },
+        {
+          "text": "or",
+          "start": 6.512,
+          "end": 6.798
+        },
+        {
+          "text": "Rust.",
+          "start": 6.798,
+          "end": 7.766
+        }
+      ]
+    },
+    {
+      "id": "s071",
+      "audio": "s071_en.mp3",
+      "words": [
+        {
+          "text": "Built-ins",
+          "start": 0,
+          "end": 0.909
+        },
+        {
+          "text": "freeze,",
+          "start": 0.909,
+          "end": 1.874
+        },
+        {
+          "text": "so",
+          "start": 1.874,
+          "end": 2.156
+        },
+        {
+          "text": "reassigning",
+          "start": 2.156,
+          "end": 2.894
+        },
+        {
+          "text": "a",
+          "start": 2.894,
+          "end": 3.119
+        },
+        {
+          "text": "core",
+          "start": 3.119,
+          "end": 3.404
+        },
+        {
+          "text": "method",
+          "start": 3.404,
+          "end": 3.914
+        },
+        {
+          "text": "like",
+          "start": 3.914,
+          "end": 4.139
+        },
+        {
+          "text": "array",
+          "start": 4.139,
+          "end": 4.594
+        },
+        {
+          "text": "push",
+          "start": 4.594,
+          "end": 5.16
+        },
+        {
+          "text": "throws",
+          "start": 5.56,
+          "end": 5.844
+        },
+        {
+          "text": "a",
+          "start": 5.844,
+          "end": 6.07
+        },
+        {
+          "text": "TypeError.",
+          "start": 6.07,
+          "end": 7.532
+        }
+      ]
+    },
+    {
+      "id": "s072",
+      "audio": "s072_en.mp3",
+      "words": [
+        {
+          "text": "Adding",
+          "start": 0,
+          "end": 0.286
+        },
+        {
+          "text": "your",
+          "start": 0.286,
+          "end": 0.514
+        },
+        {
+          "text": "own",
+          "start": 0.514,
+          "end": 0.796
+        },
+        {
+          "text": "methods",
+          "start": 0.796,
+          "end": 1.986
+        },
+        {
+          "text": "still",
+          "start": 1.986,
+          "end": 2.214
+        },
+        {
+          "text": "works.",
+          "start": 2.214,
+          "end": 3.347
+        }
+      ]
+    },
+    {
+      "id": "s073",
+      "audio": "s073_en.mp3",
+      "words": [
+        {
+          "text": "Eval",
+          "start": 0,
+          "end": 0.513
+        },
+        {
+          "text": "and",
+          "start": 0.513,
+          "end": 0.739
+        },
+        {
+          "text": "new",
+          "start": 0.739,
+          "end": 0.966
+        },
+        {
+          "text": "Function",
+          "start": 0.966,
+          "end": 1.816
+        },
+        {
+          "text": "run",
+          "start": 1.816,
+          "end": 2.325
+        },
+        {
+          "text": "interpreted",
+          "start": 2.325,
+          "end": 3.118
+        },
+        {
+          "text": "only,",
+          "start": 3.118,
+          "end": 4.025
+        },
+        {
+          "text": "with",
+          "start": 4.425,
+          "end": 4.697
+        },
+        {
+          "text": "no",
+          "start": 4.697,
+          "end": 4.979
+        },
+        {
+          "text": "JIT",
+          "start": 4.979,
+          "end": 5.488
+        },
+        {
+          "text": "behind",
+          "start": 5.488,
+          "end": 5.827
+        },
+        {
+          "text": "them.",
+          "start": 5.827,
+          "end": 6.393
+        }
+      ]
+    },
+    {
+      "id": "s074",
+      "audio": "s074_en.mp3",
+      "words": [
+        {
+          "text": "Hot",
+          "start": 0,
+          "end": 0.527
+        },
+        {
+          "text": "code",
+          "start": 0.527,
+          "end": 0.923
+        },
+        {
+          "text": "generated",
+          "start": 0.923,
+          "end": 1.603
+        },
+        {
+          "text": "from",
+          "start": 1.603,
+          "end": 2
+        },
+        {
+          "text": "strings",
+          "start": 2,
+          "end": 2.51
+        },
+        {
+          "text": "pays",
+          "start": 2.51,
+          "end": 3.02
+        },
+        {
+          "text": "full",
+          "start": 3.02,
+          "end": 3.588
+        },
+        {
+          "text": "interpreter",
+          "start": 3.588,
+          "end": 4.153
+        },
+        {
+          "text": "price.",
+          "start": 4.153,
+          "end": 4.947
+        }
+      ]
+    },
+    {
+      "id": "s075",
+      "audio": "s075_en.mp3",
+      "words": [
+        {
+          "text": "Downloaded",
+          "start": 0,
+          "end": 0.651
+        },
+        {
+          "text": "WebAssembly",
+          "start": 0.651,
+          "end": 1.726
+        },
+        {
+          "text": "meets",
+          "start": 1.726,
+          "end": 2.065
+        },
+        {
+          "text": "the",
+          "start": 2.065,
+          "end": 2.347
+        },
+        {
+          "text": "same",
+          "start": 2.347,
+          "end": 2.856
+        },
+        {
+          "text": "fate;",
+          "start": 2.856,
+          "end": 4.043
+        },
+        {
+          "text": "imported",
+          "start": 4.444,
+          "end": 4.957
+        },
+        {
+          "text": "modules",
+          "start": 4.957,
+          "end": 5.693
+        },
+        {
+          "text": "compile",
+          "start": 5.693,
+          "end": 6.43
+        },
+        {
+          "text": "ahead",
+          "start": 6.43,
+          "end": 6.713
+        },
+        {
+          "text": "of",
+          "start": 6.713,
+          "end": 6.94
+        },
+        {
+          "text": "time.",
+          "start": 6.94,
+          "end": 8.016
+        }
+      ]
+    },
+    {
+      "id": "s076",
+      "audio": "s076_en.mp3",
+      "words": [
+        {
+          "text": "Anthropic",
+          "start": 1,
+          "end": 1.641
+        },
+        {
+          "text": "reports",
+          "start": 1.641,
+          "end": 2.323
+        },
+        {
+          "text": "forty-seven",
+          "start": 2.323,
+          "end": 3.004
+        },
+        {
+          "text": "percent",
+          "start": 3.004,
+          "end": 3.458
+        },
+        {
+          "text": "less",
+          "start": 3.458,
+          "end": 3.799
+        },
+        {
+          "text": "memory",
+          "start": 3.799,
+          "end": 4.765
+        },
+        {
+          "text": "on",
+          "start": 4.765,
+          "end": 4.991
+        },
+        {
+          "text": "macOS",
+          "start": 4.991,
+          "end": 5.843
+        },
+        {
+          "text": "and",
+          "start": 5.843,
+          "end": 5.958
+        },
+        {
+          "text": "a",
+          "start": 5.958,
+          "end": 6.071
+        },
+        {
+          "text": "fifty",
+          "start": 6.071,
+          "end": 6.525
+        },
+        {
+          "text": "percent",
+          "start": 6.525,
+          "end": 6.98
+        },
+        {
+          "text": "faster",
+          "start": 6.98,
+          "end": 7.434
+        },
+        {
+          "text": "Linux",
+          "start": 7.434,
+          "end": 7.888
+        },
+        {
+          "text": "start.",
+          "start": 7.888,
+          "end": 8.683
+        }
+      ]
+    },
+    {
+      "id": "s077",
+      "audio": "s077_en.mp3",
+      "words": [
+        {
+          "text": "The",
+          "start": 0,
+          "end": 0.099
+        },
+        {
+          "text": "New",
+          "start": 0.099,
+          "end": 0.497
+        },
+        {
+          "text": "Stack",
+          "start": 0.497,
+          "end": 0.894
+        },
+        {
+          "text": "measured",
+          "start": 0.894,
+          "end": 1.461
+        },
+        {
+          "text": "idle",
+          "start": 1.461,
+          "end": 1.801
+        },
+        {
+          "text": "memory",
+          "start": 1.801,
+          "end": 2.369
+        },
+        {
+          "text": "falling",
+          "start": 2.369,
+          "end": 2.879
+        },
+        {
+          "text": "from",
+          "start": 2.879,
+          "end": 3.107
+        },
+        {
+          "text": "one",
+          "start": 3.107,
+          "end": 3.277
+        },
+        {
+          "text": "hundred",
+          "start": 3.277,
+          "end": 3.617
+        },
+        {
+          "text": "sixty-seven",
+          "start": 3.617,
+          "end": 4.864
+        },
+        {
+          "text": "to",
+          "start": 4.864,
+          "end": 5.092
+        },
+        {
+          "text": "one",
+          "start": 5.092,
+          "end": 5.262
+        },
+        {
+          "text": "hundred",
+          "start": 5.262,
+          "end": 5.773
+        },
+        {
+          "text": "four",
+          "start": 5.773,
+          "end": 6.056
+        },
+        {
+          "text": "megabytes.",
+          "start": 6.056,
+          "end": 7.475
+        }
+      ]
+    },
+    {
+      "id": "s078",
+      "audio": "s078_en.mp3",
+      "words": [
+        {
+          "text": "The",
+          "start": 0,
+          "end": 0.086
+        },
+        {
+          "text": "binary",
+          "start": 0.086,
+          "end": 0.766
+        },
+        {
+          "text": "shrank",
+          "start": 0.766,
+          "end": 1.162
+        },
+        {
+          "text": "from",
+          "start": 1.162,
+          "end": 1.502
+        },
+        {
+          "text": "four",
+          "start": 1.502,
+          "end": 1.785
+        },
+        {
+          "text": "hundred",
+          "start": 1.785,
+          "end": 2.239
+        },
+        {
+          "text": "twenty-eight",
+          "start": 2.239,
+          "end": 2.919
+        },
+        {
+          "text": "to",
+          "start": 2.919,
+          "end": 3.089
+        },
+        {
+          "text": "two",
+          "start": 3.089,
+          "end": 3.259
+        },
+        {
+          "text": "hundred",
+          "start": 3.259,
+          "end": 3.711
+        },
+        {
+          "text": "ninety-five",
+          "start": 3.711,
+          "end": 4.448
+        },
+        {
+          "text": "megabytes.",
+          "start": 4.448,
+          "end": 5.864
+        }
+      ]
+    },
+    {
+      "id": "s079",
+      "audio": "s079_en.mp3",
+      "words": [
+        {
+          "text": "Untyped",
+          "start": 0,
+          "end": 0.64
+        },
+        {
+          "text": "hot",
+          "start": 0.64,
+          "end": 0.981
+        },
+        {
+          "text": "code",
+          "start": 0.981,
+          "end": 1.321
+        },
+        {
+          "text": "can",
+          "start": 1.321,
+          "end": 1.548
+        },
+        {
+          "text": "run",
+          "start": 1.548,
+          "end": 2.115
+        },
+        {
+          "text": "slower",
+          "start": 2.115,
+          "end": 2.512
+        },
+        {
+          "text": "than",
+          "start": 2.512,
+          "end": 2.682
+        },
+        {
+          "text": "the",
+          "start": 2.682,
+          "end": 2.966
+        },
+        {
+          "text": "JIT",
+          "start": 2.966,
+          "end": 3.363
+        },
+        {
+          "text": "it",
+          "start": 3.363,
+          "end": 3.533
+        },
+        {
+          "text": "replaced.",
+          "start": 3.533,
+          "end": 4.951
+        }
+      ]
+    },
+    {
+      "id": "s080",
+      "audio": "s080_en.mp3",
+      "words": [
+        {
+          "text": "There",
+          "start": 0,
+          "end": 0.103
+        },
+        {
+          "text": "is",
+          "start": 0.103,
+          "end": 0.385
+        },
+        {
+          "text": "no",
+          "start": 0.385,
+          "end": 0.725
+        },
+        {
+          "text": "cross-compilation:",
+          "start": 0.725,
+          "end": 2.65
+        },
+        {
+          "text": "build",
+          "start": 3.05,
+          "end": 3.674
+        },
+        {
+          "text": "on",
+          "start": 3.674,
+          "end": 3.9
+        },
+        {
+          "text": "the",
+          "start": 3.9,
+          "end": 4.125
+        },
+        {
+          "text": "platform",
+          "start": 4.125,
+          "end": 4.802
+        },
+        {
+          "text": "you",
+          "start": 4.802,
+          "end": 4.971
+        },
+        {
+          "text": "ship",
+          "start": 4.971,
+          "end": 5.254
+        },
+        {
+          "text": "to.",
+          "start": 5.254,
+          "end": 6.157
+        }
+      ]
+    },
+    {
+      "id": "s081",
+      "audio": "s081_en.mp3",
+      "words": [
+        {
+          "text": "Tiny",
+          "start": 0,
+          "end": 0.499
+        },
+        {
+          "text": "programs",
+          "start": 0.499,
+          "end": 1.178
+        },
+        {
+          "text": "gain",
+          "start": 1.178,
+          "end": 1.687
+        },
+        {
+          "text": "nothing",
+          "start": 1.687,
+          "end": 2.252
+        },
+        {
+          "text": "measurable",
+          "start": 2.252,
+          "end": 3.044
+        },
+        {
+          "text": "in",
+          "start": 3.044,
+          "end": 3.327
+        },
+        {
+          "text": "testing.",
+          "start": 3.327,
+          "end": 4.458
+        }
+      ]
+    },
+    {
+      "id": "s082",
+      "audio": "s082_en.mp3",
+      "words": [
+        {
+          "text": "Still",
+          "start": 0,
+          "end": 0.621
+        },
+        {
+          "text": "experimental:",
+          "start": 0.621,
+          "end": 2.192
+        },
+        {
+          "text": "canary",
+          "start": 2.592,
+          "end": 3.092
+        },
+        {
+          "text": "and",
+          "start": 3.092,
+          "end": 3.317
+        },
+        {
+          "text": "preview",
+          "start": 3.317,
+          "end": 3.827
+        },
+        {
+          "text": "builds",
+          "start": 3.827,
+          "end": 4.506
+        },
+        {
+          "text": "only,",
+          "start": 4.506,
+          "end": 5.525
+        },
+        {
+          "text": "never",
+          "start": 5.525,
+          "end": 5.922
+        },
+        {
+          "text": "stable.",
+          "start": 5.922,
+          "end": 7.054
+        }
+      ]
+    },
+    {
+      "id": "s083",
+      "audio": "s083_en.mp3",
+      "words": [
+        {
+          "text": "The",
+          "start": 0,
+          "end": 0.116
+        },
+        {
+          "text": "promise",
+          "start": 0.116,
+          "end": 0.569
+        },
+        {
+          "text": "holds,",
+          "start": 0.569,
+          "end": 2.041
+        },
+        {
+          "text": "conditionally:",
+          "start": 2.041,
+          "end": 3.568
+        },
+        {
+          "text": "compile",
+          "start": 3.968,
+          "end": 4.576
+        },
+        {
+          "text": "once,",
+          "start": 4.576,
+          "end": 5.426
+        },
+        {
+          "text": "launch",
+          "start": 5.426,
+          "end": 5.822
+        },
+        {
+          "text": "instantly.",
+          "start": 5.822,
+          "end": 7.351
+        }
+      ]
+    },
+    {
+      "id": "s084",
+      "audio": "s084_en.mp3",
+      "words": [
+        {
+          "text": "Bytecode",
+          "start": 0,
+          "end": 0.569
+        },
+        {
+          "text": "removed",
+          "start": 0.569,
+          "end": 0.965
+        },
+        {
+          "text": "the",
+          "start": 0.965,
+          "end": 1.192
+        },
+        {
+          "text": "parse.",
+          "start": 1.192,
+          "end": 2.437
+        }
+      ]
+    },
+    {
+      "id": "s085",
+      "audio": "s085_en.mp3",
+      "words": [
+        {
+          "text": "AOT",
+          "start": 0,
+          "end": 0.683
+        },
+        {
+          "text": "removes",
+          "start": 0.683,
+          "end": 1.192
+        },
+        {
+          "text": "the",
+          "start": 1.192,
+          "end": 1.305
+        },
+        {
+          "text": "warm-up.",
+          "start": 1.305,
+          "end": 2.437
+        }
+      ]
+    },
+    {
+      "id": "s086",
+      "audio": "s086_en.mp3",
+      "words": [
+        {
+          "text": "Choose",
+          "start": 0,
+          "end": 0.386
+        },
+        {
+          "text": "AOT",
+          "start": 0.386,
+          "end": 1.067
+        },
+        {
+          "text": "when",
+          "start": 1.067,
+          "end": 1.181
+        },
+        {
+          "text": "the",
+          "start": 1.181,
+          "end": 1.407
+        },
+        {
+          "text": "program",
+          "start": 1.407,
+          "end": 1.805
+        },
+        {
+          "text": "is",
+          "start": 1.805,
+          "end": 2.088
+        },
+        {
+          "text": "typed,",
+          "start": 2.088,
+          "end": 2.996
+        },
+        {
+          "text": "closed,",
+          "start": 2.996,
+          "end": 3.676
+        },
+        {
+          "text": "and",
+          "start": 3.676,
+          "end": 3.903
+        },
+        {
+          "text": "launched",
+          "start": 3.903,
+          "end": 4.414
+        },
+        {
+          "text": "often.",
+          "start": 4.414,
+          "end": 5.378
+        }
+      ]
+    },
+    {
+      "id": "s087",
+      "audio": "s087_en.mp3",
+      "words": [
+        {
+          "text": "Run",
+          "start": 0,
+          "end": 0.216
+        },
+        {
+          "text": "the",
+          "start": 0.216,
+          "end": 0.33
+        },
+        {
+          "text": "explain",
+          "start": 0.33,
+          "end": 0.895
+        },
+        {
+          "text": "report",
+          "start": 0.895,
+          "end": 1.405
+        },
+        {
+          "text": "first,",
+          "start": 1.405,
+          "end": 2.425
+        },
+        {
+          "text": "and",
+          "start": 2.825,
+          "end": 2.998
+        },
+        {
+          "text": "let",
+          "start": 2.998,
+          "end": 3.168
+        },
+        {
+          "text": "it",
+          "start": 3.168,
+          "end": 3.45
+        },
+        {
+          "text": "name",
+          "start": 3.45,
+          "end": 4.186
+        },
+        {
+          "text": "every",
+          "start": 4.186,
+          "end": 4.639
+        },
+        {
+          "text": "slow",
+          "start": 4.639,
+          "end": 4.978
+        },
+        {
+          "text": "path.",
+          "start": 4.978,
+          "end": 6.167
+        }
+      ]
+    },
+    {
+      "id": "s088",
+      "audio": "s088_en.mp3",
+      "words": [
+        {
+          "text": "Stay",
+          "start": 0,
+          "end": 0.358
+        },
+        {
+          "text": "with",
+          "start": 0.358,
+          "end": 0.528
+        },
+        {
+          "text": "the",
+          "start": 0.528,
+          "end": 0.699
+        },
+        {
+          "text": "JIT",
+          "start": 0.699,
+          "end": 1.096
+        },
+        {
+          "text": "for",
+          "start": 1.096,
+          "end": 1.323
+        },
+        {
+          "text": "untyped",
+          "start": 1.323,
+          "end": 1.892
+        },
+        {
+          "text": "hot",
+          "start": 1.892,
+          "end": 2.176
+        },
+        {
+          "text": "libraries,",
+          "start": 2.176,
+          "end": 3.482
+        },
+        {
+          "text": "runtime",
+          "start": 3.482,
+          "end": 4.051
+        },
+        {
+          "text": "code",
+          "start": 4.051,
+          "end": 4.279
+        },
+        {
+          "text": "generation,",
+          "start": 4.279,
+          "end": 5.643
+        },
+        {
+          "text": "cross-compilation,",
+          "start": 5.643,
+          "end": 7.12
+        },
+        {
+          "text": "or",
+          "start": 7.12,
+          "end": 7.347
+        },
+        {
+          "text": "breakpoints.",
+          "start": 7.347,
+          "end": 8.825
+        }
+      ]
+    },
+    {
+      "id": "s089",
+      "audio": "s089_en.mp3",
+      "words": [
+        {
+          "text": "The",
+          "start": 0,
+          "end": 0.116
+        },
+        {
+          "text": "compilation",
+          "start": 0.116,
+          "end": 0.909
+        },
+        {
+          "text": "did",
+          "start": 0.909,
+          "end": 1.136
+        },
+        {
+          "text": "not",
+          "start": 1.136,
+          "end": 1.418
+        },
+        {
+          "text": "disappear;",
+          "start": 1.418,
+          "end": 2.665
+        },
+        {
+          "text": "it",
+          "start": 3.065,
+          "end": 3.239
+        },
+        {
+          "text": "moved",
+          "start": 3.239,
+          "end": 3.579
+        },
+        {
+          "text": "to",
+          "start": 3.579,
+          "end": 3.75
+        },
+        {
+          "text": "build",
+          "start": 3.75,
+          "end": 4.09
+        },
+        {
+          "text": "time",
+          "start": 4.09,
+          "end": 5.112
+        },
+        {
+          "text": "and",
+          "start": 5.112,
+          "end": 5.282
+        },
+        {
+          "text": "is",
+          "start": 5.282,
+          "end": 5.566
+        },
+        {
+          "text": "paid",
+          "start": 5.566,
+          "end": 5.963
+        },
+        {
+          "text": "exactly",
+          "start": 5.963,
+          "end": 6.815
+        },
+        {
+          "text": "once.",
+          "start": 6.815,
+          "end": 8.006
+        }
+      ]
+    },
+    {
+      "id": "s090",
+      "audio": "s090_en.mp3",
+      "words": [
+        {
+          "text": "When",
+          "start": 0,
+          "end": 0.455
+        },
+        {
+          "text": "stable",
+          "start": 0.455,
+          "end": 0.963
+        },
+        {
+          "text": "ships,",
+          "start": 0.963,
+          "end": 2.204
+        },
+        {
+          "text": "treat",
+          "start": 2.604,
+          "end": 3.045
+        },
+        {
+          "text": "gains",
+          "start": 3.045,
+          "end": 3.552
+        },
+        {
+          "text": "as",
+          "start": 3.552,
+          "end": 3.89
+        },
+        {
+          "text": "preview",
+          "start": 3.89,
+          "end": 4.341
+        },
+        {
+          "text": "results.",
+          "start": 4.341,
+          "end": 5.244
+        }
+      ]
+    }
+  ]
+}

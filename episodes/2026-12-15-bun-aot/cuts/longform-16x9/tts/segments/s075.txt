@@ -1,0 +1,1 @@
+Downloaded WebAssembly meets the same fate; <short pause> imported modules compile ahead of time.

@@ -44,9 +44,9 @@ Version: 0.5
   and `episodes/2026-12-12-gta-6-30fps-city/cuts/short-01-9x16/thumbnail.md`
   ("Render the hook text exactly, spelled correctly").
 - Bun AOT directed prompts with exact hook strings and supplied
-  references: `episodes/2026-12-15-bun-aot-compilation/cuts/longform-16x9/thumbnail.md`
+  references: `episodes/2026-12-15-bun-aot/cuts/longform-16x9/thumbnail.md`
   ("COMPILED ONCE." / "NO JIT WARM-UP.") and
-  `episodes/2026-12-15-bun-aot-compilation/cuts/short-01-9x16/thumbnail.md`
+  `episodes/2026-12-15-bun-aot/cuts/short-01-9x16/thumbnail.md`
   ("NO JIT." / "NO WARM-UP.").
 - Default rule before this change: `PLAYBOOK.md` section 4, rule 8
   (version 0.4).
