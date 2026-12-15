@@ -12,6 +12,7 @@ node_modules/
 # render output and review artifacts
 renders/
 deliverables/
+social-out/
 episodes/**/renders/
 episodes/**/deliverables/
 episodes/**/snapshots/
@@ -23,3 +24,7 @@ episodes/**/snapshots/
 Thumbs.db
 .idea/
 .vscode/
+
+# TTS copy-paste artifacts
+.superpowers/
+episodes/**/tts/copy.html

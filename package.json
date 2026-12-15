@@ -18,7 +18,10 @@
     "agent": "bun scripts/agent.ts",
     "playbook": "bun scripts/playbook.ts",
     "thumbnail": "bun scripts/thumbnail.ts",
+    "captions": "bun scripts/captions.ts",
     "tts": "bun scripts/tts.ts",
+    "tts:speechify": "bun scripts/tts-speechify.ts",
+    "social": "bun scripts/social.ts",
     "lint": "bun scripts/playbook.ts lint",
     "typecheck": "bun check",
     "preview": "bunx hyperframes preview",
@@ -26,5 +29,8 @@
   },
   "devDependencies": {
     "@types/bun": "^1.4.5"
+  },
+  "dependencies": {
+    "@speechify/api": "^5.0.0"
   }
 }

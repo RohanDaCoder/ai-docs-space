@@ -142,13 +142,16 @@ bun run tts -- init <episode-id> <cut>            # write cues + segment files f
 bun run tts -- init <episode-id> <cut> --force    # regenerate after a script rewrite
 bun run tts -- check <episode-id> <cut>           # validate tags, styles, files, word counts
 bun run tts -- check <episode-id> <cut> --release # also require status: ready and audio files
+bun run tts -- html <episode-id> <cut>            # write a copy-paste page for manual conversion
+bun run tts -- html <episode-id> all --open       # write one page per cut with a cue sheet, then open it
 ```
 
 `init` reads the cut's script (`scripts/longform.md`, or the matching `scripts/short-NN.md`),
 finds every `**VO:**` block, splits it into sentences, and writes one cue per sentence. A
 sentence longer than 26 words is split at commas, then at word boundaries if it still runs long.
 A block whose text starts with `none`, `n/a`, `silent`, or `no narration` is skipped. If no
-blocks survive, the cue sheet is written with `status: silent`.
+blocks survive, the cue sheet is written with `status: silent`. Each cue's `expression` field is
+derived from the first inline tag in its text (`<tag>`), falling back to `--expression` or `none`.
 
 Use `--style` and `--expression` to set the default for every cue in that run:
 
@@ -166,8 +169,79 @@ bun run tts -- init 2026-12-12-plassey-1757 longform-16x9 --style podcast --expr
 6. Set `status: ready` in `cues.md`.
 7. Run `bun run tts -- check <episode> <cut> --release`.
 
-The operator owns the audio files. They are gitignored with the rest of `project/assets/vo/`;
-only the cue sheet and segment text are committed, so the narration can be rebuilt.
+Or generate a copy-paste page instead of working from `cues.md` by hand:
+
+```bash
+bun run tts -- html <episode-id> <cut>
+bun run tts -- html <episode-id> all --open
+```
+
+The default output is `episodes/<episode-id>/cuts/<cut>/tts/copy.html`; `--output <path>`
+overrides it and resolves relative paths from the repo root. The page lists every cue with its
+style, expression, and audio filename, plus copy buttons for the dialogue and for the tone
+(the prebuilt label as-is, or the custom instruction). It is a local temp artifact: it is gitignored and never committed. A cut with
+`status: silent` produces no page. Burned-in captions for renders are generated
+separately: `bun run captions -- <episode> <cut>` (see `docs/captions.md`).
+
+The copy page is rendered from a reusable dark-mode template at `templates/tts-copy.html`.
+`bun run tts -- html …` injects one JSON object into that template; the page script builds
+everything else from the JSON — the title block, conversion steps, style key, expression
+chips, search, `done x/y` counter, and cue cards — so later episodes reuse the same template
+by running the same command. The page is self-contained (inline CSS/JS, no fonts or CDN) and
+keeps state in memory only.
+
+The top of the page is a studio panel embedding Google AI Studio TTS in an iframe, with a
+`↻ reload` button that force-reloads the frame. Note that `aistudio.google.com` sends
+`X-Frame-Options: DENY`, so browsers refuse to embed it and the panel may be blank. In that
+case use the `Open AI Studio ↗` link next to the reload button, which opens the same studio
+page in a new tab; the panel is a convenience, not a requirement.
+
+The operator owns the audio files. They are committed as source assets under
+`project/assets/vo/` — CI renders from a clean checkout, so gitignored audio would
+404 (`audio_src_not_found`). Only the cue sheet and segment text are needed to rebuild
+them (`bun run tts:speechify`) if they are ever regenerated.
+
+## API generation (Speechify)
+
+`scripts/tts-speechify.ts` converts a cue sheet through the Speechify API
+(`@speechify/api`, model `simba-3.5`). The chosen voice is the separate
+`CHOSEN_VOICE_ID` variable at the top of that file (`geffen_32`); override per run
+with `--voice <id>`. Output is MP3.
+
+```bash
+bun run tts:speechify -- <episode-id> <cut>                 # all missing cues
+bun run tts:speechify -- <episode-id> <cut> --only s001     # one cue
+bun run tts:speechify -- <episode-id> <cut> --dry-run       # print the plan, call nothing
+bun run tts:speechify -- <episode-id> <cut> --force         # regenerate existing files
+```
+
+- The key comes from `SPEECHIFY_API_KEY`; Bun loads `.env` automatically, so put it in
+  the repo-root `.env` (gitignored). The key is never printed.
+- Cues are sent as SSML (`simba-3.5` applies `<break>` and `<prosody>`):
+  `<short pause>` / `<long pause>` become `<break time="400ms" />` /
+  `<break time="1000ms" />`; other expression tags (`<sighs>`, `<chuckle>`, …) are
+  stripped because simba does not synthesize non-speech sounds. Prebuilt tones map to
+  whole-cue prosody (Whisper soft/low, Narration slow, Promote fast/high, Podcast
+  soft, Friendly plain); custom tones are sent plain.
+- Audio is written to `project/assets/vo/` with the cue's filename. Existing files are
+  skipped unless `--force` — re-running resumes, and a cue whose audio exists under a
+  different extension keeps that filename in `cues.md` (mixed MP3/WAV folders are fine).
+  The tool stops on quota/rate-limit errors instead of hammering the API.
+- Generation does **not** set `status: ready`. Listen to samples and run the ASR
+  round-trip per `docs/voices.md` first, then set `status: ready` and run
+  `bun run tts -- check <episode> <cut> --release`.
+
+## Browser Gemini generation (parked 2026-12-15)
+
+A Playwright-driven AI Studio generator (`tts:browser`, Brave automation profile, operator
+manual sign-in) was built, hardened, and wired to the live dialog flow
+(Create new dialog → voice chip → style → Run), then **parked**: AI Studio refuses
+generation on the free account (`permission denied`) and requires a linked paid/billing-enabled
+API key — operator-owned, never automated. Speechify is the engine of record. The parked
+implementation (`d1808a6`, `d2fcf5e`, `90111c0`, parking revert `ad56073`) is preserved on
+branch `archive/gemini-browser-tts-2026-12-15`. To revive: cherry-pick the generator from that
+branch (without the revert), link a paid key manually in AI Studio, then run one trial cue —
+the post-generation download shape remains unverified live until a generation succeeds.
 
 ## Quality gate
 

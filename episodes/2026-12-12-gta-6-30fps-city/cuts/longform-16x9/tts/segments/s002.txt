@@ -1,0 +1,1 @@
+It also runs at thirty frames per second on every console it ships on.

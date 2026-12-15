@@ -1,0 +1,194 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: var(--ground);
+    }
+
+    #s02-inner {
+      position: absolute;
+      inset: 0;
+      padding: 120px 160px 140px;
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      grid-template-rows: 1fr auto;
+      gap: 48px 80px;
+    }
+
+    #s02-left {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 18px;
+    }
+
+    #s02-num {
+      font-family: var(--display);
+      font-weight: 400;
+      font-size: 180px;
+      line-height: 0.88;
+      letter-spacing: -0.04em;
+      color: var(--paper);
+    }
+
+    #s02-kicker {
+      font-family: var(--mono);
+      font-weight: 500;
+      font-size: 28px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    #s02-99-row {
+      display: flex;
+      align-items: baseline;
+      gap: 24px;
+      margin-top: 22px;
+    }
+
+    #s02-99 {
+      font-family: var(--display);
+      font-weight: 400;
+      font-size: 120px;
+      line-height: 0.9;
+      color: var(--accent);
+    }
+
+    #s02-99-label {
+      font-family: var(--mono);
+      font-weight: 500;
+      font-size: 28px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--paper-muted);
+    }
+
+    #s02-timeline {
+      position: relative;
+      padding-left: 46px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 54px;
+    }
+
+    #s02-line {
+      position: absolute;
+      left: 8px;
+      top: 10px;
+      bottom: 10px;
+      width: 2px;
+      background: rgba(238, 234, 226, 0.22);
+      transform-origin: center top;
+    }
+
+    .s02-dot {
+      position: absolute;
+      /* Centered on #s02-line (left: 8px): the GSAP-transformed item is the
+         containing block, and its content starts 46px into the timeline. */
+      left: -46px;
+      top: 14px;
+      width: 18px;
+      height: 18px;
+      background: var(--accent);
+    }
+
+    .s02-date {
+      margin-left: 34px;
+      font-family: var(--display);
+      font-weight: 400;
+      font-size: 52px;
+      line-height: 1;
+      letter-spacing: -0.02em;
+      color: var(--paper);
+    }
+
+    .s02-note {
+      font-family: var(--mono);
+      font-weight: 400;
+      font-size: 28px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--paper-muted);
+      margin-top: 10px;
+      margin-left: 34px;
+    }
+
+    #s02-bottom {
+      grid-column: 1 / -1;
+      font-family: var(--display);
+      font-weight: 400;
+      font-size: 46px;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      color: var(--paper);
+      border-top: 1px solid rgba(238, 234, 226, 0.2);
+      padding-top: 26px;
+      max-width: 1500px;
+    }
+#s02-plate{position:absolute;inset:-6%;overflow:hidden;}
+    #s02-plate img{width:100%;height:100%;object-fit:cover;filter:grayscale(45%) brightness(0.52) contrast(1.05) saturate(0.85);}
+    #s02-scrim{position:absolute;inset:0;background:linear-gradient(180deg, rgba(21,44,43,0.7), rgba(21,44,43,0.85) 72%, rgba(21,44,43,0.85));;}
+  </style>
+
+  <div id="root" data-composition-id="s02" data-width="1920" data-height="1080">
+    <div id="s02-plate" data-layout-ignore><img src="assets/img/slot7-coastal-aerial.jpg" alt="" /></div>
+    <div id="s02-scrim" data-layout-ignore></div>
+    <div id="s02-inner">
+      <div id="s02-left">
+        <div id="s02-num">0.0M</div>
+        <div id="s02-kicker">PRE-RELEASE</div>
+        <div id="s02-99-row">
+          <div id="s02-99">0</div>
+          <div id="s02-99-label">METACRITIC</div>
+        </div>
+      </div>
+
+      <div id="s02-timeline">
+        <div id="s02-line" data-layout-ignore></div>
+        <div id="s02-item-1">
+          <div class="s02-dot" data-layout-ignore></div>
+          <div class="s02-date">19 NOV 2026</div>
+          <div class="s02-note">PS5 / XBOX SERIES X|S</div>
+        </div>
+        <div id="s02-item-2">
+          <div class="s02-dot" data-layout-ignore></div>
+          <div class="s02-date">20 NOV 2026</div>
+          <div class="s02-note">$3.79B DAY ONE</div>
+        </div>
+      </div>
+
+      <div id="s02-bottom">Biggest launch. 30 frames per second.</div>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+
+    tl.fromTo("#s02-plate", { scale: 1.02 }, { scale: 1.08, duration: 53.064, ease: "none" }, 0);
+    tl.fromTo("#s02-inner", { scale: 1 }, { scale: 1.02, duration: 53.064, ease: "none" }, 0);
+
+    tl.fromTo("#s02-line", { scaleY: 0 }, { scaleY: 1, duration: 1.2, ease: "power2.out" }, 0.5);
+    tl.fromTo("#s02-item-1", { opacity: 0, x: 18 }, { opacity: 1, x: 0, duration: 0.7, ease: "power3.out" }, 0.8);
+
+    tl.fromTo("#s02-num", { opacity: 0, filter: "blur(10px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.8, ease: "power3.out" }, 9.8);
+    const s02Num = { v: 0 };
+    const s02NumEl = document.querySelector("#s02-num");
+    tl.fromTo(s02Num, { v: 0 }, { v: 32.5, duration: 3.0, ease: "power2.out", onUpdate: function () { s02NumEl.textContent = s02Num.v.toFixed(1) + "M"; } }, 9.8);
+    tl.fromTo("#s02-kicker", { opacity: 0, x: -12 }, { opacity: 1, x: 0, duration: 0.6, ease: "power2.out" }, 12.9);
+
+    tl.fromTo("#s02-item-2", { opacity: 0, x: 18 }, { opacity: 1, x: 0, duration: 0.7, ease: "power3.out" }, 21.8);
+
+    tl.fromTo("#s02-99", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" }, 27.3);
+    const s02Score = { v: 0 };
+    const s02ScoreEl = document.querySelector("#s02-99");
+    tl.fromTo(s02Score, { v: 0 }, { v: 99, duration: 2.0, ease: "power2.out", onUpdate: function () { s02ScoreEl.textContent = String(Math.round(s02Score.v)); } }, 27.3);
+    tl.fromTo("#s02-99-label", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 29.4);
+
+    tl.fromTo("#s02-bottom", { opacity: 0, y: 22 }, { opacity: 1, y: 0, duration: 0.8, ease: "power3.out" }, 40.0);
+    window.__timelines["s02"] = tl;
+  </script>
+</template>

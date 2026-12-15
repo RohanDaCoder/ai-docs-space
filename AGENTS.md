@@ -61,6 +61,9 @@ bun run tts -- init <episode-id> <cut>
 bun run tts -- check <episode-id> <cut>
 bun run thumbnail -- scaffold <episode-id> <cut>
 bun run thumbnail -- check <episode-id> <cut>
+bun run social -- prepare <episode-id>
+bun run social -- upload-youtube <episode-id>
+bun run captions -- <episode-id> <cut>
 bun run preview -- <project-dir> --background
 bun run qa -- <project-dir>
 bun run render -- <episode-id> <cut-dir> --quality draft

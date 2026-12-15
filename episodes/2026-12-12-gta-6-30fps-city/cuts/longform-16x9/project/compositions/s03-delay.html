@@ -1,0 +1,179 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: var(--ground);
+    }
+
+    #s03-inner {
+      position: absolute;
+      inset: 0;
+      padding: 120px 160px 140px;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: 34px;
+      transform-origin: center center;
+    }
+
+    #s03-kicker {
+      font-family: var(--mono);
+      font-weight: 500;
+      font-size: 28px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    #s03-dates {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+
+    #s03-date-left,
+    #s03-date-right {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    #s03-date-right {
+      text-align: right;
+    }
+
+    .s03-date {
+      font-family: var(--display);
+      font-weight: 400;
+      font-size: 76px;
+      line-height: 0.95;
+      letter-spacing: -0.03em;
+      color: var(--paper);
+    }
+
+    .s03-date-note {
+      font-family: var(--mono);
+      font-weight: 500;
+      font-size: 28px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--paper-muted);
+    }
+
+    #s03-line-wrap {
+      position: relative;
+      margin-top: 44px;
+      height: 26px;
+    }
+
+    #s03-line {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 12px;
+      height: 2px;
+      background: rgba(238, 234, 226, 0.2);
+    }
+
+    #s03-progress {
+      position: absolute;
+      left: 0;
+      top: 12px;
+      height: 2px;
+      width: 100%;
+      background: var(--accent);
+      transform-origin: left center;
+      transform: scaleX(0);
+    }
+
+    #s03-dot {
+      position: absolute;
+      left: 0;
+      top: 4px;
+      width: 18px;
+      height: 18px;
+      background: var(--accent);
+    }
+
+    #s03-gap {
+      text-align: center;
+      font-family: var(--mono);
+      font-weight: 500;
+      font-size: 28px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--paper-muted);
+      margin-top: 22px;
+    }
+
+    #s03-bottom {
+      font-family: var(--display);
+      font-weight: 400;
+      font-size: 50px;
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+      color: var(--paper);
+      border-top: 1px solid rgba(238, 234, 226, 0.2);
+      padding-top: 26px;
+      max-width: 1500px;
+    }
+#s03-plate{position:absolute;inset:-6%;overflow:hidden;}
+    #s03-plate img{width:100%;height:100%;object-fit:cover;filter:grayscale(75%) brightness(0.36) contrast(1.12);}
+    #s03-scrim{position:absolute;inset:0;background:linear-gradient(180deg, rgba(21,44,43,0.78), rgba(21,44,43,0.88) 72%, rgba(21,44,43,0.88));;}
+    .s03-tick{position:absolute;top:5px;width:2px;height:16px;background:var(--paper-muted);transform:translateX(-1px);}
+    .s03-tick:last-child{transform:translateX(-2px);}
+  </style>
+
+  <div id="root" data-composition-id="s03" data-width="1920" data-height="1080">
+    <div id="s03-plate" data-layout-ignore><img src="assets/img/slot2-controller.jpg" alt="" /></div>
+    <div id="s03-scrim" data-layout-ignore></div>
+    <div id="s03-inner">
+      <div id="s03-kicker">THE POLISH WINDOW</div>
+
+      <div id="s03-dates">
+        <div id="s03-date-left">
+          <div class="s03-date">26 MAY 2026</div>
+          <div class="s03-date-note">FIRST TARGET</div>
+        </div>
+        <div id="s03-date-right">
+          <div class="s03-date">19 NOV 2026</div>
+          <div class="s03-date-note">RELEASE</div>
+        </div>
+      </div>
+
+      <div id="s03-line-wrap">
+        <div id="s03-line" data-layout-ignore></div>
+        <div id="s03-progress" data-layout-ignore></div>
+        <div id="s03-dot" data-layout-ignore></div>
+        <div class="s03-tick" style="left:0%" data-layout-ignore></div>
+        <div class="s03-tick" style="left:25%" data-layout-ignore></div>
+        <div class="s03-tick" style="left:50%" data-layout-ignore></div>
+        <div class="s03-tick" style="left:75%" data-layout-ignore></div>
+        <div class="s03-tick" style="left:100%" data-layout-ignore></div>
+      </div>
+      <div id="s03-gap">26 MAY TO 19 NOV — THE POLISH WINDOW</div>
+
+      <div id="s03-bottom">A finished city, not a finished screenshot.</div>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+
+    tl.fromTo("#s03-plate", { scale: 1.02 }, { scale: 1.08, duration: 52.416, ease: "none" }, 0);
+    tl.fromTo("#s03-inner", { scale: 1 }, { scale: 1.02, duration: 52.416, ease: "none" }, 0);
+
+    tl.fromTo("#s03-kicker", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.6, ease: "power2.out" }, 0.2);
+    tl.fromTo("#s03-date-left", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.8, ease: "power3.out" }, 3.8);
+    tl.fromTo("#s03-date-right", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.8, ease: "power3.out" }, 9.3);
+    tl.fromTo("#s03-progress", { scaleX: 0 }, { scaleX: 1, duration: 12, ease: "power2.inOut" }, 0.8);
+    tl.fromTo("#s03-dot", { x: 0 }, { x: 1582, duration: 12, ease: "power2.inOut" }, 0.8);
+    tl.fromTo(".s03-tick", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power2.out", stagger: 2.9 }, 0.8);
+    tl.fromTo("#s03-gap", { opacity: 0 }, { opacity: 1, duration: 0.6, ease: "power2.out" }, 13.2);
+    tl.to("#s03-date-right", { scale: 1.04, duration: 0.8, ease: "power2.out" }, 16.4);
+    tl.to("#s03-date-right", { scale: 1, duration: 0.8, ease: "power2.inOut" }, 17.4);
+    tl.fromTo("#s03-bottom", { opacity: 0, y: 22 }, { opacity: 1, y: 0, duration: 0.8, ease: "power3.out" }, 33.3);
+    window.__timelines["s03"] = tl;
+  </script>
+</template>

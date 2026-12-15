@@ -11,6 +11,15 @@ export interface VoiceStyle {
   instruction: string;
 }
 
+export const TTS_STUDIO_URL =
+  "https://aistudio.google.com/generate-speech?model=gemini-3.8-flash-tts";
+
+export const CUSTOM_STYLE = {
+  id: "custom",
+  label: "Custom",
+  instruction: "custom: <tone, mood, pace>",
+} as const;
+
 export const VOICE_STYLES: VoiceStyle[] = [
   { id: "whisper", label: "Whisper", instruction: "whisper quietly" },
   { id: "friendly", label: "Friendly", instruction: "Warm and neutral delivery with micro-pauses" },

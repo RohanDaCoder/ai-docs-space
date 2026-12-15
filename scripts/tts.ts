@@ -1,9 +1,13 @@
 import {
+  ROOT,
+  absolutePath,
   die,
+  dirName,
   ensureDir,
   episodeDir,
   exists,
   joinPath,
+  listDir,
   listFiles,
   log,
   parseArgs,
@@ -15,12 +19,16 @@ import {
   type Flags,
 } from "./lib.ts";
 import {
+  CUSTOM_STYLE,
+  EXPRESSIONS,
+  TTS_STUDIO_URL,
   VOICE_STYLES,
   countWords,
   inlineExpressions,
   isExpression,
   normalizeExpression,
   parseFrontMatter,
+  styleInstruction,
   validVoiceStyle,
 } from "./spec.ts";
 
@@ -223,6 +231,95 @@ function renderCues(
   return `${lines.join("\n")}\n`;
 }
 
+interface CueView {
+  id: string;
+  section: string;
+  audio: string;
+  style: string;
+  expression: string;
+  displayStyle: string;
+  tone: string;
+  words: number;
+  text: string;
+}
+
+function cueView(cue: Cue): CueView {
+  const style = cue.style.trim();
+  const instruction = styleInstruction(style);
+  const isCustom = style.toLowerCase().startsWith("custom:");
+  const label =
+    VOICE_STYLES.find((entry) => entry.id === style.toLowerCase())?.label ?? style;
+  const displayStyle = isCustom ? `Custom Tone: ${instruction}` : label;
+  const tone = isCustom ? instruction : label;
+  return {
+    id: cue.id,
+    section: cue.section,
+    audio: cue.audio,
+    style,
+    expression: cue.expression.trim() || "none",
+    displayStyle,
+    tone,
+    words: countWords(cue.text),
+    text: cue.text,
+  };
+}
+
+export interface CopyHtmlOptions {
+  episode: string;
+  cut: string;
+  language: string;
+  status: string;
+  cues: Cue[];
+  ttsUrl?: string;
+  template: string;
+}
+
+export function renderHtml(options: CopyHtmlOptions): string {
+  const { episode, cut, language, status, cues, template } = options;
+  const ttsUrl = options.ttsUrl ?? TTS_STUDIO_URL;
+  const views = cues.map(cueView);
+
+  const data = {
+    episode,
+    cut,
+    language,
+    status,
+    cueCount: views.length,
+    ttsUrl,
+    instructions: [
+      "Copy the dialogue using the first button on each cue card.",
+      "Paste it into the TTS engine, and apply the style and expression shown on the card. For a custom: ... style, use Copy tone to copy the custom instruction.",
+      "Save the audio as the shown filename under project/assets/vo/.",
+      "Tick Done on each card. When every cue is done, set status: ready in cues.md.",
+      `Run bun run tts -- check ${episode} ${cut} --release.`,
+    ],
+    styles: VOICE_STYLES,
+    customStyle: CUSTOM_STYLE,
+    expressions: EXPRESSIONS,
+    cues: views.map((view) => ({
+      id: view.id,
+      section: view.section,
+      audio: view.audio,
+      style: view.style,
+      displayStyle: view.displayStyle,
+      tone: view.tone,
+      expression: view.expression,
+      words: view.words,
+      text: view.text,
+    })),
+  };
+
+  const serialized = JSON.stringify(data).replace(/</g, "\\u003c");
+  const token = "__TTS_DATA_JSON__";
+  const parts = template.split(token);
+  if (parts.length !== 2) {
+    throw new Error(
+      `tts-copy template must contain exactly one ${token} placeholder (found ${parts.length - 1})`,
+    );
+  }
+  return parts.join(serialized);
+}
+
 function ttsReadme(episode: string, cut: string): string {
   return `# TTS conversion — ${episode} / ${cut}
 
@@ -283,11 +380,17 @@ async function cmdInit(positional: string[], flags: Flags): Promise<void> {
   for (const block of blocks) {
     for (const text of cueTexts(block.text)) {
       const id = `s${String(cues.length + 1).padStart(3, "0")}`;
+      const inline = inlineExpressions(text);
+      const cueExpression = inline[0]
+        ? `<${inline[0]}>`
+        : expression === "none"
+          ? "none"
+          : `<${expression}>`;
       cues.push({
         id,
         audio: `${id}_${language}.${format}`,
         style,
-        expression: expression === "none" ? "none" : `<${expression}>`,
+        expression: cueExpression,
         section: block.section,
         text,
       });
@@ -421,10 +524,111 @@ async function cmdCheck(positional: string[], flags: Flags): Promise<void> {
   log(`tts     ${episode}/${cut}  ${result.cues.length} cue(s)  ${result.status}  ok`);
 }
 
+function openFile(path: string): void {
+  const args: string[] =
+    process.platform === "win32"
+      ? ["cmd", "/c", "start", "", path]
+      : process.platform === "darwin"
+        ? ["open", path]
+        : ["xdg-open", path];
+  try {
+    const child = Bun.spawn(args, { stdin: "ignore", stdout: "ignore", stderr: "ignore", detached: true });
+    child.unref();
+  } catch {
+    warn(`could not open ${path}`);
+  }
+}
+
+async function writeCopyHtml(
+  episode: string,
+  cut: string,
+  outputOverride: string | undefined,
+  open: boolean,
+  template: string,
+): Promise<boolean> {
+  const dir = await cutDirectory(episode, cut);
+  const cuesPath = joinPath(dir, "tts", "cues.md");
+  if (!(await exists(cuesPath))) {
+    die(`cue sheet not found: ${cuesPath} (run bun run tts -- init ${episode} ${cut})`);
+  }
+
+  const markdown = await readText(cuesPath);
+  const front = parseFrontMatter(markdown);
+  const status = (front.status || "draft").trim().toLowerCase();
+  if (status === "silent") {
+    log(`tts     ${episode}/${cut} silent, nothing to copy`);
+    return false;
+  }
+
+  const cues = parseCues(markdown);
+  if (!cues.length) die(`no cues found in ${cuesPath}`);
+
+  const check = await checkCues(dir);
+  for (const warning of check.warnings) warn(warning);
+  for (const error of check.errors) warn(error);
+
+  const language = front.language?.trim() || "unknown";
+  const html = renderHtml({ episode, cut, language, status, cues, template });
+  const output = outputOverride ? absolutePath(outputOverride) : joinPath(dir, "tts", "copy.html");
+  await ensureDir(dirName(output));
+  await writeText(output, html);
+  log(`tts     ${episode}/${cut}  ${cues.length} cue(s) -> ${output}`);
+
+  if (open) openFile(output);
+  return true;
+}
+
+async function cmdHtml(positional: string[], flags: Flags): Promise<void> {
+  const episode = positional[0];
+  const cut = positional[1];
+  if (!episode || !cut) {
+    die("usage: bun run tts -- html <episode-id> <cut|all> [--output <path>] [--open]");
+  }
+
+  const open = flags.open === true || flags.open === "true";
+  let output: string | undefined;
+  if (flags.output !== undefined) {
+    if (typeof flags.output !== "string") die("--output requires a path");
+    output = flags.output;
+  }
+
+  const templatePath = joinPath(ROOT, "templates", "tts-copy.html");
+  if (!(await exists(templatePath))) {
+    die(`TTS copy template not found: ${templatePath}`);
+  }
+  const template = await readText(templatePath);
+  if (!template.trim()) die(`TTS copy template is empty: ${templatePath}`);
+
+  if (cut === "all") {
+    if (output) die("--output is only supported for a single cut, not all");
+    const cutsDir = joinPath(await episodeDir(episode), "cuts");
+    if (!(await exists(cutsDir))) {
+      warn(`no cuts directory under ${episode}`);
+      return;
+    }
+    let found = 0;
+    for (const name of listDir(cutsDir).sort()) {
+      const cutDir = joinPath(cutsDir, name);
+      if (!(await exists(joinPath(cutDir, "tts", "cues.md")))) continue;
+      if (!(await exists(joinPath(cutDir, "cut.json")))) {
+        warn(`skipping ${name}: no cut.json`);
+        continue;
+      }
+      found += 1;
+      await writeCopyHtml(episode, name, undefined, open, template);
+    }
+    if (!found) warn(`no cuts with tts/cues.md under ${episode}`);
+    return;
+  }
+
+  await writeCopyHtml(episode, cut, output, open, template);
+}
+
 if (import.meta.main) {
   const { positional, flags } = parseArgs(process.argv.slice(2));
   const command = positional[0] || "check";
   if (command === "init") await cmdInit(positional.slice(1), flags);
   else if (command === "check") await cmdCheck(positional.slice(1), flags);
-  else die("usage: bun run tts -- init|check <episode-id> <cut>");
+  else if (command === "html") await cmdHtml(positional.slice(1), flags);
+  else die("usage: bun run tts -- init|check|html <episode-id> <cut>");
 }

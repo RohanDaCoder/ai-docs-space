@@ -1,0 +1,19 @@
+{
+  "id": "2026-12-12-gta-6-30fps-city",
+  "title": "GTA 6: The 30fps City",
+  "createdAt": "2026-12-12T09:23:33.134Z",
+  "language": "en",
+  "preset": "botanical-archive",
+  "cuts": [
+    {
+      "id": "longform-16x9",
+      "type": "longform",
+      "preset": "botanical-archive"
+    },
+    {
+      "id": "short-01-9x16",
+      "type": "short",
+      "preset": "signal-dark"
+    }
+  ]
+}

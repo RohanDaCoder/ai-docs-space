@@ -1,0 +1,233 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: var(--ground);
+    }
+
+    #s07-inner {
+      position: absolute;
+      inset: 0;
+      padding: 120px 160px 140px;
+      display: grid;
+      grid-template-columns: 0.9fr 1.1fr;
+      grid-template-rows: 1fr auto;
+      gap: 36px 80px;
+      transform-origin: center center;
+    }
+
+    #s07-left {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 14px;
+    }
+
+    #s07-33 {
+      font-family: var(--display);
+      font-weight: 400;
+      font-size: 180px;
+      line-height: 0.86;
+      letter-spacing: -0.04em;
+      color: var(--paper);
+    }
+
+    #s07-33-label {
+      font-family: var(--mono);
+      font-weight: 500;
+      font-size: 28px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    #s07-16 {
+      font-family: var(--display);
+      font-weight: 400;
+      font-size: 120px;
+      line-height: 0.9;
+      letter-spacing: -0.03em;
+      color: var(--paper-muted);
+      margin-top: 16px;
+    }
+
+    #s07-16-label {
+      font-family: var(--mono);
+      font-weight: 500;
+      font-size: 28px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--paper-muted);
+    }
+
+    #s07-bars {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 42px;
+    }
+
+    .s07-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .s07-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 24px;
+    }
+
+    .s07-label {
+      font-family: var(--mono);
+      font-weight: 500;
+      font-size: 28px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--paper);
+    }
+
+    .s07-value {
+      font-family: var(--mono);
+      font-weight: 500;
+      font-size: 28px;
+      letter-spacing: 0.06em;
+      color: var(--paper-muted);
+    }
+
+    .s07-bar {
+      position: relative;
+      width: 100%;
+      height: 30px;
+      background: rgba(238, 234, 226, 0.08);
+    }
+
+    .s07-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      height: 100%;
+      width: var(--w);
+      background: var(--paper);
+      transform-origin: left center;
+      transform: scaleX(0);
+    }
+
+    .s07-fill-accent {
+      background: var(--accent);
+    }
+
+    #s07-bottom-band {
+      grid-column: 1 / -1;
+      border-top: 1px solid rgba(238, 234, 226, 0.2);
+      padding-top: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    #s07-series {
+      font-family: var(--mono);
+      font-weight: 500;
+      font-size: 28px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent-secondary);
+    }
+
+    #s07-bottom {
+      font-family: var(--display);
+      font-weight: 400;
+      font-size: 46px;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      color: var(--paper);
+      max-width: 1500px;
+    }
+#s07-plate{position:absolute;top:-6%;bottom:-6%;right:-4%;width:46%;overflow:hidden;}
+    #s07-plate img{width:100%;height:100%;object-fit:cover;filter:grayscale(60%) brightness(0.60) contrast(1.08);}
+    #s07-scrim{position:absolute;inset:0;background:linear-gradient(90deg, rgba(21,44,43,1) 52%, rgba(21,44,43,0.58) 78%, rgba(21,44,43,0.40) 100%), linear-gradient(0deg, rgba(21,44,43,0.88), rgba(21,44,43,0) 38%);}
+    #s07-gauge{position:relative;width:300px;height:132px;margin-top:18px;}
+    #s07-gauge-arc{position:absolute;left:0;top:0;width:300px;height:150px;border:2px solid rgba(238,234,226,0.35);border-bottom:none;border-radius:150px 150px 0 0;}
+    #s07-needle{position:absolute;left:148px;bottom:22px;width:4px;height:112px;background:var(--accent);transform-origin:center bottom;transform:rotate(-70deg);}
+    #s07-gauge-hub{position:absolute;left:140px;bottom:14px;width:20px;height:20px;border-radius:50%;background:var(--paper);}
+    #s07-gauge-label{position:absolute;left:0;right:0;bottom:-6px;text-align:center;font-family:var(--mono);font-weight:500;font-size:24px;letter-spacing:0.12em;color:var(--paper-muted);}
+  </style>
+
+  <div id="root" data-composition-id="s07" data-width="1920" data-height="1080">
+    <div id="s07-plate" data-layout-ignore><img src="assets/img/slot5-data-center.jpg" alt="" /></div>
+    <div id="s07-scrim" data-layout-ignore></div>
+    <div id="s07-inner">
+      <div id="s07-left">
+        <div id="s07-33">0.0</div>
+        <div id="s07-33-label">MS — 30 FPS</div>
+        <div id="s07-16">0.0</div>
+        <div id="s07-16-label">MS — 60 FPS</div>
+        <div id="s07-gauge" data-layout-ignore>
+          <div id="s07-gauge-arc"></div>
+          <div id="s07-needle"></div>
+          <div id="s07-gauge-hub"></div>
+          <div id="s07-gauge-label">30 FPS TARGET</div>
+        </div>
+      </div>
+
+      <div id="s07-bars">
+        <div class="s07-group">
+          <div class="s07-label-row">
+            <div class="s07-label">30 FPS</div>
+            <div class="s07-value">33.3 MS</div>
+          </div>
+          <div class="s07-bar"><div class="s07-fill s07-fill-accent" id="s07-fill-30" style="--w: 100%"></div></div>
+        </div>
+        <div class="s07-group">
+          <div class="s07-label-row">
+            <div class="s07-label">60 FPS</div>
+            <div class="s07-value">16.7 MS</div>
+          </div>
+          <div class="s07-bar"><div class="s07-fill" id="s07-fill-60" style="--w: 50%"></div></div>
+        </div>
+      </div>
+
+      <div id="s07-bottom-band">
+        <div id="s07-series">SERIES S: 720p → 1080p, FSR 4, MID-20s FPS</div>
+        <div id="s07-bottom">The budget is not a bug. It is the bill.</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+
+    tl.fromTo("#s07-plate", { scale: 1.02 }, { scale: 1.08, duration: 72.84, ease: "none" }, 0);
+    tl.fromTo("#s07-inner", { scale: 1 }, { scale: 1.02, duration: 72.84, ease: "none" }, 0);
+
+    tl.fromTo("#s07-33", { opacity: 0, filter: "blur(10px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.9, ease: "power3.out" }, 3.6);
+    const s07Ms33 = { v: 0 };
+    const s07Ms33El = document.querySelector("#s07-33");
+    tl.fromTo(s07Ms33, { v: 0 }, { v: 33.3, duration: 2.2, ease: "power2.out", onUpdate: function () { s07Ms33El.textContent = s07Ms33.v.toFixed(1); } }, 3.6);
+    tl.fromTo("#s07-33-label", { opacity: 0, x: -10 }, { opacity: 1, x: 0, duration: 0.6, ease: "power2.out" }, 5.9);
+    tl.fromTo("#s07-fill-30", { scaleX: 0 }, { scaleX: 1, duration: 2.2, ease: "power3.out" }, 3.6);
+
+    tl.fromTo("#s07-16", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" }, 9.3);
+    const s07Ms16 = { v: 0 };
+    const s07Ms16El = document.querySelector("#s07-16");
+    tl.fromTo(s07Ms16, { v: 0 }, { v: 16.7, duration: 2.0, ease: "power2.out", onUpdate: function () { s07Ms16El.textContent = s07Ms16.v.toFixed(1); } }, 9.3);
+    tl.fromTo("#s07-16-label", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 11.4);
+    tl.fromTo("#s07-fill-60", { scaleX: 0 }, { scaleX: 1, duration: 2.0, ease: "power3.out" }, 9.3);
+
+    tl.fromTo("#s07-needle", { opacity: 0, rotation: -70 }, { opacity: 1, rotation: 38, duration: 3.0, ease: "power2.out" }, 15.0);
+    tl.fromTo("#s07-gauge-label", { opacity: 0 }, { opacity: 1, duration: 0.6 }, 15.2);
+    tl.fromTo("#s07-gauge-arc", { opacity: 0 }, { opacity: 1, duration: 0.6 }, 15.0);
+    tl.fromTo("#s07-gauge-hub", { opacity: 0 }, { opacity: 1, duration: 0.6 }, 15.0);
+    tl.to("#s07-needle", { rotation: 44, duration: 1.2, ease: "power2.inOut" }, 49.3);
+    tl.to("#s07-needle", { rotation: 38, duration: 1.2, ease: "power2.inOut" }, 50.7);
+
+    tl.fromTo("#s07-series", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" }, 25.9);
+    tl.fromTo("#s07-bottom", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.8, ease: "power3.out" }, 65.5);
+    window.__timelines["s07"] = tl;
+  </script>
+</template>

@@ -69,6 +69,7 @@ Public-repo GitHub Actions minutes, Releases, edge-tts, public-domain/CC assets,
 | `docs/voices.md` | TTS verification and voice registry |
 | `docs/tts.md` | cue sheet, styles, expression tags |
 | `docs/thumbnails.md` | image prompt anatomy and ratios |
+| `docs/first-run.md` | a worked walkthrough of the first episode, with commands and fixes |
 
 ## License
 

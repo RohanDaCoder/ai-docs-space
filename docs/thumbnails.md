@@ -51,6 +51,23 @@ HDR halos.
   inspects the output.
 - **Alt text is required.** Describe what is visible, not the episode's argument.
 
+## A/B variants
+
+For the long-form cut, YouTube Studio can test up to 3 titles and/or thumbnails (desktop
+only; Shorts are excluded by YouTube). The single-thumbnail workflow above stays the
+default; A/B is an optional publish-time overlay on top of it.
+
+- **Variants:** control plus challengers, each changing exactly one variable: subject
+  crop, accent colour, or title wording (use the 3–5 title options already required in
+  `docs/platform-specs.md`). Too-similar variants run longer and often end inconclusive.
+- **Export size:** upload at least 1920 px wide, preferably a 3840x2160 master. Never
+  upload below 1280 wide: YouTube downscales all variants to 480p in that case.
+- **Run and judge:** run the test in desktop Studio for the full ~2 weeks and judge by
+  watch-time share (Winner / Performed Same / Inconclusive), not CTR alone. Changing a
+  title or thumbnail mid-test stops it.
+- **Record:** write the outcome (variant, variable changed, result) in the episode
+  retro Audience results table.
+
 ## Agent workflow
 
 ```bash
@@ -103,6 +120,30 @@ Editorial short-form cover for "Plassey 1757", 9:16. A weathered Bengali ledger 
 
 The vertical crop changes the composition, not the story: the page moves low, the title space
 moves high, and the thread gives the eye a vertical path that survives the platform interface.
+
+## Paste page (local server)
+
+```bash
+bun run thumbnail -- serve <episode-id>            # http://localhost:4178 (--port, --no-open)
+```
+
+A local Bun server page for the operator's image generator loop:
+
+1. Copy a cut's prompt from the page (or `bun run thumbnail -- prompt`).
+2. Generate the image externally; copy it to the clipboard.
+3. Back in the page: **Paste Image** (or Ctrl+V), preview, then **Confirm Save**.
+   The server writes the image to the cut's `image:` path (default
+   `assets/img/thumbnail.<ext>` relative to the cut dir, extension follows the real
+   format), flips `status: ready`, and serves the saved file back for preview.
+4. Optionally edit the prompt text before saving and/or add feedback — a changed
+   prompt or any feedback is appended to `episodes/<id>/social/thumbnail-feedback.md`
+   for the next generation round. The stored `thumbnail.md` prompt is not rewritten.
+
+Binds to 127.0.0.1 only; the episode is fixed at startup and cuts are allowlisted.
+The server closes itself automatically once every cut of the episode has a saved
+image (the save response carries `serverClosing: true`), so the loop is: agent
+gives prompts and starts the server, operator iterates in the image generator and
+pastes each keeper, server exits when the last cut is saved.
 
 ## Validation
 

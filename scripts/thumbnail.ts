@@ -5,11 +5,14 @@ import {
   episodeDir,
   exists,
   joinPath,
+  listDir,
   log,
+  nowIso,
   parseArgs,
   readJson,
   readText,
   relativeToRoot,
+  warn,
   writeText,
   type Flags,
 } from "./lib.ts";
@@ -20,6 +23,7 @@ import {
   thumbnailFormat,
   type ThumbnailFormat,
 } from "./spec.ts";
+import { sniffImageMime } from "./social.ts";
 
 interface CutMeta {
   id?: string;
@@ -305,11 +309,222 @@ async function cmdPrompt(positional: string[], flags: Flags): Promise<void> {
   process.stdout.write(`${prompt}\n\nNegative prompt: ${negative}\n`);
 }
 
+interface ThumbCutData {
+  id: string;
+  cutDir: string;
+  ratio: string;
+  size: string;
+  title: string;
+  status: string;
+  image: string;
+  hasImage: boolean;
+  prompt: string;
+  negative: string;
+}
+
+async function loadThumbCuts(epDir: string): Promise<ThumbCutData[]> {
+  const cutsRoot = joinPath(epDir, "cuts");
+  const out: ThumbCutData[] = [];
+  if (!(await exists(cutsRoot))) return out;
+  for (const id of listDir(cutsRoot).sort()) {
+    const cutDir = joinPath(cutsRoot, id);
+    const mdPath = joinPath(cutDir, "thumbnail.md");
+    if (!(await exists(mdPath))) continue;
+    const markdown = await readText(mdPath);
+    const front = parseFrontMatter(markdown);
+    const image = front.image ?? "";
+    out.push({
+      id,
+      cutDir,
+      ratio: front.ratio ?? "",
+      size: front.size ?? "",
+      title: front.title ?? "",
+      status: (front.status ?? "draft").toLowerCase(),
+      image,
+      hasImage: Boolean(image) && (await exists(joinPath(cutDir, image))),
+      prompt: sectionBody(markdown, "Prompt"),
+      negative: sectionBody(markdown, "Negative prompt"),
+    });
+  }
+  return out;
+}
+
+function extForMime(mime: string): string {
+  if (mime === "image/jpeg") return "jpg";
+  if (mime === "image/png") return "png";
+  if (mime === "image/webp") return "webp";
+  if (mime === "image/gif") return "gif";
+  return "jpg";
+}
+
+export async function cmdServe(positional: string[], flags: Flags): Promise<void> {
+  const episode = positional[0];
+  if (!episode) die("usage: bun run thumbnail -- serve <episode-id> [--port 4178] [--no-open]");
+  const epDir = await episodeDir(episode);
+  const templatePath = joinPath(ROOT, "templates", "thumbnail-paste.html");
+  const template = await readText(templatePath);
+  if (!template.includes("__THUMB_DATA_JSON__")) {
+    die(`missing __THUMB_DATA_JSON__ placeholder in ${templatePath}`);
+  }
+  const port = flags.port ? Number(flags.port) : 4178;
+  if (!Number.isInteger(port) || port < 1 || port > 65535) die(`invalid --port: ${String(flags.port)}`);
+
+  const publicCuts = (cuts: ThumbCutData[]) =>
+    cuts.map((cut) => ({
+      id: cut.id,
+      ratio: cut.ratio,
+      size: cut.size,
+      title: cut.title,
+      status: cut.status,
+      image: cut.image,
+      hasImage: cut.hasImage,
+      prompt: cut.prompt,
+      negative: cut.negative,
+    }));
+
+  let server: ReturnType<typeof Bun.serve> | undefined;
+
+  const saveCut = async (
+    cutId: string,
+    body: { image?: unknown; prompt?: unknown; feedback?: unknown },
+  ): Promise<Response> => {
+    const cuts = await loadThumbCuts(epDir);
+    const cut = cuts.find((entry) => entry.id === cutId);
+    if (!cut) return Response.json({ error: `unknown cut ${cutId}` }, { status: 400 });
+
+    const dataUrl = typeof body.image === "string" ? body.image : "";
+    const comma = dataUrl.indexOf(",");
+    if (!dataUrl.startsWith("data:image/") || comma === -1) {
+      return Response.json({ error: "image must be an image data URL" }, { status: 400 });
+    }
+    let bytes: Uint8Array;
+    try {
+      bytes = Uint8Array.fromBase64(dataUrl.slice(comma + 1));
+    } catch {
+      return Response.json({ error: "image data is not valid base64" }, { status: 400 });
+    }
+    if (bytes.length === 0) return Response.json({ error: "image is empty" }, { status: 400 });
+    if (bytes.length > 25 * 1024 * 1024) {
+      return Response.json({ error: "image exceeds the 25 MB cap" }, { status: 413 });
+    }
+    const mime = sniffImageMime(bytes);
+    if (!mime) {
+      return Response.json({ error: "unsupported image format (JPEG or PNG expected)" }, { status: 400 });
+    }
+
+    const targetName = `thumbnail.${extForMime(mime)}`;
+    const imgDir = joinPath(cut.cutDir, "assets", "img");
+    await ensureDir(imgDir);
+    await Bun.write(joinPath(imgDir, targetName), bytes);
+
+    const mdPath = joinPath(cut.cutDir, "thumbnail.md");
+    let markdown = await readText(mdPath);
+    const newImage = `assets/img/${targetName}`;
+    if (/^image:.*$/m.test(markdown)) markdown = markdown.replace(/^image:.*$/m, `image: "${newImage}"`);
+    if (/^status:.*$/m.test(markdown)) markdown = markdown.replace(/^status:.*$/m, "status: ready");
+    await writeText(mdPath, markdown);
+
+    const prompt = typeof body.prompt === "string" ? body.prompt.trim() : "";
+    const feedback = typeof body.feedback === "string" ? body.feedback.trim() : "";
+    const promptChanged = prompt.length > 0 && prompt !== cut.prompt.trim();
+    if (promptChanged || feedback) {
+      const socialDir = joinPath(epDir, "social");
+      await ensureDir(socialDir);
+      const fbPath = joinPath(socialDir, "thumbnail-feedback.md");
+      const existing = (await exists(fbPath)) ? await readText(fbPath) : `# Thumbnail feedback — ${episode}\n`;
+      const entry =
+        `\n## ${nowIso()} — ${cut.id}\n\n` +
+        (promptChanged ? `### Prompt used\n\n${prompt}\n` : "") +
+        (feedback ? `### Feedback\n\n${feedback}\n` : "");
+      await writeText(fbPath, existing.endsWith("\n") ? `${existing}${entry}` : `${existing}\n${entry}`);
+    }
+
+    const after = await loadThumbCuts(epDir);
+    const allSaved = after.length > 0 && after.every((entry) => entry.hasImage);
+    if (allSaved) {
+      log("all cuts have images — closing thumbnail server");
+      setTimeout(() => {
+        try {
+          server?.stop(true);
+        } catch {
+          // already stopped
+        }
+        process.exit(0);
+      }, 600);
+    }
+    return Response.json({
+      ok: true,
+      file: newImage,
+      bytes: bytes.length,
+      format: extForMime(mime),
+      status: "ready",
+      serverClosing: allSaved,
+    });
+  };
+
+  try {
+    server = Bun.serve({
+      hostname: "127.0.0.1",
+      port,
+      async fetch(req) {
+        const url = new URL(req.url);
+        if (req.method === "GET" && url.pathname === "/") {
+          const payload = { episode, cuts: publicCuts(await loadThumbCuts(epDir)) };
+          const json = JSON.stringify(payload).replace(/</g, "\\u003c");
+          return new Response(template.replace("__THUMB_DATA_JSON__", () => json), {
+            headers: { "Content-Type": "text/html; charset=utf-8" },
+          });
+        }
+        const thumbMatch = url.pathname.match(/^\/thumb\/([^/]+)$/);
+        if (req.method === "GET" && thumbMatch) {
+          const cutId = decodeURIComponent(thumbMatch[1]!);
+          const cut = (await loadThumbCuts(epDir)).find((entry) => entry.id === cutId);
+          if (!cut?.hasImage) return Response.json({ error: "no saved image" }, { status: 404 });
+          return new Response(Bun.file(joinPath(cut.cutDir, cut.image)));
+        }
+        const saveMatch = url.pathname.match(/^\/save\/([^/]+)$/);
+        if (req.method === "POST" && saveMatch) {
+          let body: { image?: unknown; prompt?: unknown; feedback?: unknown };
+          try {
+            body = (await req.json()) as { image?: unknown; prompt?: unknown; feedback?: unknown };
+          } catch {
+            return Response.json({ error: "invalid JSON body" }, { status: 400 });
+          }
+          return saveCut(decodeURIComponent(saveMatch[1]!), body);
+        }
+        return new Response("not found", { status: 404 });
+      },
+    });
+  } catch (error) {
+    die(`could not bind 127.0.0.1:${port} (${error instanceof Error ? error.message : String(error)}); try --port <free-port>`);
+  }
+
+  const url = `http://localhost:${server.port}`;
+  log(`thumbnail server ${url}  episode ${episode}`);
+  log("Paste Image or Ctrl+V in the page, then Confirm Save. Ctrl+C to stop.");
+  if (flags.open !== false) {
+    const opener =
+      process.platform === "win32"
+        ? ["cmd", "/c", "start", "", url]
+        : process.platform === "darwin"
+          ? ["open", url]
+          : ["xdg-open", url];
+    try {
+      const child = Bun.spawn(opener, { stdin: "ignore", stdout: "ignore", stderr: "ignore" });
+      child.unref();
+    } catch {
+      warn(`could not open browser; visit ${url}`);
+    }
+  }
+  await new Promise<void>(() => {});
+}
+
 if (import.meta.main) {
   const { positional, flags } = parseArgs(process.argv.slice(2));
   const command = positional[0];
   if (command === "scaffold") await cmdScaffold(positional.slice(1), flags);
   else if (command === "check") await cmdCheck(positional.slice(1), flags);
   else if (command === "prompt") await cmdPrompt(positional.slice(1), flags);
-  else die("usage: bun run thumbnail -- scaffold|check|prompt <episode-id> <cut>");
+  else if (command === "serve") await cmdServe(positional.slice(1), flags);
+  else die("usage: bun run thumbnail -- scaffold|check|prompt <episode-id> <cut> | serve <episode-id> [--port 4178] [--no-open]");
 }

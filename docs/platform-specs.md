@@ -66,8 +66,10 @@ Each release includes a package:
 - title options (3–5)
 - description with chapter timestamps
 - credits table copied from `credits.md`
-- thumbnail
+- thumbnail (long-form: up to 3 A/B variants, see `docs/thumbnails.md` §A/B variants)
 - language and audience
+
+Upload preparation and YouTube publishing live in `docs/social.md` (`bun run social`).
 
 ## Verification
 

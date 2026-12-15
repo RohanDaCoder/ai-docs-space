@@ -1,0 +1,211 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: var(--ground);
+    }
+
+    #s05-inner {
+      position: absolute;
+      inset: 0;
+      padding: 120px 160px 140px;
+      display: grid;
+      grid-template-columns: 0.9fr 1.1fr;
+      grid-template-rows: 1fr auto;
+      gap: 36px 80px;
+      transform-origin: center center;
+    }
+
+    #s05-left {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 18px;
+    }
+
+    #s05-title {
+      font-family: var(--display);
+      font-weight: 400;
+      font-size: 130px;
+      line-height: 0.9;
+      letter-spacing: -0.04em;
+      color: var(--paper);
+    }
+
+    #s05-sub {
+      font-family: var(--mono);
+      font-weight: 500;
+      font-size: 28px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    #s05-rtgi {
+      font-family: var(--display);
+      font-weight: 400;
+      font-size: 38px;
+      line-height: 1.15;
+      color: var(--paper);
+      margin-top: 12px;
+    }
+
+    #s05-rtgi-sub {
+      font-family: var(--mono);
+      font-weight: 500;
+      font-size: 28px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--paper-muted);
+    }
+
+    #s05-pro {
+      font-family: var(--mono);
+      font-weight: 500;
+      font-size: 28px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent-secondary);
+      margin-top: 8px;
+    }
+
+    #s05-right {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    #s05-svg {
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+    }
+
+    #s05-schematic {
+      font-family: var(--mono);
+      font-weight: 500;
+      font-size: 28px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--paper-muted);
+      text-align: right;
+    }
+
+    #s05-ladder {
+      grid-column: 1 / -1;
+      border-top: 1px solid rgba(238, 234, 226, 0.2);
+      padding-top: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .s05-res {
+      display: flex;
+      align-items: baseline;
+      gap: 16px;
+      font-family: var(--display);
+      font-weight: 400;
+      font-size: 30px;
+      line-height: 1.2;
+      color: var(--paper);
+    }
+
+    .s05-res-note {
+      font-family: var(--mono);
+      font-weight: 500;
+      font-size: 28px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--paper-muted);
+    }
+#s05-plate{position:absolute;inset:-6%;overflow:hidden;}
+    #s05-plate img{width:100%;height:100%;object-fit:cover;filter:grayscale(40%) brightness(0.66) contrast(1.07) saturate(0.95);}
+    #s05-scrim{position:absolute;inset:0;background:linear-gradient(180deg, rgba(21,44,43,0.76), rgba(21,44,43,0.88) 72%, rgba(21,44,43,0.88));;}
+    .s05-beam{stroke-dasharray:100;stroke-dashoffset:100;}
+  </style>
+
+  <div id="root" data-composition-id="s05" data-width="1920" data-height="1080">
+    <div id="s05-plate" data-layout-ignore><img src="assets/img/slot4-gpu-chip.jpg" alt="" /></div>
+    <div id="s05-scrim" data-layout-ignore></div>
+    <div id="s05-inner" data-hold>
+      <div id="s05-left">
+        <div id="s05-title">RAGE</div>
+        <div id="s05-sub">ROCKSTAR ADVANCED GAME ENGINE</div>
+        <div id="s05-rtgi">RTGI + RT REFLECTIONS</div>
+        <div id="s05-rtgi-sub">EVERY CONSOLE</div>
+        <div id="s05-pro">PS5 PRO — RT SHADOWS</div>
+      </div>
+
+      <div id="s05-right">
+        <svg id="s05-svg" viewBox="0 0 900 600" data-layout-ignore>
+          <defs>
+            <marker id="s05-arrow" markerWidth="12" markerHeight="12" refX="9" refY="6" orient="auto">
+              <path d="M2,2 L10,6 L2,10 Z" fill="#d2f87a"></path>
+            </marker>
+          </defs>
+
+          <rect x="80" y="120" width="740" height="380" fill="none" stroke="#eeeae2" stroke-opacity="0.35" stroke-width="2"></rect>
+          <line x1="80" y1="380" x2="820" y2="380" stroke="#eeeae2" stroke-opacity="0.2" stroke-width="2"></line>
+
+          <rect x="600" y="180" width="180" height="160" fill="#1d3a38" stroke="#d2f87a" stroke-width="3"></rect>
+          <line x1="690" y1="180" x2="690" y2="340" stroke="#d2f87a" stroke-width="2"></line>
+          <line x1="600" y1="260" x2="780" y2="260" stroke="#d2f87a" stroke-width="2"></line>
+
+          <rect x="180" y="230" width="180" height="60" fill="none" stroke="#e0a33e" stroke-width="3"></rect>
+
+          <circle cx="860" cy="70" r="26" fill="#d2f87a"></circle>
+          <line x1="820" y1="70" x2="790" y2="70" stroke="#d2f87a" stroke-width="2"></line>
+          <line x1="860" y1="110" x2="860" y2="140" stroke="#d2f87a" stroke-width="2"></line>
+          <line x1="820" y1="110" x2="800" y2="130" stroke="#d2f87a" stroke-width="2"></line>
+
+          <path class="s05-beam" pathLength="100" d="M820,90 Q760,130 710,175" fill="none" stroke="#d2f87a" stroke-width="2" marker-end="url(#s05-arrow)"></path>
+          <path class="s05-beam" pathLength="100" d="M690,345 Q660,440 560,500" fill="none" stroke="#d2f87a" stroke-width="2" marker-end="url(#s05-arrow)"></path>
+          <path class="s05-beam" pathLength="100" d="M270,295 Q200,340 140,340" fill="none" stroke="#e0a33e" stroke-width="2" marker-end="url(#s05-arrow)"></path>
+          <path id="s05-bounce" class="s05-beam" pathLength="100" d="M560,505 Q420,470 400,120" fill="none" stroke="#eeeae2" stroke-opacity="0.6" stroke-width="2" marker-end="url(#s05-arrow)"></path>
+
+          <line id="s05-shimmer" x1="150" y1="496" x2="810" y2="496" stroke="#d2f87a" stroke-width="3" opacity="0.15"></line>
+          <circle cx="560" cy="505" r="6" fill="#d2f87a"></circle>
+          <circle cx="400" cy="120" r="6" fill="#eeeae2"></circle>
+          <circle cx="140" cy="340" r="6" fill="#e0a33e"></circle>
+        </svg>
+        <div id="s05-schematic">SCHEMATIC — RAY-TRACED LIGHT</div>
+      </div>
+
+      <div id="s05-ladder">
+        <div class="s05-res" id="s05-res-720">720p → 1080p <span class="s05-res-note">SERIES S, FSR 4</span></div>
+        <div class="s05-res" id="s05-res-1440">1440p → 4K <span class="s05-res-note">PS5 / PS5 PRO / SERIES X</span></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+
+    tl.fromTo("#s05-plate", { scale: 1.02 }, { scale: 1.08, duration: 119.856, ease: "none" }, 0);
+    tl.fromTo("#s05-inner", { scale: 1 }, { scale: 1.02, duration: 119.856, ease: "none" }, 0);
+
+    tl.fromTo("#s05-title", { opacity: 0, filter: "blur(10px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.9, ease: "power3.out" }, 4.6);
+    tl.fromTo("#s05-sub", { opacity: 0, x: -12 }, { opacity: 1, x: 0, duration: 0.6, ease: "power2.out" }, 5.2);
+    tl.fromTo("#s05-svg", { opacity: 0, scale: 0.98 }, { opacity: 1, scale: 1, duration: 1.0, ease: "power2.out" }, 16.0);
+    tl.fromTo("#s05-rtgi", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" }, 16.0);
+    tl.fromTo("#s05-rtgi-sub", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 23.3);
+
+    tl.fromTo(".s05-beam", { strokeDashoffset: 100 }, { strokeDashoffset: 0, duration: 2.4, ease: "power2.inOut", stagger: 6.5 }, 16.5);
+    tl.fromTo("#s05-bounce", { opacity: 0.35, x: 0 }, { opacity: 0.95, x: 5, duration: 30, ease: "none" }, 38.5);
+    tl.to("#s05-bounce", { opacity: 0.45, x: 0, duration: 30, ease: "none" }, 68.5);
+    tl.fromTo("#s05-shimmer", { opacity: 0.12 }, { opacity: 0.5, duration: 14, ease: "none" }, 45.0);
+    tl.to("#s05-shimmer", { opacity: 0.18, duration: 14, ease: "none" }, 59.0);
+    tl.to("#s05-shimmer", { opacity: 0.42, duration: 14, ease: "none" }, 92.0);
+
+    tl.fromTo("#s05-pro", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 45.5);
+    tl.fromTo("#s05-schematic", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 50.7);
+
+    tl.fromTo("#s05-res-720", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" }, 92.5);
+    tl.fromTo("#s05-res-1440", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" }, 71.5);
+    window.__timelines["s05"] = tl;
+  </script>
+</template>

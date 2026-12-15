@@ -1,0 +1,13 @@
+{
+  "id": "longform-16x9",
+  "episode": "2026-12-12-gta-6-30fps-city",
+  "type": "longform",
+  "aspect": "landscape",
+  "width": 1920,
+  "height": 1080,
+  "fps": 24,
+  "speed": 1.3,
+  "preset": "botanical-archive",
+  "language": "en",
+  "createdAt": "2026-12-12T09:23:33.139Z"
+}
