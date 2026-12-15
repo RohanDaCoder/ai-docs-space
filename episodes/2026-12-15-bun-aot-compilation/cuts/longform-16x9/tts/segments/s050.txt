@@ -1,0 +1,1 @@
+Bun says a two thousand three hundred module CLI reached its first prompt seventeen percent sooner.

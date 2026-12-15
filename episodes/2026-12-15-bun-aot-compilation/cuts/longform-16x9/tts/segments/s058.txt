@@ -1,0 +1,1 @@
+A dial appears for the JIT itself: startup code stays interpreted longer.

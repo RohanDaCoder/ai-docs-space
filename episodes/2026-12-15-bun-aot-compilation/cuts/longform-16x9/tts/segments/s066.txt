@@ -1,0 +1,1 @@
+AOT follows imports, type-checks TypeScript, <short pause> and stops the build on any error.

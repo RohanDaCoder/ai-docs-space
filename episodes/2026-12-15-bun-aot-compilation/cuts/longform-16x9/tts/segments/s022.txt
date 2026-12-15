@@ -1,0 +1,1 @@
+Parsing, interpreting, profiling, and tiering still happen on every launch.

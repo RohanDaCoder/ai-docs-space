@@ -1,0 +1,1 @@
+Every launch of a big JavaScript tool repeats the same tax.

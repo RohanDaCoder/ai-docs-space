@@ -65,7 +65,7 @@ them in the visual line instead.
 > Profiling drives every promotion, <short pause> and failed guesses bail back out.
 > Notice what the cache bought: <short pause> it skipped transpiling, nothing more.
 > Parsing, interpreting, profiling, and tiering still happen on every launch.
-> But stand-alone executables still pay it. Why?
+> But stand-alone executables still pay it, why?
 
 **Visual:** Pipeline SVG, left to right: `.ts file → transpile → .pile cache (hit/miss fork) → JSC parse → bytecode → LLInt → Baseline → DFG → FTL`. A content-hash key card ("same bytes in = same entry out") and a 4 KB threshold gauge animate with their sentences. Tier chips light in order. The final question holds on the full pipeline with the cheap steps struck through and the launch steps lit.
 
@@ -93,7 +93,7 @@ them in the visual line instead.
 > JavaScriptCore still parses it, <short pause> still bytecodes it, <short pause> still tiers it up.
 > Transpile moved earlier.
 > Compilation on launch did not.
-> Bytecode promises to remove the parse. What remains?
+> Bytecode promises to remove the parse, what remains?
 
 **Visual:** Sandwich SVG: runtime slab plus code slab closing into one executable. Cross-compile target chips (`bun-linux-x64`, `bun-linux-arm64`, `bun-windows-x64`, `bun-darwin-arm64`, musl variants) light as pills. A callout card shows `--compile-exec-argv="--smol --user-agent=<name>"`. Launch arrow beneath: `embedded JS → parse → bytecode → LLInt → JIT tiers`, with the JS layer labelled "readable text inside the binary".
 

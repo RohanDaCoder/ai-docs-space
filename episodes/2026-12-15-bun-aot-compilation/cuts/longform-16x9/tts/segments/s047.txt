@@ -1,0 +1,1 @@
+Bytecode travels across architectures, just never across Bun versions.

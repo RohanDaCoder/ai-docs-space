@@ -1,0 +1,1 @@
+The cache is global and content addressed: <short pause> identical bytes reuse one entry.

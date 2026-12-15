@@ -1,0 +1,1 @@
+Once the first screen is interactive, one call flips thresholds back to normal.

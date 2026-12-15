@@ -1,0 +1,1 @@
+Minify shrinks the bundle; <short pause> a compressed sourcemap keeps stack traces pointing home.

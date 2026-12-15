@@ -1,0 +1,1 @@
+<long pause> Anthropic reports forty-seven percent less memory on macOS and a fifty percent faster Linux start.

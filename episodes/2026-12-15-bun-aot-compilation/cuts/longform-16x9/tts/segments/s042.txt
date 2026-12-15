@@ -1,0 +1,1 @@
+Launch now decodes and links that bytecode, instead of parsing source first.

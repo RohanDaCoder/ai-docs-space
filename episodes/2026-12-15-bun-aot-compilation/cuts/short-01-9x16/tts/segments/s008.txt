@@ -1,0 +1,1 @@
+Unproven code takes guards, and untyped code can run slower.

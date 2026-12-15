@@ -1,0 +1,1 @@
+Every launch used to re-pay the tax: parse the code, interpret it, compile the hot parts.

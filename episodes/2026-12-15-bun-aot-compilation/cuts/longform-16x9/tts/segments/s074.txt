@@ -1,0 +1,1 @@
+Hot code generated from strings pays full interpreter price.

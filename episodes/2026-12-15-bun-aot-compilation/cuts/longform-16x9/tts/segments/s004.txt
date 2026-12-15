@@ -1,0 +1,1 @@
+Bun's new AOT compiler does that work once, <short pause> at build time.

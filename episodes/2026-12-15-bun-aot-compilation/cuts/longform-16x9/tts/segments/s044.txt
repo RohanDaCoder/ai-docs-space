@@ -1,0 +1,1 @@
+Bytecode is still not machine code, and the JIT still tiers on launch.

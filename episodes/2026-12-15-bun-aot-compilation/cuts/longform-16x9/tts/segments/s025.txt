@@ -1,0 +1,1 @@
+In May twenty twenty-three, Bun learned to staple the runtime to your program.

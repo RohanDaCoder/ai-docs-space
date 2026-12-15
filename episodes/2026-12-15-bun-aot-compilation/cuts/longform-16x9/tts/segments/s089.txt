@@ -1,0 +1,1 @@
+The compilation did not disappear; <short pause> it moved to build time and is paid exactly once.

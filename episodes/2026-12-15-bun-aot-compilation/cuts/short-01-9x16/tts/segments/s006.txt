@@ -1,0 +1,1 @@
+Types now only suggest: the compiler must prove each check away.

@@ -1,0 +1,1 @@
+Anthropic faced a fork: rewrite Claude Code in Rust, <short pause> or rewrite the compiler.

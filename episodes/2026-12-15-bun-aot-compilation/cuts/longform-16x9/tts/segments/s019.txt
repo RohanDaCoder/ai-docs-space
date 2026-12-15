@@ -1,0 +1,1 @@
+Hot functions graduate: Baseline first, then the optimizing DFG and FTL tiers.

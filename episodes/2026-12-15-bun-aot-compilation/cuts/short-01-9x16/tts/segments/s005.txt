@@ -1,0 +1,1 @@
+Bun AOT moves that work to build time, shipping native machine code with no JIT.
