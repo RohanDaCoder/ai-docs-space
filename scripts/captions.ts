@@ -84,6 +84,221 @@ export function stripExpressionTags(text: string): string {
   return text.replace(/<[^<>]+>/g, " ").replace(/\s+/g, " ").trim();
 }
 
+const UNIT_WORDS: Record<string, number> = {
+  zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9,
+};
+const TEEN_WORDS: Record<string, number> = {
+  ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14,
+  fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19,
+};
+const TENS_WORDS: Record<string, number> = {
+  twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90,
+};
+const SCALE_WORDS = new Set(["hundred", "thousand", "million", "billion"]);
+const NUMBER_WORDS = new Set([
+  ...Object.keys(UNIT_WORDS),
+  ...Object.keys(TEEN_WORDS),
+  ...Object.keys(TENS_WORDS),
+  ...SCALE_WORDS,
+]);
+
+interface DisplayToken {
+  raw: string;
+  prefix: string;
+  suffix: string;
+  subwords: string[];
+  numberish: boolean;
+}
+
+function splitDisplayToken(raw: string): DisplayToken {
+  const lead = raw.match(/^[^\p{L}\p{N}]*/u)?.[0] ?? "";
+  const rest = raw.slice(lead.length);
+  const trail = rest.match(/[^\p{L}\p{N}]*$/u)?.[0] ?? "";
+  const core = rest.slice(0, rest.length - trail.length);
+  const subwords = core ? core.toLowerCase().split("-") : [];
+  const numberish =
+    subwords.length > 0 &&
+    subwords.every((w) => NUMBER_WORDS.has(w) || w === "point" || w === "and");
+  return { raw, prefix: lead, suffix: trail, subwords, numberish };
+}
+
+function commaFormat(value: number): string {
+  return String(value).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+}
+
+/**
+ * One integer segment (no point/million/billion). Back-to-back complete
+ * groups concatenate as digit strings, which is how years and resolutions
+ * are spoken: "twenty twenty-six" -> "2026", "fourteen forty" -> "1440",
+ * "seven twenty" -> "720". A lone group keeps normal comma grouping.
+ */
+function formatIntegerSegment(words: string[]): string | null {
+  const flushed: number[] = [];
+  let total = 0;
+  let group = 0;
+  let stage: "empty" | "unit" | "tens" | "done" | "hundred" = "empty";
+  const flush = () => {
+    flushed.push(group);
+    group = 0;
+    stage = "empty";
+  };
+  for (const w of words) {
+    if (w in UNIT_WORDS) {
+      const u = UNIT_WORDS[w];
+      if (stage === "empty") { group = u; stage = "unit"; }
+      else if (stage === "tens" || stage === "hundred") { group += u; stage = "done"; }
+      else { flush(); group = u; stage = "unit"; }
+    } else if (w in TEEN_WORDS) {
+      const t = TEEN_WORDS[w];
+      if (stage === "empty") { group = t; stage = "done"; }
+      else if (stage === "hundred") { group += t; stage = "done"; }
+      else { flush(); group = t; stage = "done"; }
+    } else if (w in TENS_WORDS) {
+      const t = TENS_WORDS[w];
+      if (stage === "empty") { group = t; stage = "tens"; }
+      else if (stage === "hundred") { group += t; stage = "tens"; }
+      else { flush(); group = t; stage = "tens"; }
+    } else if (w === "hundred") {
+      if (stage === "hundred") { flush(); group = 100; }
+      else if (stage === "empty") { group = 100; }
+      else { group = (group === 0 ? 1 : group) * 100; }
+      stage = "hundred";
+    } else if (w === "thousand") {
+      const value = (group === 0 ? 1 : group) * 1000;
+      if (flushed.length) flushed.push(value);
+      else total += value;
+      group = 0;
+      stage = "empty";
+    }
+  }
+  if (stage === "empty" && total === 0 && flushed.length === 0) return null;
+  if (total > 0 && flushed.length === 0) return commaFormat(total + group);
+  const parts = [...flushed];
+  if (stage !== "empty") parts.push(group);
+  if (parts.length === 0) return commaFormat(total);
+  if (parts.length === 1 && total === 0) return commaFormat(parts[0]);
+  return `${parts.map(String).join("")}${total > 0 ? String(total) : ""}`;
+}
+
+/**
+ * Convert one maximal run of number-word subwords to digit form, or null
+ * when the run is not a well-formed number (callers then keep the words).
+ * Million/billion stay as words after their segment ("32.5 million");
+ * thousand folds into the digits ("600,000").
+ */
+function parseNumberRun(subwords: string[]): string | null {
+  interface Segment { ints: string[]; dec: string[]; scale?: string }
+  const segments: Segment[] = [];
+  let cur: Segment = { ints: [], dec: [] };
+  let inDec = false;
+  for (const w of subwords) {
+    if (w === "and") continue;
+    if (w === "point") {
+      if (inDec || cur.ints.length === 0) return null;
+      inDec = true;
+      continue;
+    }
+    if (w === "million" || w === "billion") {
+      if (cur.ints.length === 0 || (inDec && cur.dec.length === 0)) return null;
+      cur.scale = w;
+      segments.push(cur);
+      cur = { ints: [], dec: [] };
+      inDec = false;
+      continue;
+    }
+    if (inDec) {
+      if (!(w in UNIT_WORDS)) return null;
+      cur.dec.push(String(UNIT_WORDS[w]));
+      continue;
+    }
+    cur.ints.push(w);
+  }
+  if ((cur.ints.length || cur.dec.length) && !(inDec && cur.dec.length === 0)) segments.push(cur);
+  else if (inDec && cur.dec.length === 0) return null;
+  if (!segments.length) return null;
+  const parts: string[] = [];
+  for (const seg of segments) {
+    const intText = formatIntegerSegment(seg.ints);
+    if (intText === null) return null;
+    parts.push(`${intText}${seg.dec.length ? `.${seg.dec.join("")}` : ""}${seg.scale ? ` ${seg.scale}` : ""}`);
+  }
+  return parts.join(" ");
+}
+
+interface DisplayGroup {
+  tokens: DisplayToken[];
+  display: string | null;
+}
+
+function groupDisplayTokens(tokens: DisplayToken[]): DisplayGroup[] {
+  const groups: DisplayGroup[] = [];
+  let i = 0;
+  const filler = (t: DisplayToken) => ({ tokens: [t], display: null });
+  while (i < tokens.length) {
+    if (!tokens[i].numberish) {
+      groups.push(filler(tokens[i]));
+      i += 1;
+      continue;
+    }
+    let j = i;
+    while (j < tokens.length && tokens[j].numberish) j += 1;
+    const run = tokens.slice(i, j);
+    let head = 0;
+    let tail = run.length;
+    const isFiller = (t: DisplayToken) => t.subwords.every((w) => w === "point" || w === "and");
+    while (head < tail && isFiller(run[head])) head += 1;
+    while (tail > head && isFiller(run[tail - 1])) tail -= 1;
+    for (let k = 0; k < head; k += 1) groups.push(filler(run[k]));
+    const core = run.slice(head, tail);
+    if (core.length) {
+      const display = parseNumberRun(core.flatMap((t) => t.subwords));
+      groups.push({ tokens: core, display });
+    }
+    for (let k = tail; k < run.length; k += 1) groups.push(filler(run[k]));
+    i = j;
+  }
+  return groups;
+}
+
+/**
+ * Display-only numeral conversion for plain caption text: spelled-out
+ * number phrases become digits ("thirty frames" -> "30 frames"). Audio
+ * and scripts keep the words; only what the viewer reads changes.
+ */
+export function numeralsInText(text: string): string {
+  if (!text.trim()) return text;
+  const tokens = text.split(/\s+/).filter(Boolean).map(splitDisplayToken);
+  return groupDisplayTokens(tokens)
+    .map((g) => (g.display === null ? g.tokens.map((t) => t.raw).join(" ") : `${g.tokens[0].prefix}${g.display}${g.tokens[g.tokens.length - 1].suffix}`))
+    .join(" ");
+}
+
+/**
+ * Word-timing counterpart: a merged numeral run collapses to ONE entry
+ * (digit text, first constituent's start, last constituent's end) so the
+ * karaoke highlight covers the whole numeral as a single span. All other
+ * words pass through with their timings untouched.
+ */
+export function displayWords(words: WordTiming[]): WordTiming[] {
+  const tokens = words.map((w) => splitDisplayToken(w.text));
+  const out: WordTiming[] = [];
+  let index = 0;
+  for (const group of groupDisplayTokens(tokens)) {
+    const slice = words.slice(index, index + group.tokens.length);
+    index += group.tokens.length;
+    if (group.display === null) {
+      out.push(...slice);
+    } else {
+      out.push({
+        text: `${group.tokens[0].prefix}${group.display}${group.tokens[group.tokens.length - 1].suffix}`,
+        start: slice[0].start,
+        end: slice[slice.length - 1].end,
+      });
+    }
+  }
+  return out;
+}
+
 export function escapeHtml(text: string): string {
   return text
     .replaceAll("&", "&amp;")
@@ -135,8 +350,10 @@ export function captionBlock(
     const cue = byAudio.get(baseName(clip.src))!;
     const words = wordIndex?.get(cue.id);
     const text = words?.length
-      ? words.map((word, i) => `<span class="w" id="w-${cue.id}-${i}">${escapeHtml(word.text)}</span>`).join(" ")
-      : escapeHtml(stripExpressionTags(cue.text));
+      ? displayWords(words)
+          .map((word, i) => `<span class="w" id="w-${cue.id}-${i}">${escapeHtml(word.text)}</span>`)
+          .join(" ")
+      : escapeHtml(numeralsInText(stripExpressionTags(cue.text)));
     lines.push(
       `<div class="clip caption" id="caption-${cue.id}" data-start="${clip.start}" data-duration="${clip.duration}" data-track-index="3"><span class="caption-pill">${text}</span></div>`,
     );
@@ -177,7 +394,7 @@ export function captionWordScript(
   for (const clip of clips) {
     const cue = byAudio.get(baseName(clip.src));
     if (!cue) continue;
-    const words = wordIndex?.get(cue.id) ?? [];
+    const words = displayWords(wordIndex?.get(cue.id) ?? []);
     words.forEach((word, i) => {
       const el = `#w-${cue.id}-${i}`;
       const tStart = clip.start + word.start;

@@ -21,6 +21,15 @@ bun run captions -- <episode-id> <cut> --dry-run  # count only
 - Hard cuts only (no entrance animation in v1). The 1.3x speed pass in
   `render.ts` needs no caption changes.
 
+## Numerals
+
+Caption display text converts spelled-out numbers to digits ("thirty-two
+point five million" reads as "32.5 million", "one day" as "1 day"); million
+and billion stay as words after their segment, thousand folds in
+("600,000"). This is display-only: scripts, cue text, and audio keep the
+spoken words unchanged. In the karaoke path a merged numeral is a single
+span timed from its first constituent word's start to its last word's end.
+
 ## Word-level highlight
 
 When a cut has `tts/word-timings.json` (Speechify speech marks captured by the

@@ -3,7 +3,9 @@ import {
   captionBlock,
   captionStyle,
   captionWordScript,
+  displayWords,
   injectCaptions,
+  numeralsInText,
   parseAudioClips,
   stripExpressionTags,
   wordIndexFromTimings,
@@ -165,16 +167,16 @@ describe("captionBlock word spans", () => {
 });
 
 describe("captionWordScript", () => {
-  const timedCues = [cue("s001", "s001_en.mp3", "One two three")];
+  const timedCues = [cue("s001", "s001_en.mp3", "Alpha bravo charlie")];
   const timedClips: AudioClipTiming[] = [{ src: "assets/vo/s001_en.mp3", start: 13, duration: 4 }];
   const index = wordIndexFromTimings({
     cues: [
       {
         id: "s001",
         words: [
-          { text: "One", start: 0.5, end: 1.2 },
-          { text: "two", start: 1.2, end: 1.9 },
-          { text: "three", start: 2, end: 2.8 },
+          { text: "Alpha", start: 0.5, end: 1.2 },
+          { text: "bravo", start: 1.2, end: 1.9 },
+          { text: "charlie", start: 2, end: 2.8 },
         ],
       },
     ],
@@ -221,6 +223,131 @@ describe("captionWordScript", () => {
   });
 });
 
+describe("numeralsInText", () => {
+  test("converts the spec phrases to digit form", () => {
+    expect(numeralsInText("sold thirty-two point five million copies")).toBe("sold 32.5 million copies");
+    expect(numeralsInText("three point seven nine billion dollars")).toBe("3.79 billion dollars");
+    expect(numeralsInText("thirty frames per second")).toBe("30 frames per second");
+    expect(numeralsInText("At sixty, every frame")).toBe("At 60, every frame");
+    expect(numeralsInText("more than six hundred thousand animations")).toBe("more than 600,000 animations");
+    expect(numeralsInText("three hundred thousand")).toBe("300,000");
+    expect(numeralsInText("one day, one horizon")).toBe("1 day, 1 horizon");
+    expect(numeralsInText("a ninety-nine on Metacritic.")).toBe("a 99 on Metacritic.");
+    expect(numeralsInText("thirty-three point three milliseconds")).toBe("33.3 milliseconds");
+  });
+
+  test("spoken years and resolutions concatenate group digits", () => {
+    expect(numeralsInText("in twenty twenty-six, Rockstar")).toBe("in 2026, Rockstar");
+    expect(numeralsInText("render at fourteen forty")).toBe("render at 1440");
+    expect(numeralsInText("from seven twenty to ten eighty")).toBe("from 720 to 1080");
+  });
+
+  test("leaves non-number text, ordinals, and mixed hyphen tokens unchanged", () => {
+    expect(numeralsInText("Hello world, no numbers here!")).toBe("Hello world, no numbers here!");
+    expect(numeralsInText("On November nineteenth,")).toBe("On November nineteenth,");
+    expect(numeralsInText("May twenty-sixth, in the mid-twenties.")).toBe("May twenty-sixth, in the mid-twenties.");
+    expect(numeralsInText("the point is bigger")).toBe("the point is bigger");
+    expect(numeralsInText("")).toBe("");
+  });
+
+  test("punctuation hugs the merged numeral", () => {
+    expect(numeralsInText('He said "sixty," quietly.')).toBe('He said "60," quietly.');
+  });
+});
+
+describe("displayWords numerals", () => {
+  const words = [
+    { text: "sold", start: 0, end: 0.4 },
+    { text: "thirty-two", start: 0.4, end: 0.9 },
+    { text: "point", start: 0.9, end: 1.1 },
+    { text: "five", start: 1.1, end: 1.4 },
+    { text: "million", start: 1.4, end: 2.0 },
+    { text: "copies", start: 2.0, end: 2.5 },
+  ];
+
+  test("merges a numeral run into one entry spanning first.start to last.end", () => {
+    expect(displayWords(words)).toEqual([
+      { text: "sold", start: 0, end: 0.4 },
+      { text: "32.5 million", start: 0.4, end: 2.0 },
+      { text: "copies", start: 2.0, end: 2.5 },
+    ]);
+  });
+
+  test("keeps trailing punctuation from the last constituent word", () => {
+    expect(displayWords([{ text: "at", start: 0, end: 0.2 }, { text: "sixty,", start: 0.2, end: 0.6 }])).toEqual([
+      { text: "at", start: 0, end: 0.2 },
+      { text: "60,", start: 0.2, end: 0.6 },
+    ]);
+  });
+
+  test("words without numbers pass through untouched", () => {
+    expect(displayWords([{ text: "Hello", start: 0, end: 0.5 }])).toEqual([{ text: "Hello", start: 0, end: 0.5 }]);
+  });
+});
+
+describe("captionBlock numeral spans", () => {
+  const single: AudioClipTiming[] = [{ src: "assets/vo/s001_en.mp3", start: 0, duration: 4 }];
+
+  test("merged numeral is one span carrying the first word's id", () => {
+    const index = wordIndexFromTimings({
+      cues: [
+        {
+          id: "s001",
+          words: [
+            { text: "sold", start: 0, end: 0.4 },
+            { text: "thirty-two", start: 0.4, end: 0.9 },
+            { text: "point", start: 0.9, end: 1.1 },
+            { text: "five", start: 1.1, end: 1.4 },
+            { text: "million", start: 1.4, end: 2.0 },
+            { text: "copies.", start: 2.0, end: 2.5 },
+          ],
+        },
+      ],
+    });
+    const block = captionBlock([cue("s001", "s001_en.mp3", "sold thirty-two point five million copies.")], single, false, index);
+    expect(block).toContain('<span class="w" id="w-s001-1">32.5 million</span>');
+    expect(block).toContain('<span class="w" id="w-s001-2">copies.</span>');
+    expect(block).not.toContain("thirty-two");
+    expect(block).not.toContain('id="w-s001-3"');
+  });
+
+  test("plain-text fallback converts numerals too", () => {
+    const block = captionBlock([cue("s001", "s001_en.mp3", "It runs at thirty frames per second.")], single, false);
+    expect(block).toContain("It runs at 30 frames per second.");
+    expect(block).not.toContain('class="w"');
+  });
+});
+
+describe("captionWordScript numeral spans", () => {
+  test("merged numeral highlights at its first word and reverts at the next span", () => {
+    const cues = [cue("s001", "s001_en.mp3", "sold thirty-two point five million copies")];
+    const clips: AudioClipTiming[] = [{ src: "assets/vo/s001_en.mp3", start: 10, duration: 4 }];
+    const index = wordIndexFromTimings({
+      cues: [
+        {
+          id: "s001",
+          words: [
+            { text: "sold", start: 0, end: 0.4 },
+            { text: "thirty-two", start: 0.4, end: 0.9 },
+            { text: "point", start: 0.9, end: 1.1 },
+            { text: "five", start: 1.1, end: 1.4 },
+            { text: "million", start: 1.4, end: 2.0 },
+            { text: "copies", start: 2.0, end: 2.5 },
+          ],
+        },
+      ],
+    });
+    const script = captionWordScript(cues, clips, false, index);
+    expect(script).toContain(
+      'tl.to("#w-s001-1", { backgroundColor: "#d2f87a", color: "#11150c", duration: 0.06, ease: "none" }, 10.4);',
+    );
+    expect(script).toContain(
+      'tl.to("#w-s001-1", { backgroundColor: "rgba(0,0,0,0)", color: "#fff", duration: 0.06, ease: "none" }, 12);',
+    );
+    expect(script).not.toContain('tl.to("#w-s001-3"');
+  });
+});
+
 describe("injectCaptions", () => {
   const html = `<html><head><title>x</title></head><body><div id="scene"><audio src="assets/vo/s001_en.mp3" data-start="0" data-duration="4"></audio></div></body></html>`;
 
@@ -235,15 +362,15 @@ describe("injectCaptions", () => {
 });
 
 describe("injectCaptions word script", () => {
-  const timedCues = [cue("s001", "s001_en.mp3", "One two")];
+  const timedCues = [cue("s001", "s001_en.mp3", "Alpha beta")];
   const timedClips: AudioClipTiming[] = [{ src: "assets/vo/s001_en.mp3", start: 0, duration: 4 }];
   const index = wordIndexFromTimings({
     cues: [
       {
         id: "s001",
         words: [
-          { text: "One", start: 0, end: 0.5 },
-          { text: "two", start: 0.5, end: 1 },
+          { text: "Alpha", start: 0, end: 0.5 },
+          { text: "beta", start: 0.5, end: 1 },
         ],
       },
     ],
@@ -283,6 +410,6 @@ describe("injectCaptions word script", () => {
     const html = `<html><head><title>x</title></head><body><div id="scene"><audio src="assets/vo/s001_en.mp3" data-start="0" data-duration="4"></audio></div></body></html>`;
     const out = injectCaptions(html, captionStyle(false), captionBlock(timedCues, timedClips, false));
     expect(out).not.toContain("captions-script:start");
-    expect(out).toContain("One two");
+    expect(out).toContain("Alpha beta");
   });
 });
