@@ -20,7 +20,7 @@ Include the exact command, log line, frame, or metric. No unsupported claims.
 
 | Playbook section | Change | Evidence |
 |---|---|---|
-|  |  |  |
+| Section 4, Visuals (rule 8) | Thumbnail baked-text exception adopted in PLAYBOOK 0.5 (new section 4 rule 10): baked hook text only when the operator directs a text-capable generator, exact strings are specified in the prompt, and the output is proofread before `status: ready`; default no-baked-lettering otherwise | `docs/lessons/2026-12-15-thumbnail-baked-text-exception.md`; GTA and Bun AOT thumbnail prompts |
 
 If no change: say "none" and why the existing rules held.
 

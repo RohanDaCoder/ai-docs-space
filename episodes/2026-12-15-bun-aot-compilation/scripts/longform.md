@@ -129,7 +129,7 @@ them in the visual line instead.
 > Once the first screen is interactive, one call flips thresholds back to normal.
 > Why slow the JIT down?
 > Compiling run-once startup code often never pays back.
-> Decode work falls too, <short pause> six percent on a two thousand module tool, Bun reports.
+> Decode work falls, <short pause> six point three percent of instructions on a two thousand module tool, Bun reports.
 > What if there were no JIT to tune at all?
 
 **Visual:** `.js + .jsc` split-file diagram folding into a single binary. Size bars: source 1× vs bytecode 2–8× (exact range labelled; "vendor figure" tag). The `tsc` line carries a "Bun claim" tag. Bytecode-order reorder animation: shuffled blocks snap to front-of-file order beside `1.01 s → 0.53 s` and `59.5 MB → 20.5 MB`. A JIT-policy dial graphic shows thresholds scaled, flipping back to `Bun.unsafe.setJITPolicy(1)` after the first screen.
@@ -184,7 +184,7 @@ them in the visual line instead.
 > Run the explain report first, <short pause> and let it name every slow path.
 > Stay with the JIT for untyped hot libraries, runtime code generation, cross-compilation, or breakpoints.
 > The compilation did not disappear; <short pause> it moved to build time and is paid exactly once.
-> Until stable ships, <short pause> treat gains as preview results.
+> When stable ships, <short pause> treat gains as preview results.
 
 **Visual:** Decision flowchart — typed? closed? cross-compiled? eval-hot? — routing to AOT vs JIT. It resolves to a terminal checklist card: `bun compile --explain` first, worst slow path on top. No baked-lettering dependency; typographic treatment only.
 

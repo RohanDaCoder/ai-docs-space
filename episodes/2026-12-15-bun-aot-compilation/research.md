@@ -83,6 +83,9 @@ Rules:
 | Jarred Sumner | Jarred Sumner | JA-red SUM-ner |
 | The New Stack | The New Stack | the new stack |
 | TypeScript compiler | TypeScript compiler | type-script com-PY-ler |
+| zstd | zstd | zee-standard |
+| musl | musl | mussel, rhymes with "hustle" |
+| TypeError | TypeError | type-ERROR |
 
 ## Visual evidence
 

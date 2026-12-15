@@ -3,7 +3,7 @@ episode: "2026-12-15-bun-aot-compilation"
 cut: "longform-16x9"
 ratio: "16:9"
 size: "1280x720"
-title: "Compiled Once. No JIT."
+title: "COMPILED ONCE. NO JIT WARM-UP."
 image: "assets/img/thumbnail.png"
 status: draft
 ---

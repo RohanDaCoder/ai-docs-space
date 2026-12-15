@@ -2,7 +2,7 @@
 
 The canonical, versioned production rules. This file evolves from evidence in `docs/lessons/`, not from preference. Every change adds a changelog row and cites its evidence.
 
-Current version: **0.4**
+Current version: **0.5**
 
 ## 1. Technology
 
@@ -51,6 +51,11 @@ Current version: **0.4**
    the edit with the brand fonts.
 9. Never generate fake archival footage or imagery of real events or people. Generated b-roll
    must be visibly illustrative or disclosed under section 9, rule 7.
+10. Exception to rule 8: baked hook text is allowed ONLY when the operator directs a
+    text-capable generator for that thumbnail, the exact hook strings are specified in the
+    prompt, and the generated output is proofread before `status: ready` (model-mangled text
+    is rejected and regenerated). The default no-baked-lettering rule applies otherwise.
+    See `docs/lessons/2026-12-15-thumbnail-baked-text-exception.md`.
 
 ## 5. Composition
 
@@ -112,6 +117,7 @@ Current version: **0.4**
 | 2026-12-12 | 0.2 | Add the TTS cue contract and the thumbnail prompt package | `docs/lessons/2026-12-12-thumbnail-and-tts-contract.md` |
 | 2026-12-12 | 0.3 | Note the decimal trap in TTS cue splitting | `docs/lessons/2026-12-12-tts-decimal-split.md` |
 | 2026-12-15 | 0.4 | Add monetization disclosure, CTR/A-B, and retention-experiment rules (P0) | `docs/lessons/2026-12-15-monetization-optimization.md` |
+| 2026-12-15 | 0.5 | Add operator-directed thumbnail baked-text exception to section 4 rule 8 (proofread before ready) | `docs/lessons/2026-12-15-thumbnail-baked-text-exception.md` |
 
 ## Changing this file
 
